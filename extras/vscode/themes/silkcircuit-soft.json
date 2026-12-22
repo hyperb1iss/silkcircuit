@@ -306,7 +306,13 @@
     },
     {
       "name": "Keyword, Storage",
-      "scope": ["keyword", "storage.type", "storage.modifier"],
+      "scope": [
+        "keyword",
+        "storage.type",
+        "storage.modifier",
+        "punctuation.definition.keyword",
+        "punctuation.definition.directive"
+      ],
       "settings": {
         "foreground": "#e892ff"
       }
@@ -314,7 +320,6 @@
     {
       "name": "Operator, Misc",
       "scope": [
-        "keyword.control",
         "constant.other.color",
         "punctuation",
         "meta.tag",
@@ -486,13 +491,6 @@
       "scope": ["entity.other.attribute-name.class"],
       "settings": {
         "foreground": "#ffe699"
-      }
-    },
-    {
-      "name": "CSS ID's",
-      "scope": ["source.sass keyword.control"],
-      "settings": {
-        "foreground": "#99ffee"
       }
     },
     {

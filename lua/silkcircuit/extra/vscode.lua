@@ -324,14 +324,14 @@ local TEMPLATE = [==[
     },
     {
       "name": "Keyword, Storage",
-      "scope": ["keyword", "storage.type", "storage.modifier"],
+      "scope": ["keyword", "storage.type", "storage.modifier", "punctuation.definition.keyword", "punctuation.definition.directive"],
       "settings": {
         "foreground": "${keyword}"
       }
     },
     {
       "name": "Operator, Misc",
-      "scope": ["keyword.control", "constant.other.color", "punctuation", "meta.tag", "punctuation.definition.tag", "punctuation.separator.inheritance.php", "punctuation.definition.tag.html", "punctuation.definition.tag.begin.html", "punctuation.definition.tag.end.html", "punctuation.section.embedded", "keyword.other.template", "keyword.other.substitution"],
+      "scope": ["constant.other.color", "punctuation", "meta.tag", "punctuation.definition.tag", "punctuation.separator.inheritance.php", "punctuation.definition.tag.html", "punctuation.definition.tag.begin.html", "punctuation.definition.tag.end.html", "punctuation.section.embedded", "keyword.other.template", "keyword.other.substitution"],
       "settings": {
         "foreground": "${cyan}"
       }
@@ -449,13 +449,6 @@ local TEMPLATE = [==[
       "scope": ["entity.other.attribute-name.class"],
       "settings": {
         "foreground": "${yellow}"
-      }
-    },
-    {
-      "name": "CSS ID's",
-      "scope": ["source.sass keyword.control"],
-      "settings": {
-        "foreground": "${cyan}"
       }
     },
     {
