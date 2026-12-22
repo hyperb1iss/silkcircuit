@@ -124,6 +124,7 @@ function M.setup()
     end
   end, {
     nargs = "?",
+    bar = true,
     complete = function()
       return { "on", "off", "toggle" }
     end,

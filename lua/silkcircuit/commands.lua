@@ -30,7 +30,7 @@ function M.setup()
       table.insert(lines, "  ! " .. issue.message)
     end
     vim.notify(table.concat(lines, "\n"), vim.log.levels.WARN)
-  end, { desc = "Check SilkCircuit theme contrast ratios" })
+  end, { bar = true, desc = "Check SilkCircuit theme contrast ratios" })
 
   -- Theme variant switcher
   vim.api.nvim_create_user_command("SilkCircuit", function(args)
@@ -63,6 +63,7 @@ function M.setup()
     )
   end, {
     nargs = "?",
+    bar = true,
     complete = function()
       return { "neon", "vibrant", "soft", "glow", "dawn" }
     end,
@@ -73,7 +74,7 @@ function M.setup()
   vim.api.nvim_create_user_command("SilkCircuitIntegrations", function()
     local integrations = require("silkcircuit.integrations")
     integrations.debug()
-  end, { desc = "Show detected plugin integrations" })
+  end, { bar = true, desc = "Show detected plugin integrations" })
 end
 
 return M

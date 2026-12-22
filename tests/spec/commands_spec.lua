@@ -67,6 +67,32 @@ describe("commands", function()
     run("SilkCircuit")
   end)
 
+  it("commands accept a trailing comment", function()
+    load_theme()
+    run('SilkCircuit vibrant " louder')
+    H.eq(
+      require("silkcircuit.variants").get_current_variant(),
+      "vibrant",
+      "variant after a comment"
+    )
+  end)
+
+  it("commands can be followed by another command", function()
+    load_theme()
+    for _, command in ipairs({
+      "SilkCircuit",
+      "SilkCircuit neon",
+      "SilkCircuitGlow on",
+      "SilkCircuitGlow off",
+      "SilkCircuitContrast",
+      "SilkCircuitIntegrations",
+    }) do
+      vim.g.silkcircuit_chained = nil
+      run(command .. " | let g:silkcircuit_chained = 1")
+      H.eq(vim.g.silkcircuit_chained, 1, command .. " swallowed the command after it")
+    end
+  end)
+
   it("glow mode stays readable in every variant", function()
     local utils = require("silkcircuit.utils.colors")
     local faint = {}
