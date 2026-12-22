@@ -29,10 +29,10 @@ has to carry them. Any [Nerd Font](https://www.nerdfonts.com/) build works.
 
 ## Reusing the palette
 
-Colors are declared once under `[palettes.silkcircuit]` and referenced by name
-everywhere else, so a local tweak reaches for `purple` or `cyan` rather than
-pasting a hex. Every accent role is in there, including the ones the default
-segments do not use.
+Colors are declared once, under `[palettes.silkcircuit]` at the end of the file,
+and referenced by name everywhere else. To recolor a segment, change its entry
+there: `segment_1` through `segment_5` are the ramp from left to right, and each
+`foreground_*` is the text on top of it.
 
 ## Files
 
