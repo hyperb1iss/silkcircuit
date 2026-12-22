@@ -3,7 +3,7 @@
   "slug": "silkcircuit-vibrant",
   "variant": "vibrant",
   "appearance": "dark",
-  "description": "Slightly toned down - easier on the eyes for longer sessions",
+  "description": "Fully saturated accents on a deeper background",
   "url": "https://github.com/hyperb1iss/silkcircuit",
   "generator": "scripts/build from lua/silkcircuit/variants.lua",
   "colors": {

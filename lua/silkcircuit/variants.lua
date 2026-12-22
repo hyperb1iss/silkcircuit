@@ -607,7 +607,7 @@ M.variants = {
   },
   vibrant = {
     name = "vibrant",
-    description = "Slightly toned down - easier on the eyes for longer sessions",
+    description = "Fully saturated accents on a deeper background",
   },
   soft = {
     name = "soft",
