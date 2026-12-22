@@ -638,6 +638,33 @@ local STEP_CASES = {
     end,
   },
   {
+    name = "does not swap AstroNvim's statusline unasked",
+    step = "astronvim",
+    dst = "config/nvim",
+    before = function(dir)
+      vim.fn.mkdir(dir .. "/config/nvim/lua/plugins", "p")
+    end,
+    status = "3 0 0",
+    after = function(dir)
+      local plugins = dir .. "/config/nvim/lua/plugins"
+      H.eq(vim.fn.readdir(plugins), { "astroui.lua", "neo-tree.lua", "silkcircuit.lua" })
+    end,
+  },
+  {
+    name = "keeps updating the AstroNvim statusline for people who use it",
+    step = "astronvim",
+    dst = "config/nvim",
+    before = function(dir)
+      vim.fn.mkdir(dir .. "/config/nvim/lua/plugins", "p")
+      vim.fn.writefile({ "old" }, dir .. "/config/nvim/lua/plugins/lualine-max-effect.lua")
+    end,
+    status = "4 0 0",
+    after = function(dir)
+      local file = read(dir .. "/config/nvim/lua/plugins/lualine-max-effect.lua")
+      H.ok(file ~= "old", "the statusline was not updated")
+    end,
+  },
+  {
     name = "finds the global git config on a home drive when HOME is unset",
     step = "git",
     only = "ps1",

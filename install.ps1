@@ -1594,8 +1594,15 @@ function Install-AstroNvim {
         return
     }
 
+    # This one turns off AstroNvim's own statusline, so it is only kept up to
+    # date for people who have already chosen it.
+    $optional = "lualine-max-effect.lua"
     $count = 0
     Get-ChildItem -LiteralPath (Join-PathParts $script:ExtrasDir "astronvim" "plugins") -File -Filter "*.lua" | ForEach-Object {
+        if ($_.Name -eq $optional -and -not (Test-Path -LiteralPath (Join-Path $destination $optional))) {
+            Write-Dim "Optional: copy extras\astronvim\plugins\$optional for a lualine statusline"
+            return
+        }
         if (Copy-SilkFile $_.FullName (Join-Path $destination $_.Name) "astronvim:$($_.Name)") {
             $count++
         }

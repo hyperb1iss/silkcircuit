@@ -18,7 +18,7 @@ cp extras/astronvim/plugins/{silkcircuit,astroui}.lua ~/.config/nvim/lua/plugins
 cp extras/astronvim/plugins/neo-tree.lua ~/.config/nvim/lua/plugins/
 ```
 
-The AstroNvim template has its own `plugins/astroui.lua`. If you have edited yours, merge the two instead of copying over it. `lualine-max-effect.lua` replaces the whole statusline, so copy it only if you want [that](#lualine-maximum-effect).
+The AstroNvim template has its own `plugins/astroui.lua`. If you have edited yours, merge the two instead of copying over it. `lualine-max-effect.lua` replaces the whole statusline, so copy it only if you want [that](#lualine-maximum-effect). `./install.sh` copies the other three and leaves that one to you.
 
 ## Included Configurations
 
