@@ -80,53 +80,67 @@ describe("extras generator", function()
     -- H.root rather than getcwd: an earlier spec may leave the cwd somewhere
     -- that is not a repository, and the line readings live in the git segment.
     local repo = H.root
-    local payload = vim.json.encode({
+    local rest = vim.json.encode({
       cwd = repo,
       session_name = "spec",
       model = { id = "claude-opus-5", display_name = "Opus" },
       workspace = { current_dir = repo, project_dir = repo },
       output_style = { name = "default" },
       cost = { total_cost_usd = 1.5, total_lines_added = 12, total_lines_removed = 3 },
-      context_window = {
-        total_input_tokens = 61500,
-        context_window_size = 200000,
-        used_percentage = 31,
-        current_usage = {
-          input_tokens = 8500,
-          output_tokens = 1200,
-          cache_creation_input_tokens = 5000,
-          cache_read_input_tokens = 48000,
-        },
-      },
       rate_limits = { five_hour = { used_percentage = 83.5 } },
       effort = { level = "high" },
     })
 
+    -- Spliced in as text because vim.json.encode does not promise a key order.
+    -- current_usage ahead of used_percentage is the order that once lost the
+    -- percentage, and only on the runs that happened to encode it that way.
+    local usage = '"current_usage":{"input_tokens":8500,"output_tokens":1200,'
+      .. '"cache_creation_input_tokens":5000,"cache_read_input_tokens":48000}'
+    local percentage = '"used_percentage":31'
+    local payloads = {}
+    for order, fields in pairs({
+      ["usage first"] = usage .. "," .. percentage,
+      ["percentage first"] = percentage .. "," .. usage,
+    }) do
+      payloads[order] = '{"context_window":{"total_input_tokens":61500,"context_window_size":200000,'
+        .. fields
+        .. "},"
+        .. rest:sub(2)
+    end
+
     local failures = {}
     for _, variant in ipairs(extra.variants) do
-      local script = root .. "/extras/claude/silkcircuit-" .. variant .. ".sh"
-      local stderr = root .. "/claude-" .. variant .. ".stderr"
-      local out = vim.fn.system({
-        "env",
-        "COLUMNS=160",
-        "XDG_CACHE_HOME=" .. root,
-        "bash",
-        "-c",
-        'exec bash "$0" 2>"$1"',
-        script,
-        stderr,
-      }, payload)
-      local err = table.concat(H.read_lines(stderr), "\n")
-      if vim.v.shell_error ~= 0 then
-        failures[#failures + 1] = variant .. ": exit " .. vim.v.shell_error .. " " .. err
-      elseif err ~= "" then
-        failures[#failures + 1] = variant .. ": stderr " .. err
-      elseif out:find("\n", 1, true) then
-        failures[#failures + 1] = variant .. ": printed more than one line"
-      else
-        for _, needle in ipairs({ "Opus", "61.5K", "31%", "$1.50", "83%", "+12", "-3", "spec" }) do
-          if not out:find(needle, 1, true) then
-            failures[#failures + 1] = variant .. ": missing " .. needle
+      for order, payload in pairs(payloads) do
+        local script = root .. "/extras/claude/silkcircuit-" .. variant .. ".sh"
+        local stderr = root .. "/claude-" .. variant .. ".stderr"
+        local out = vim.fn.system({
+          "env",
+          "COLUMNS=160",
+          "XDG_CACHE_HOME=" .. root,
+          "bash",
+          "-c",
+          'exec bash "$0" 2>"$1"',
+          script,
+          stderr,
+        }, payload)
+        local err = table.concat(H.read_lines(stderr), "\n")
+        if vim.v.shell_error ~= 0 then
+          failures[#failures + 1] = variant
+            .. ", "
+            .. order
+            .. ": exit "
+            .. vim.v.shell_error
+            .. " "
+            .. err
+        elseif err ~= "" then
+          failures[#failures + 1] = variant .. ", " .. order .. ": stderr " .. err
+        elseif out:find("\n", 1, true) then
+          failures[#failures + 1] = variant .. ", " .. order .. ": printed more than one line"
+        else
+          for _, needle in ipairs({ "Opus", "61.5K", "31%", "$1.50", "83%", "+12", "-3", "spec" }) do
+            if not out:find(needle, 1, true) then
+              failures[#failures + 1] = variant .. ", " .. order .. ": missing " .. needle
+            end
           end
         end
       end
