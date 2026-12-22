@@ -341,18 +341,22 @@ $script:SourceGitRootResolved = $false
 function Resolve-LinkedPath {
     param(
         [string]$Path,
-        [int]$Hops = 0
+        [string[]]$Following = @()
     )
 
     $parent = Split-Path -Parent $Path
-    if (-not $parent -or $Hops -gt 40) {
+    if (-not $parent) {
         return $Path
     }
 
-    $parent = Resolve-LinkedPath $parent $Hops
+    $parent = Resolve-LinkedPath $parent $Following
     $current = Join-Path $parent (Split-Path -Leaf $Path)
     $item = Get-Item -LiteralPath $current -Force -ErrorAction SilentlyContinue
     if (-not $item -or $item.LinkType -notin @("SymbolicLink", "Junction") -or -not $item.Target) {
+        return $current
+    }
+    # A link met again on the way to its own target goes around forever.
+    if ($Following -contains $current) {
         return $current
     }
 
@@ -360,7 +364,7 @@ function Resolve-LinkedPath {
     if (-not [System.IO.Path]::IsPathRooted($target)) {
         $target = Join-Path $parent $target
     }
-    return Resolve-LinkedPath ([System.IO.Path]::GetFullPath($target)) ($Hops + 1)
+    return Resolve-LinkedPath ([System.IO.Path]::GetFullPath($target)) ($Following + $current)
 }
 
 # Whether anything is really at a path once its links are followed. Test-Path
