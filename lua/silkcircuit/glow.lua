@@ -6,9 +6,13 @@ local preferences = require("silkcircuit.preferences")
 
 local glow_enabled = false
 
--- Brighten a base color into its glow form
+-- Brighten a base color into its glow form. On a light page that would wash
+-- it out, and the palette's own color is already the strongest one there.
 local function get_glow_color(base_color, intensity)
   local color_utils = require("silkcircuit.utils.colors")
+  if color_utils.is_bright(require("silkcircuit.palette").colors.bg) then
+    return base_color
+  end
   return color_utils.lighten(base_color, intensity * 0.3)
 end
 
