@@ -69,9 +69,11 @@ function M.get_highlights(colors, opts)
   highlights.PmenuExtraSel = { fg = colors.bg, bg = colors.purple, italic = true }
   highlights.ComplMatchIns = { link = "Comment" }
 
-  -- Tabs
-  highlights.TabLine = { fg = colors.gray, bg = colors.bg_highlight }
-  highlights.TabLineFill = { bg = colors.bg_highlight }
+  -- Tabs. The bar shares the statusline's surface and the open tab drops to
+  -- the page, so it reads as attached to the buffer below it. fg_dark because
+  -- gray falls under AA on dawn's bar.
+  highlights.TabLine = { fg = colors.fg_dark, bg = colors.bg_statusline }
+  highlights.TabLineFill = { fg = colors.fg_dark, bg = colors.bg_statusline }
   highlights.TabLineSel = { fg = colors.fg_light, bg = colors.bg }
 
   -- Search & Selection

@@ -21,7 +21,7 @@ function M.get(colors, _)
     -- Bubble highlights (inverted colors)
     OctoBubbleGreen = { fg = colors.bg, bg = colors.green },
     OctoBubbleRed = { fg = colors.bg, bg = colors.red },
-    OctoBubblePurple = { fg = colors.fg, bg = colors.purple },
+    OctoBubblePurple = { fg = colors.bg, bg = colors.purple },
     OctoBubbleYellow = { fg = colors.bg, bg = colors.yellow },
     OctoBubbleBlue = { fg = colors.bg, bg = colors.cyan },
     OctoBubbleGrey = { fg = colors.bg, bg = colors.gray },
@@ -64,7 +64,7 @@ function M.get(colors, _)
     -- State bubbles
     OctoStateOpenBubble = { fg = colors.bg, bg = colors.green },
     OctoStateClosedBubble = { fg = colors.bg, bg = colors.red },
-    OctoStateMergedBubble = { fg = colors.fg, bg = colors.purple },
+    OctoStateMergedBubble = { fg = colors.bg, bg = colors.purple },
     OctoStatePendingBubble = { fg = colors.bg, bg = colors.yellow },
     OctoStateApprovedBubble = { fg = colors.bg, bg = colors.green },
     OctoStateChangesRequestedBubble = { fg = colors.bg, bg = colors.red },
