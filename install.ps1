@@ -363,6 +363,32 @@ function Resolve-LinkedPath {
     return Resolve-LinkedPath ([System.IO.Path]::GetFullPath($target)) ($Hops + 1)
 }
 
+# Whether anything is really at a path once its links are followed. Test-Path
+# answers true for a link that leads nowhere or back to itself.
+function Test-LinkedPath {
+    param(
+        [string]$Path,
+        [switch]$Leaf
+    )
+
+    $item = Get-Item -LiteralPath (Resolve-LinkedPath $Path) -Force -ErrorAction SilentlyContinue
+    if (-not $item -or $item.LinkType -in @("SymbolicLink", "Junction")) {
+        return $false
+    }
+    return -not ($Leaf -and $item.PSIsContainer)
+}
+
+function Test-Readable {
+    param([string]$Path)
+
+    try {
+        [System.IO.File]::OpenRead($Path).Dispose()
+        return $true
+    } catch {
+        return $false
+    }
+}
+
 # The root of the git repo a copy would change, when that repo is not this one.
 # Both ends count: the folder the destination sits in, which would gain a
 # backup or lose a tracked link, and the place a link there leads to.
@@ -383,6 +409,17 @@ function Get-ExternalGitRoot {
         }
     }
     return $null
+}
+
+# Whether a theme file is there to be switched on. A dry run copies nothing, so
+# there the question is whether the copy would have gone ahead.
+function Test-ThemeReady {
+    param([string]$Path)
+
+    if (Test-LinkedPath $Path -Leaf) {
+        return $true
+    }
+    return $DryRun -and -not (Get-ExternalGitRoot -Destination $Path)
 }
 
 function Copy-SilkFile {
@@ -422,7 +459,7 @@ function Copy-SilkFile {
         return $false
     }
 
-    if (Test-Path -LiteralPath (Resolve-LinkedPath $Destination) -PathType Leaf) {
+    if (Test-LinkedPath $Destination -Leaf) {
         try {
             Clear-LinkAt "$Destination.silkcircuit.bak"
             Copy-Item -LiteralPath $Destination -Destination "$Destination.silkcircuit.bak" -Force -ErrorAction Stop
@@ -435,9 +472,8 @@ function Copy-SilkFile {
     # through it and the link survives. One that points at nothing is stale:
     # following it would create a file wherever it used to lead, so a real file
     # replaces it. safe_copy in install.sh follows the same rules, and
-    # tests/spec/installer_spec.lua holds the two to them. Test-Path cannot make
-    # this call, because it answers true for a dangling link.
-    if (-not (Test-Path -LiteralPath (Resolve-LinkedPath $Destination))) {
+    # tests/spec/installer_spec.lua holds the two to them.
+    if (-not (Test-LinkedPath $Destination)) {
         Clear-LinkAt $Destination
     }
 
@@ -462,6 +498,18 @@ function Copy-SilkDirectory {
     if (-not (Test-Path -LiteralPath $Source -PathType Container)) {
         Write-Fail "${Label}: source not found"
         [void]$script:Failed.Add($Label)
+        return $false
+    }
+
+    # A link inside the folder can lead into a repo even when the folder does not.
+    $paths = @(Join-Path $Destination "package.json")
+    $paths += Get-ChildItem -LiteralPath $Destination -Recurse -Force -ErrorAction SilentlyContinue |
+        Where-Object { $_.LinkType -in @("SymbolicLink", "Junction") } |
+        ForEach-Object { if ($_.PSIsContainer) { Join-Path $_.FullName "any" } else { $_.FullName } }
+    $externalRoot = $paths | ForEach-Object { Get-ExternalGitRoot -Destination $_ } | Select-Object -First 1
+    if ($externalRoot) {
+        Write-Dim "${Label}: skipped (managed in git repo $externalRoot)"
+        [void]$script:Skipped.Add($Label)
         return $false
     }
 
@@ -701,25 +749,19 @@ function Set-K9sSkin {
         return $false
     }
 
-    # Read first, because whether the file is really there is not something
-    # Test-Path or File::Exists can answer: both report true for a link whose
-    # target is gone, which is the trap commit 4dbe234 documents. A read that
-    # fails on a link is that stale link, and dropping it leaves a real file
-    # here instead of one inside whatever repo it used to point at.
+    # A stale link goes, and a real file lands here. A file that is there but
+    # cannot be read is left alone, linked or not.
     $bytes = $null
-    if (Test-Path -LiteralPath $ConfigPath) {
+    if (Test-LinkedPath $ConfigPath) {
         try {
             $bytes = [System.IO.File]::ReadAllBytes($ConfigPath)
         } catch {
-            $link = Get-Item -LiteralPath $ConfigPath -Force -ErrorAction SilentlyContinue
-            if ($link -and $link.LinkType) {
-                Remove-Item -LiteralPath $ConfigPath -Force -ErrorAction SilentlyContinue
-            } else {
-                Write-Warn "k9s: cannot read $ConfigPath"
-                Write-Dim "Set k9s.ui.skin to $Skin yourself"
-                return $false
-            }
+            Write-Warn "k9s: cannot read $ConfigPath"
+            Write-Dim "Set k9s.ui.skin to $Skin yourself"
+            return $false
         }
+    } else {
+        Clear-LinkAt $ConfigPath
     }
 
     if ($null -eq $bytes) {
@@ -1152,7 +1194,7 @@ function Install-K9s {
     $externalRoot = Get-ExternalGitRoot -Destination $config
     if ($externalRoot) {
         $reason = "managed in git repo $externalRoot"
-    } elseif (-not $DryRun -and -not (Test-Path -LiteralPath (Resolve-LinkedPath (Join-Path $skinDir "$skin.yaml")) -PathType Leaf)) {
+    } elseif (-not (Test-ThemeReady (Join-Path $skinDir "$skin.yaml"))) {
         $reason = "$skin is not in $skinDir"
     }
 
@@ -1206,21 +1248,58 @@ function Install-Git {
         }
     }
 
+    # The same file `git config --global` would write to. Git follows HOME when
+    # it is set, and passes over a ~/.gitconfig it cannot read.
+    $global = $env:GIT_CONFIG_GLOBAL
+    if (-not $global) {
+        $gitHome = if ($env:HOME) { $env:HOME } else { $script:HomeDir }
+        $global = Join-Path $gitHome ".gitconfig"
+        $xdgHome = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $gitHome ".config" }
+        $xdgConfig = Join-PathParts $xdgHome "git" "config"
+        if (-not (Test-Readable $global) -and (Test-Readable $xdgConfig)) {
+            $global = $xdgConfig
+        }
+    }
+
+    $reason = $null
+    $externalRoot = Get-ExternalGitRoot -Destination $global
+    if ($externalRoot) {
+        $reason = "$global is managed in git repo $externalRoot"
+    } elseif (-not (Test-ThemeReady $target)) {
+        $reason = "$target is not there"
+    }
+
     if ($alreadyIncluded -and $stale.Count -eq 0) {
         Write-Success "Installed $count Git color configs, include already in place"
+    } elseif ($reason) {
+        Write-Success "Installed $count Git color configs"
+        Write-Dim "git include: skipped ($reason)"
+        [void]$script:Skipped.Add("git:include")
     } elseif ($DryRun) {
         if ($stale.Count -gt 0) {
             Write-Success "Installed $count Git color configs (dry-run: would swap the include to $script:Primary)"
         } else {
             Write-Success "Installed $count Git color configs (dry-run: would add the include)"
         }
-    } elseif ($stale.Count -gt 0) {
-        & git config --global --unset-all include.path $includePattern
-        & git config --global --add include.path $target
-        Write-Success "Installed $count Git color configs and swapped the include to $script:Primary"
     } else {
-        & git config --global --add include.path $target
-        Write-Success "Installed $count Git color configs and added the include"
+        $changed = $true
+        if ($stale.Count -gt 0) {
+            & git config --global --unset-all include.path $includePattern
+            $changed = $LASTEXITCODE -eq 0
+        }
+        if ($changed) {
+            & git config --global --add include.path $target
+            $changed = $LASTEXITCODE -eq 0
+        }
+
+        if (-not $changed) {
+            Write-Fail "git: could not change $global"
+            [void]$script:Failed.Add("git:include")
+        } elseif ($stale.Count -gt 0) {
+            Write-Success "Installed $count Git color configs and swapped the include to $script:Primary"
+        } else {
+            Write-Success "Installed $count Git color configs and added the include"
+        }
     }
 
     Write-Dim "Include: git config --global --add include.path `"$target`""
@@ -1312,28 +1391,25 @@ function Install-Lsd {
     }
 
     $config = Join-Path $configDir "config.yaml"
-    if ($DryRun) {
+    # Only ever create this file. One that exists is the user's to edit, and so
+    # is a link, even a stale one: writing would follow it.
+    $needsHint = $false
+    if (Get-Item -LiteralPath $config -Force -ErrorAction SilentlyContinue) {
+        $existing = Get-Content -LiteralPath $config -Raw -ErrorAction SilentlyContinue
+        $needsHint = $existing -notmatch "theme:\s*custom"
+    } elseif ($DryRun) {
         Write-Dim "dry-run: would set color.theme to custom in $config"
-    } elseif (Test-Path -LiteralPath $config) {
-        $existing = ""
-        try {
-            $existing = Get-Content -LiteralPath $config -Raw -ErrorAction Stop
-        } catch {
-            $existing = ""
-        }
-        if ($existing -notmatch "theme:\s*custom") {
-            Write-Dim "Add to ${config}:"
-            Write-Dim "color:"
-            Write-Dim "  theme: custom"
-        }
     } else {
         try {
             [void](Write-PlainText $config "color:`r`n  theme: custom`r`n")
         } catch {
-            Write-Dim "Could not create ${config}. Add to it yourself:"
-            Write-Dim "color:"
-            Write-Dim "  theme: custom"
+            $needsHint = $true
         }
+    }
+    if ($needsHint) {
+        Write-Dim "Add to ${config}:"
+        Write-Dim "color:"
+        Write-Dim "  theme: custom"
     }
 
     Write-Success "Installed the lsd color file"

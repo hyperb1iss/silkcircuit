@@ -2,9 +2,10 @@
 -- have often already linked somewhere else. Both have to make the same call
 -- about every one of those layouts, so each case below runs against both.
 --
--- Only the copy function and the k9s step, which also edits a config, are
--- lifted out of each script. Running the installer itself would detect and
--- configure whatever this machine has installed.
+-- Only the copy function, and the steps that do more than call it, are lifted
+-- out of each script. Running the installer itself would detect and configure
+-- whatever this machine has installed. HOME points into the case's own folder,
+-- so nothing here can reach the real one.
 
 local H = require("helpers")
 local describe, it = H.describe, H.it
@@ -12,25 +13,27 @@ local describe, it = H.describe, H.it
 local SOURCE = H.root .. "/extras/btop/silkcircuit-neon.theme"
 
 local SH = [==[
-SCRIPT_DIR="$1"; SKIPPED=(); INSTALLED=(); FAILED=(); DRY_RUN="${5:-false}"
-EXTRAS_DIR="$1/extras"; SELECTED=(neon); PRIMARY=neon
+SCRIPT_DIR="$1"; SKIPPED=(); INSTALLED=(); FAILED=(); DRY_RUN="$5"
+EXTRAS_DIR="$1/extras"; SELECTED=(neon); PRIMARY=neon; VARIANT=neon
+export HOME="$6"; unset GIT_CONFIG_GLOBAL XDG_CONFIG_HOME
 warn() { :; }; fail() { :; }; diminfo() { :; }; section() { :; }; success() { :; }
 cmd_exists() { return 1; }
-eval "$(awk '/^(git_root_of|external_git_root|safe_copy|copy_variants|set_k9s_skin|install_k9s)\(\) \{/,/^}/' "$SCRIPT_DIR/install.sh")"
-if [[ "$4" == k9s ]]; then
+eval "$(awk '/^(git_root_of|external_git_root|theme_ready|safe_copy|copy_variants|single_slot_note|variant_label|set_k9s_skin|install_(k9s|lsd|git|vscode|claude))\(\) \{/,/^}/' "$SCRIPT_DIR/install.sh")"
+if [[ "$4" == copy ]]; then
+  safe_copy "$2" "$3" test
+else
   set -euo pipefail
   XDG_CONFIG="$(dirname "$3")"
-  install_k9s
-else
-  safe_copy "$2" "$3" test
+  "install_$4"
 fi
 printf '%s %s %s' "${#INSTALLED[@]}" "${#SKIPPED[@]}" "${#FAILED[@]}"
 ]==]
 
 -- The functions come out through the PowerShell parser, because install.ps1
--- calls Main as soon as it is loaded.
+-- calls Main as soon as it is loaded. Starting PowerShell is slow, so one
+-- process runs every case and writes each one's counts to a file.
 local PS1 = [==[
-param($Root, $Source, $Destination, $Step, $Dry = "false")
+param($Root, $Source, $CaseFile, $ResultFile)
 Set-StrictMode -Version 3.0
 $ErrorActionPreference = "Stop"
 $ast = [System.Management.Automation.Language.Parser]::ParseFile("$Root/install.ps1", [ref]$null, [ref]$null)
@@ -40,20 +43,32 @@ foreach ($f in $ast.FindAll({ param($n) $n -is [System.Management.Automation.Lan
 function Write-Warn {}; function Write-Dim {}; function Write-Fail {}
 function Write-Host {}; function Write-Success {}
 function Get-K9sConfigDir { $Destination }
-$DryRun = $Dry -eq "true"
+function Resolve-ToolDir { $Destination }
+Remove-Item Env:GIT_CONFIG_GLOBAL, Env:XDG_CONFIG_HOME -ErrorAction SilentlyContinue
 $script:Purple = $script:Bold = $script:Reset = ""
+$script:ScriptDir = $Root
 $script:ExtrasDir = "$Root/extras"
 $script:Selected = @("neon")
-$script:Primary = "neon"
-$script:HomeDir = $HOME
-$script:ScriptDir = $Root
-$script:SourceGitRoot = $null
-$script:SourceGitRootResolved = $false
-$script:Installed = [System.Collections.Generic.List[string]]::new()
-$script:Skipped = [System.Collections.Generic.List[string]]::new()
-$script:Failed = [System.Collections.Generic.List[string]]::new()
-if ($Step -eq "k9s") { Install-K9s } else { [void](Copy-SilkFile $Source $Destination "test") }
-[Console]::Out.Write("$($script:Installed.Count) $($script:Skipped.Count) $($script:Failed.Count)")
+$script:Primary = $Variant = "neon"
+$results = foreach ($case in (Get-Content -Raw $CaseFile | ConvertFrom-Json)) {
+  $Destination = $case.dst
+  $DryRun = $case.dry
+  $env:HOME = $case.home
+  $script:HomeDir = $case.profile
+  $script:AppData = $script:HomeConfig = $script:ConfigRoot = Split-Path -Parent $Destination
+  $script:SourceGitRoot = $null
+  $script:SourceGitRootResolved = $false
+  $script:Installed = [System.Collections.Generic.List[string]]::new()
+  $script:Skipped = [System.Collections.Generic.List[string]]::new()
+  $script:Failed = [System.Collections.Generic.List[string]]::new()
+  try {
+    if ($case.step -eq "copy") { [void](Copy-SilkFile $Source $Destination "test") } else { [void](& "Install-$($case.step)") }
+    "$($script:Installed.Count) $($script:Skipped.Count) $($script:Failed.Count)"
+  } catch {
+    "stopped: $($_.Exception.Message)"
+  }
+}
+[System.IO.File]::WriteAllLines($ResultFile, [string[]]$results)
 ]==]
 
 local INSTALLED, SKIPPED = "1 0 0", "0 1 0"
@@ -181,6 +196,16 @@ local CASES = {
     end,
   },
   {
+    name = "replaces a link that loops with a real file",
+    before = function(dir)
+      link(dir .. "/config/theme", dir .. "/config/theme")
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      H.eq(read(dir .. "/config/theme"), THEME)
+    end,
+  },
+  {
     name = "replaces a stale link with a real file",
     before = function(dir)
       link(dir .. "/synced/gone", dir .. "/config/theme")
@@ -270,6 +295,16 @@ local K9S_CASES = {
     end,
   },
   {
+    name = "replaces a k9s config link that loops with a real file",
+    before = function(dir)
+      link(dir .. "/config/k9s/config.yaml", dir .. "/config/k9s/config.yaml")
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      H.ok(read(dir .. "/config/k9s/config.yaml"):find("skin: silkcircuit-neon", 1, true))
+    end,
+  },
+  {
     name = "does not name a k9s skin it could not install",
     before = function(dir)
       k9s_config(dir .. "/config/k9s/config.yaml")
@@ -300,35 +335,277 @@ for _, case in ipairs(K9S_CASES) do
   table.insert(CASES, case)
 end
 
-local function run(command, case)
-  local dir = vim.uv.fs_realpath(vim.fn.fnamemodify(vim.fn.tempname(), ":h")) .. "/installer"
-  vim.fn.delete(dir, "rf")
-  for _, name in ipairs({ "config", "synced", "repo" }) do
+-- The other steps that write outside the copy function.
+local ME = "[user]\n\tname = me"
+
+local STEP_CASES = {
+  {
+    name = "names no k9s skin in a dry run that the real run would skip",
+    step = "k9s",
+    dst = "config/k9s",
+    dry = true,
+    before = function(dir)
+      vim.fn.mkdir(dir .. "/repo/skins")
+      link(dir .. "/repo/skins", dir .. "/config/k9s/skins")
+    end,
+    status = "0 2 0",
+  },
+  {
+    name = "keeps a k9s config link it cannot read through",
+    step = "k9s",
+    dst = "config/k9s",
+    before = function(dir)
+      k9s_config(dir .. "/synced/k9s.yaml")
+      link(dir .. "/synced/k9s.yaml", dir .. "/config/k9s/config.yaml")
+      vim.uv.fs_chmod(dir .. "/synced/k9s.yaml", 0)
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      H.eq(vim.uv.fs_readlink(dir .. "/config/k9s/config.yaml"), dir .. "/synced/k9s.yaml")
+    end,
+  },
+  {
+    name = "creates an lsd config when there is none",
+    step = "lsd",
+    dst = "config/lsd",
+    status = INSTALLED,
+    after = function(dir)
+      H.ok(read(dir .. "/config/lsd/config.yaml"):find("theme: custom", 1, true))
+    end,
+  },
+  {
+    name = "keeps going past a stale lsd config link",
+    step = "lsd",
+    dst = "config/lsd",
+    before = function(dir)
+      link(dir .. "/synced/missing/gone", dir .. "/config/lsd/config.yaml")
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      H.eq(vim.uv.fs_readlink(dir .. "/config/lsd/config.yaml"), dir .. "/synced/missing/gone")
+    end,
+  },
+  {
+    name = "creates no lsd config in somebody else's repo through a stale link",
+    step = "lsd",
+    dst = "config/lsd",
+    before = function(dir)
+      link(dir .. "/repo/lsd.yaml", dir .. "/config/lsd/config.yaml")
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      H.eq(read(dir .. "/repo/lsd.yaml"), nil)
+    end,
+  },
+  {
+    name = "adds the git include",
+    step = "git",
+    dst = "config/git",
+    before = function(dir)
+      vim.fn.writefile(vim.split(ME, "\n"), dir .. "/home/.gitconfig")
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      local config = read(dir .. "/home/.gitconfig")
+      H.ok(config:find("silkcircuit-neon.gitconfig", 1, true), "no include in " .. config)
+    end,
+  },
+  {
+    name = "does not include git colors it could not install",
+    step = "git",
+    dst = "repo/git",
+    before = function(dir)
+      vim.fn.writefile(vim.split(ME, "\n"), dir .. "/home/.gitconfig")
+    end,
+    status = "0 2 0",
+    after = function(dir)
+      H.eq(read(dir .. "/home/.gitconfig"), ME)
+    end,
+  },
+  {
+    name = "leaves a global git config linked into somebody else's repo alone",
+    step = "git",
+    dst = "config/git",
+    before = function(dir)
+      vim.fn.writefile(vim.split(ME, "\n"), dir .. "/repo/gitconfig")
+      link("../repo/gitconfig", dir .. "/home/.gitconfig")
+    end,
+    status = "1 1 0",
+    after = function(dir)
+      H.eq(read(dir .. "/repo/gitconfig"), ME)
+    end,
+  },
+  {
+    name = "leaves the config git falls back to alone when it is in somebody else's repo",
+    step = "git",
+    dst = "home/.config/git",
+    before = function(dir)
+      vim.fn.writefile(vim.split(ME, "\n"), dir .. "/repo/gitconfig")
+      link(dir .. "/synced/gone", dir .. "/home/.gitconfig")
+      link(dir .. "/repo/gitconfig", dir .. "/home/.config/git/config")
+    end,
+    status = "1 1 0",
+    after = function(dir)
+      H.eq(read(dir .. "/repo/gitconfig"), ME)
+    end,
+  },
+  {
+    name = "adds the git include past a stale link into somebody else's repo",
+    step = "git",
+    dst = "home/.config/git",
+    before = function(dir)
+      vim.fn.writefile(vim.split(ME, "\n"), dir .. "/home/.config/git/config")
+      link(dir .. "/repo/gone", dir .. "/home/.gitconfig")
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      local config = read(dir .. "/home/.config/git/config")
+      H.ok(config:find("silkcircuit-neon.gitconfig", 1, true), "no include in " .. config)
+      H.eq(read(dir .. "/repo/gone"), nil)
+    end,
+  },
+  {
+    name = "looks for the global git config under HOME, wherever the profile is",
+    step = "git",
+    dst = "config/git",
+    profile = "synced",
+    before = function(dir)
+      vim.fn.writefile(vim.split(ME, "\n"), dir .. "/repo/gitconfig")
+      link("../repo/gitconfig", dir .. "/home/.gitconfig")
+    end,
+    status = "1 1 0",
+    after = function(dir)
+      H.eq(read(dir .. "/repo/gitconfig"), ME)
+    end,
+  },
+  {
+    name = "reports a global git config it cannot change",
+    step = "git",
+    dst = "config/git",
+    before = function(dir)
+      vim.fn.writefile(vim.split(ME, "\n"), dir .. "/home/.gitconfig")
+      vim.fn.writefile({}, dir .. "/home/.gitconfig.lock")
+    end,
+    status = "1 0 1",
+    after = function(dir)
+      H.eq(read(dir .. "/home/.gitconfig"), ME)
+    end,
+  },
+  {
+    name = "installs the VS Code extension",
+    step = "vscode",
+    dst = "home/.vscode/extensions",
+    status = INSTALLED,
+    after = function(dir)
+      H.ok(read(dir .. "/home/.vscode/extensions/silkcircuit-theme/package.json"))
+    end,
+  },
+  {
+    name = "leaves an extensions folder in somebody else's repo alone",
+    step = "vscode",
+    before = function(dir)
+      vim.fn.mkdir(dir .. "/repo/extensions")
+      vim.fn.mkdir(dir .. "/home/.vscode")
+      link(dir .. "/repo/extensions", dir .. "/home/.vscode/extensions")
+    end,
+    status = SKIPPED,
+    after = function(dir)
+      H.eq(vim.fn.readdir(dir .. "/repo/extensions"), {})
+    end,
+  },
+  {
+    name = "leaves an extension with a folder linked into somebody else's repo alone",
+    step = "vscode",
+    dst = "home/.vscode/extensions",
+    before = function(dir)
+      vim.fn.mkdir(dir .. "/home/.vscode/extensions/silkcircuit-theme")
+      link(dir .. "/repo", dir .. "/home/.vscode/extensions/silkcircuit-theme/themes")
+    end,
+    status = SKIPPED,
+    after = function(dir)
+      H.eq(vim.fn.readdir(dir .. "/repo"), { ".git" })
+    end,
+  },
+  {
+    name = "reports an extension folder it cannot create",
+    step = "vscode",
+    dst = "home/.vscode/extensions",
+    before = function(dir)
+      link(dir .. "/synced/missing/gone", dir .. "/home/.vscode/extensions/silkcircuit-theme")
+    end,
+    status = "0 0 1",
+  },
+  {
+    name = "changes no permissions in a dry run",
+    step = "claude",
+    dry = true,
+    before = function(dir)
+      vim.fn.mkdir(dir .. "/home/.claude")
+      vim.fn.writefile({ "mine" }, dir .. "/home/.claude/statusline.sh")
+      vim.uv.fs_chmod(dir .. "/home/.claude/statusline.sh", 420)
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      H.eq(vim.fn.getfperm(dir .. "/home/.claude/statusline.sh"), "rw-r--r--")
+    end,
+  },
+}
+vim.list_extend(CASES, STEP_CASES)
+
+-- Tempname sits behind a link on macOS, and the cases compare real paths.
+local ROOT = vim.uv.fs_realpath(vim.fn.fnamemodify(vim.fn.tempname(), ":h")) .. "/installer"
+
+local function lay_out(case, dir)
+  for _, name in ipairs({ "config", "synced", "repo", "home" }) do
     vim.fn.mkdir(dir .. "/" .. name, "p")
   end
   vim.fn.system({ "git", "init", "-q", dir .. "/repo" })
-
-  if case.step == "k9s" then
+  if case.step and case.dst then
     vim.fn.mkdir(dir .. "/" .. case.dst, "p")
   end
   if case.before then
     case.before(dir)
   end
-  local args = vim.list_extend({}, command)
-  vim.list_extend(args, { H.root, SOURCE, dir .. "/" .. (case.dst or "config/theme") })
-  vim.list_extend(args, { case.step or "copy", tostring(case.dry or false) })
-  H.eq(vim.fn.system(args), case.status, "installed, skipped and failed counts")
-  case.after(dir)
-  vim.fn.delete(dir, "rf")
+  return {
+    dst = dir .. "/" .. (case.dst or "config/theme"),
+    step = case.step or "copy",
+    dry = case.dry or false,
+    home = dir .. "/home",
+    profile = dir .. "/" .. (case.profile or "home"),
+  }
+end
+
+local function check(case, dir, status)
+  H.eq(status, case.status, "installed, skipped and failed counts")
+  if case.after then
+    case.after(dir)
+  end
+end
+
+local function run_powershell()
+  local layouts = {}
+  for i, case in ipairs(CASES) do
+    layouts[i] = lay_out(case, ROOT .. "/ps1-" .. i)
+  end
+  local script, cases, results = ROOT .. "/run.ps1", ROOT .. "/cases.json", ROOT .. "/results"
+  vim.fn.writefile(vim.split(PS1, "\n"), script)
+  vim.fn.writefile({ vim.json.encode(layouts) }, cases)
+  local pwsh = { "pwsh", "-NoProfile", "-NonInteractive", "-File", script }
+  local out = vim.fn.system(vim.list_extend(pwsh, { H.root, SOURCE, cases, results }))
+  H.ok(vim.fn.filereadable(results) == 1, "PowerShell wrote no results: " .. out)
+  return vim.fn.readfile(results)
 end
 
 describe("installer", function()
-  local script = vim.fn.tempname() .. ".ps1"
-  vim.fn.writefile(vim.split(PS1, "\n"), script)
+  local statuses
 
-  for _, case in ipairs(CASES) do
+  for i, case in ipairs(CASES) do
     it("install.sh " .. case.name, function()
-      run({ "bash", "-c", SH, "bash" }, case)
+      local dir = ROOT .. "/sh-" .. i
+      local at = lay_out(case, dir)
+      local bash = { "bash", "-c", SH, "bash", H.root, SOURCE }
+      vim.list_extend(bash, { at.dst, at.step, tostring(at.dry), at.home })
+      check(case, dir, vim.fn.system(bash))
     end)
 
     it("install.ps1 " .. case.name, function()
@@ -336,7 +613,8 @@ describe("installer", function()
         H.note("pwsh is not installed, so install.ps1 was not exercised")
         return
       end
-      run({ "pwsh", "-NoProfile", "-NonInteractive", "-File", script }, case)
+      statuses = statuses or run_powershell()
+      check(case, ROOT .. "/ps1-" .. i, statuses[i])
     end)
   end
 end)
