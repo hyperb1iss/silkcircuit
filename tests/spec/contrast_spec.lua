@@ -8,10 +8,12 @@
 --
 --   ink     4.5:1, body text. Every syntax and diagnostic colour, plus gray,
 --           which carries line numbers. Measured against every surface a
---           target paints text on: the page, the float body and the
---           cursorline band. gray reaches a float through Noice, whose
---           NoiceFormatDate, NoiceFormatLevelDebug and NoiceFormatLevelOff
---           carry no background and so composite on NoiceCmdlinePopup.
+--           target paints text on: the page, the float body, the cursorline
+--           band, and the selection and diff surfaces that slide in under
+--           syntax which is already there. gray reaches a float through
+--           Noice, whose NoiceFormatDate, NoiceFormatLevelDebug and
+--           NoiceFormatLevelOff carry no background and so composite on
+--           NoiceCmdlinePopup.
 --   chrome  3:1, non-text UI: separators, borders, indent guides, and the
 --           accents that only ever fill an ANSI bright slot or a gradient
 --           stop. A key earns this tier by having no consumer that renders
@@ -124,7 +126,45 @@ local TERMINAL_KEYS = {
 }
 
 -- Surfaces a target paints text on, named for the report.
-local INK_SURFACES = { "bg", "bg_float", "bg_highlight" }
+local INK_SURFACES = {
+  "bg",
+  "bg_float",
+  "bg_highlight",
+  "bg_visual",
+  "selection_highlight",
+  "diff_add",
+  "diff_change",
+  "diff_delete",
+  "diff_text",
+}
+
+-- Chrome is drawn on the standing surfaces, not across a selection or a diff.
+local CHROME_SURFACES = { "bg", "bg_float", "bg_highlight" }
+
+-- Backgrounds that can be on screen side by side. The ink floor squeezes them
+-- all into the same narrow band of lightness, so nothing but this stops two of
+-- them from being tuned into the same colour.
+local DISTINCT_SURFACES = {
+  "bg",
+  "bg_float",
+  "bg_highlight",
+  "bg_visual",
+  "diff_add",
+  "diff_change",
+  "diff_delete",
+  "diff_text",
+}
+
+-- Groups that are a filled shape rather than something text sits on.
+local FILLS = {
+  BlinkCmpScrollBarThumb = true,
+  DropBarMenuThumb = true,
+  FzfLuaScrollFloatFull = true,
+  MiniTrailspace = true,
+  NoiceScrollbarThumb = true,
+  PmenuThumb = true,
+  UfoPreviewThumb = true,
+}
 
 local function colors_for(variant)
   H.reset_modules()
@@ -158,11 +198,12 @@ local function check(colors, keys, surfaces, minimum, variant, label)
   end
 end
 
--- The lowest ratio any of `keys` reaches across `surfaces`, for the log.
-local function worst(colors, keys, surfaces)
+-- The lowest ratio any of `keys` reaches across `surfaces`. The inks come
+-- from the same table as the surfaces unless `inks` says otherwise.
+local function worst(colors, keys, surfaces, inks)
   local low, low_key, low_surface = math.huge, nil, nil
   for _, key in ipairs(keys) do
-    local value = colors[key]
+    local value = (inks or colors)[key]
     if H.is_hex6(value) then
       for _, surface in ipairs(surfaces) do
         local ratio = H.contrast(value, colors[surface])
@@ -225,7 +266,7 @@ describe("contrast", function()
     it(variant .. " keeps chrome and accents at 3:1", function()
       local colors = colors_for(variant)
 
-      local low, key, surface = worst(colors, CHROME_ROLES, INK_SURFACES)
+      local low, key, surface = worst(colors, CHROME_ROLES, CHROME_SURFACES)
       H.note(
         string.format(
           "%s  worst chrome %s (%s) on %s: %.2f:1",
@@ -237,7 +278,52 @@ describe("contrast", function()
         )
       )
 
-      check(colors, CHROME_ROLES, INK_SURFACES, 3.0, variant, "chrome")
+      check(colors, CHROME_ROLES, CHROME_SURFACES, 3.0, variant, "chrome")
+    end)
+
+    it(variant .. " keeps the selection, diff and standing surfaces apart", function()
+      local colors = colors_for(variant)
+      local owner, collisions = {}, {}
+
+      for _, surface in ipairs(DISTINCT_SURFACES) do
+        local value = colors[surface]
+        if owner[value] then
+          collisions[#collisions + 1] = surface .. " == " .. owner[value] .. " (" .. value .. ")"
+        end
+        owner[value] = surface
+      end
+
+      H.empty(collisions, variant .. ": two surfaces share a colour, so one hides the other")
+    end)
+
+    -- A group that sets a background and no foreground keeps whatever syntax
+    -- was already on the line, so the background has to carry all of it. This
+    -- reads the applied groups rather than the palette, which also catches an
+    -- integration that reaches for an accent where it meant a surface.
+    it(variant .. " keeps syntax readable under every background-only group", function()
+      local record = H.load_full(variant)
+      local colors = require("silkcircuit.palette").get_colors()
+      local unreadable, measured = {}, 0
+
+      for _, group in ipairs(record.applied) do
+        local opts = record.opts[group]
+        if H.is_hex6(opts.bg) and not opts.fg and not FILLS[group] then
+          measured = measured + 1
+          local low, key = worst({ under = opts.bg }, INK_ROLES, { "under" }, colors)
+          if low < 4.5 then
+            unreadable[#unreadable + 1] =
+              string.format("%s (%s): %s is %.2f:1", group, opts.bg, key, low)
+          end
+        end
+      end
+
+      H.note(string.format("%s  measured %d background-only groups", variant, measured))
+      H.at_least(
+        measured,
+        1,
+        variant .. ": found no background-only groups, so this checks nothing"
+      )
+      H.empty(unreadable, variant .. ": syntax drops under 4.5:1 on these backgrounds")
     end)
 
     it(variant .. " keeps the divider off every surface it separates", function()
