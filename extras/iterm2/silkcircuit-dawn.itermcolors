@@ -339,13 +339,13 @@
 		<key>Alpha Component</key>
 		<real>1</real>
 		<key>Blue Component</key>
-		<real>0.941176</real>
+		<real>1.000000</real>
 		<key>Color Space</key>
 		<string>sRGB</string>
 		<key>Green Component</key>
-		<real>0.784314</real>
+		<real>0.945098</real>
 		<key>Red Component</key>
-		<real>0.831373</real>
+		<real>0.705882</real>
 	</dict>
 	<key>Underline Color</key>
 	<dict>

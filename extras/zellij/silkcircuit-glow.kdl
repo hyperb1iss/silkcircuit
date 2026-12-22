@@ -16,10 +16,10 @@ themes {
         }
         text_selected {
             base "#ffffff"
-            background "#4b0654"
-            emphasis_0 "#ffffff"
-            emphasis_1 "#cc66ff"
-            emphasis_2 "#ffffff"
+            background "#10005f"
+            emphasis_0 "#d633ff"
+            emphasis_1 "#00ffff"
+            emphasis_2 "#ff00ff"
             emphasis_3 "#cc66ff"
         }
         ribbon_unselected {
@@ -56,10 +56,10 @@ themes {
         }
         table_cell_selected {
             base "#ffffff"
-            background "#4b0654"
-            emphasis_0 "#ffffff"
-            emphasis_1 "#cc66ff"
-            emphasis_2 "#ffffff"
+            background "#10005f"
+            emphasis_0 "#d633ff"
+            emphasis_1 "#00ffff"
+            emphasis_2 "#ff00ff"
             emphasis_3 "#cc66ff"
         }
         list_unselected {
@@ -72,10 +72,10 @@ themes {
         }
         list_selected {
             base "#ffffff"
-            background "#4b0654"
-            emphasis_0 "#ffffff"
-            emphasis_1 "#cc66ff"
-            emphasis_2 "#ffffff"
+            background "#10005f"
+            emphasis_0 "#d633ff"
+            emphasis_1 "#00ffff"
+            emphasis_2 "#ff00ff"
             emphasis_3 "#cc66ff"
         }
         frame_unselected {

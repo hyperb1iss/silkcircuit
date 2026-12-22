@@ -88,7 +88,7 @@
 	plus-emph-style = "syntax auto bold"
 	zero-style = "syntax"
 	whitespace-error-style = "#ff6363 reverse"
-	blame-palette = "#12101a #1a162a #262634 #44475a"
+	blame-palette = "#12101a #1a162a #1d074b #24016b"
 
 # The delta feature above only takes effect once you ask for it. Uncomment
 # whichever of these you want, in this file or in your own config:

@@ -53,9 +53,7 @@ blue for notifications.
 
 Every foreground clears WCAG AA against the panel, sidebar, active row, and
 tab surfaces in all five variants. The Navigate-mode cursor row and the
-dragged row use the Visual selection color, a mid tone: main text clears
-Herdr's 3:1 floor there, and the accents do not reach 4.5:1, as in the Neovim
-theme.
+dragged row use the Visual selection color, and clear it there too.
 
 ## Files
 

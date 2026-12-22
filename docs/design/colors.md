@@ -166,7 +166,7 @@ These colors maintain semantic meaning across all variants:
 | **Active**    | Invert foreground/background          |
 | **Focus**     | Add cyan glow (`0 0 0 2px #80ffea40`) |
 | **Disabled**  | 50% opacity                           |
-| **Selection** | Variant-specific with transparency    |
+| **Selection** | Solid indigo, or aqua on Dawn         |
 
 ## CSS Variables
 

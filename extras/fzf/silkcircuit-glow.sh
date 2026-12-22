@@ -7,9 +7,9 @@
 export FZF_DEFAULT_OPTS=" \
 --color=fg:#ffffff,bg:#0a0816,hl:#d633ff \
 --color=fg+:#ffffff,bg+:#1a0033,hl+:#ff00ff \
---color=selected-fg:#ffffff,selected-bg:#4b0654,selected-hl:#ff00ff \
+--color=selected-fg:#ffffff,selected-bg:#10005f,selected-hl:#ff00ff \
 --color=gutter:#0a0816,query:#ffffff,disabled:#cc66ff \
---color=info:#ffff00,separator:#4b0654,scrollbar:#d633ff \
+--color=info:#ffff00,separator:#49008f,scrollbar:#d633ff \
 --color=prompt:#d633ff,pointer:#ff00ff,marker:#00ff00 \
 --color=spinner:#00ffff,header:#00ffff,border:#00d9ff \
 --color=label:#cc66ff,preview-fg:#ffffff,preview-bg:#000000 \

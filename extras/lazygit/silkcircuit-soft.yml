@@ -25,9 +25,9 @@ gui:
     optionsTextColor:
       - "#99ffee"
     selectedLineBgColor:
-      - "#44475a"
+      - "#2d017f"
     cherryPickedCommitBgColor:
-      - "#513760"
+      - "#4b0250"
     cherryPickedCommitFgColor:
       - "#e892ff"
     markedBaseCommitBgColor:

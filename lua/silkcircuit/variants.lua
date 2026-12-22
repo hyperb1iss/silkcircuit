@@ -8,23 +8,10 @@ local base = {
 }
 
 local HEX6 = "^#%x%x%x%x%x%x$"
-local HEX8 = "^#(%x%x%x%x%x%x)(%x%x)$"
 
--- Flatten "#RRGGBBAA" onto the variant background. nvim_set_hl only accepts
--- solid colors, so an alpha value silently loses the whole highlight group.
-local function flatten_alpha(colors)
-  for key, value in pairs(colors) do
-    if type(value) == "string" then
-      local rgb, alpha = value:match(HEX8)
-      if rgb then
-        colors[key] = color_utils.blend("#" .. rgb, colors.bg, tonumber(alpha, 16) / 255)
-      end
-    end
-  end
-end
-
--- Derive the keys every variant shares but none of them spell out. A variant
--- that sets one of these explicitly keeps its own value.
+-- Derive the keys every variant shares but none of them spell out. The
+-- `x = x or ...` forms let a variant keep its own value; the rest always
+-- follow the key they derive from.
 local function derive_keys(colors)
   -- utils/colors takes the amount as how much of the source color survives,
   -- so 0.97 is a hairline step away and 0.7 is a firm one.
@@ -45,6 +32,16 @@ local function derive_keys(colors)
 
   colors.border = colors.border or colors.cyan_bright
 
+  -- One selection colour, and quieter marks stepped back from it toward the
+  -- page. A blend of two readable surfaces is itself readable. The strong
+  -- mark has to stand apart from the selection, so it takes the other
+  -- emphasis surface instead of a shade of the same one.
+  colors.selection = colors.bg_visual
+  colors.selection_inactive = color_utils.blend(colors.bg_visual, colors.bg, 0.5)
+  colors.selection_highlight = color_utils.blend(colors.bg_visual, colors.bg, 0.6)
+  colors.word_highlight = colors.selection_highlight
+  colors.word_highlight_strong = colors.diff_text
+
   -- The ring around whatever has focus. On a dark variant that is the border
   -- colour, and deriving it rather than repeating cyan_bright keeps the two
   -- from splitting if a variant ever names its own border. dawn spells its
@@ -59,7 +56,8 @@ local function derive_keys(colors)
     or (light and color_utils.lighten(colors.gray, 0.6) or color_utils.darken(colors.gray, 0.7))
 end
 
--- Every value that looks like a color must be renderable by nvim_set_hl.
+-- Every value that looks like a color must be renderable by nvim_set_hl, which
+-- only accepts solid ones. An alpha form silently loses the whole group.
 local function assert_renderable(colors, variant_name)
   for key, value in pairs(colors) do
     if type(value) == "string" and value ~= "NONE" then
@@ -91,6 +89,12 @@ local function create_variant(variant_name)
   -- divider carries on past the top of the ladder. It is not a surface: it is
   -- the line drawn between two of them, so it steps far enough off the page to
   -- be seen at one pixel wide and stops well short of reading as text.
+  --
+  -- The selection and the diff surfaces sit under whatever syntax the line
+  -- already carries, so they get the same ceiling as bg_float: any lighter
+  -- and the keywords stop clearing AA. With no lightness left to spend they
+  -- stand out by chroma instead, each one close to the most saturated its hue
+  -- can be at that depth.
   local backgrounds = {}
   if variant_name == "neon" then
     backgrounds = {
@@ -99,7 +103,11 @@ local function create_variant(variant_name)
       bg_highlight = "#1a162a", -- cursorline
       bg_statusline = "#1d1a2d", -- statusline, tab bar
       bg_float = "#221e32", -- popups, menus
-      bg_visual = "#44475a", -- selection
+      bg_visual = "#24016b", -- selection
+      diff_add = "#01270d", -- added lines
+      diff_change = "#0a1a45", -- changed lines
+      diff_delete = "#490310", -- removed lines
+      diff_text = "#400244", -- the changed text inside a changed line
       divider = "#39305c", -- window separators, panel and tab edges
     }
   elseif variant_name == "soft" then
@@ -109,7 +117,11 @@ local function create_variant(variant_name)
       bg_highlight = "#201b30", -- cursorline
       bg_statusline = "#252036", -- statusline, tab bar
       bg_float = "#2b253d", -- popups, menus
-      bg_visual = "#44475a", -- selection
+      bg_visual = "#2d017f", -- selection
+      diff_add = "#042f12", -- added lines
+      diff_change = "#0c2355", -- changed lines
+      diff_delete = "#580315", -- removed lines
+      diff_text = "#4b0250", -- the changed text inside a changed line
       divider = "#403660", -- window separators, panel and tab edges
     }
   else
@@ -119,7 +131,11 @@ local function create_variant(variant_name)
       bg_highlight = "#151026", -- cursorline
       bg_statusline = "#1a142d", -- statusline, tab bar
       bg_float = "#1e1834", -- popups, menus
-      bg_visual = "#3a2e5a", -- selection
+      bg_visual = "#20025e", -- selection
+      diff_add = "#00220a", -- added lines
+      diff_change = "#08163f", -- changed lines
+      diff_delete = "#42010d", -- removed lines
+      diff_text = "#39003d", -- the changed text inside a changed line
       divider = "#3b2d6a", -- window separators, panel and tab edges
     }
   end
@@ -281,36 +297,6 @@ local function create_variant(variant_name)
   colors.accent_hover = colors.pink_bright
   colors.accent_warm = colors.coral
 
-  -- Add derived colors
-  if variant_name == "vibrant" then
-    -- Use VSCode vibrant selection colors
-    colors.selection = "#3a2e5a"
-    colors.selection_highlight = "#3a2e5a66"
-    colors.selection_inactive = "#3a2e5a33"
-    colors.word_highlight = "#3a2e5a66"
-    colors.word_highlight_strong = "#ff00ff44"
-  elseif variant_name == "neon" then
-    -- Use VSCode neon selection colors
-    colors.selection = "#44475a"
-    colors.selection_highlight = "#44475a66"
-    colors.selection_inactive = "#44475a66"
-    colors.word_highlight = "#44475a66"
-    colors.word_highlight_strong = "#e135ff44"
-  else
-    -- Soft variant selection colors (match VSCode soft theme)
-    colors.selection = "#44475a"
-    colors.selection_highlight = "#44475a66"
-    colors.selection_inactive = "#44475a66"
-    colors.word_highlight = "#44475a66"
-    colors.word_highlight_strong = "#e892ff44"
-  end
-
-  -- Special colors
-  colors.diff_add = "#50fa7b"
-  colors.diff_change = "#ff79c6"
-  colors.diff_delete = "#ff5555"
-  colors.diff_text = "#44475a"
-
   -- Glow effects
   colors.glow_pink = colors.pink
   colors.glow_purple = colors.purple
@@ -380,18 +366,21 @@ local function create_dawn_variant()
     -- rather than lightness and every surface off the page deepens its
     -- lavender by one quiet step:
     --
-    --   bg > bg_highlight > bg_dark > bg_float > bg_statusline > bg_visual
+    --   bg > bg_highlight > bg_dark > bg_float > bg_statusline
     --
     -- bg_float is the darkest surface any syntax colour is painted on, which
-    -- is what sets dawn's ink floor. divider carries on past the bottom of the
-    -- ladder in the same lavender: deep enough to draw a line the eye catches
-    -- on the page and against the sidebar, quiet enough never to read as text.
+    -- is what sets dawn's ink floor. bg_visual stays above that floor by
+    -- leaving the lavender: another step down it would take the ink under AA,
+    -- and a paler one would disappear into the floats. divider carries on past
+    -- the bottom of the ladder in the same lavender: deep enough to draw a line
+    -- the eye catches on the page and against the sidebar, quiet enough never
+    -- to read as text.
     bg = "#faf8ff", -- Main editor background (off-white)
     bg_highlight = "#f7f4ff", -- Cursorline
     bg_dark = "#f4f0ff", -- Sidebar/panel background (slightly purple)
     bg_float = "#e8dffd", -- Popups, menus
     bg_statusline = "#ded3f8", -- Statusline, tab bar
-    bg_visual = "#d4c8f0", -- Selection background
+    bg_visual = "#b4f1ff", -- Selection background
     divider = "#cfc2ee", -- Window separators, panel and tab edges
 
     -- Dark foregrounds for contrast on light
@@ -448,18 +437,11 @@ local function create_dawn_variant()
     accent_border = "#7e2bd5", -- == purple, focus rings and active indicators
     accent_warm = "#b40077", -- == pink, debugging and merge conflicts
 
-    -- Selection and highlights for light theme
-    selection = "#d4c8f0",
-    selection_highlight = "#d4c8f088",
-    selection_inactive = "#e8e0ff",
-    word_highlight = "#d4c8f088",
-    word_highlight_strong = "#7e2bd544",
-
     -- Diff colors for light backgrounds
     diff_add = "#dcfce7", -- Light green background
     diff_change = "#dbeafe", -- Light blue background
     diff_delete = "#fee2e2", -- Light red background
-    diff_text = "#d4c8f0",
+    diff_text = "#fdd8ff", -- Pink, so changed text lifts off the blue line
 
     -- Glow effects (subtle on light theme)
     glow_pink = "#b40077",
@@ -520,7 +502,7 @@ local function create_glow_variant()
     bg_highlight = "#1a0033", -- cursorline
     bg_statusline = "#20003d", -- statusline, tab bar
     bg_float = "#250047", -- popups, menus
-    bg_visual = "#ff00ff44", -- selection
+    bg_visual = "#10005f", -- selection
     divider = "#49008f", -- window separators, panel and tab edges
 
     -- Pure white text for maximum contrast
@@ -570,18 +552,11 @@ local function create_glow_variant()
     yellow_bright = "#ffff66", -- Bright yellow
     yellow_light = "#ffffcc",
 
-    -- Selection and highlights from VSCode
-    selection = "#ff00ff44", -- editor.selectionBackground
-    selection_highlight = "#ff00ff22", -- editor.selectionHighlightBackground
-    selection_inactive = "#ff00ff22",
-    word_highlight = "#ff00ff22", -- editor.wordHighlightBackground
-    word_highlight_strong = "#ff00ff44", -- editor.wordHighlightStrongBackground
-
-    -- Diff colors from VSCode
-    diff_add = "#00ff0022", -- diffEditor.insertedTextBackground
-    diff_change = "#00ffff44", -- Match find colors
-    diff_delete = "#ff224422", -- diffEditor.removedTextBackground
-    diff_text = "#ff00ff44",
+    -- Diff surfaces
+    diff_add = "#011e08", -- added lines
+    diff_change = "#001c26", -- changed lines
+    diff_delete = "#39010b", -- removed lines
+    diff_text = "#34002c", -- the changed text inside a changed line
 
     -- Glow effects - pure neon
     glow_pink = "#ff00ff",
@@ -666,7 +641,6 @@ function M.get_colors(variant_name)
     colors = create_variant(variant_name)
   end
 
-  flatten_alpha(colors)
   derive_keys(colors)
   assert_renderable(colors, variant_name)
 

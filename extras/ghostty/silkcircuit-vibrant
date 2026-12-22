@@ -8,7 +8,7 @@ background = #0f0c1a
 foreground = #f8f8f2
 cursor-color = #00ffcc
 cursor-text = #0f0c1a
-selection-background = #3a2e5a
+selection-background = #20025e
 selection-foreground = #f8f8f2
 split-divider-color = #00ffff
 

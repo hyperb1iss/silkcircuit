@@ -17,7 +17,7 @@ local GROUPS = {
     { "selected-hl", "${pink}" },
   },
   { { "gutter", "${bg}" }, { "query", "${fg_light}" }, { "disabled", "${comment}" } },
-  { { "info", "${yellow}" }, { "separator", "${bg_visual}" }, { "scrollbar", "${purple}" } },
+  { { "info", "${yellow}" }, { "separator", "${divider}" }, { "scrollbar", "${purple}" } },
   { { "prompt", "${purple}" }, { "pointer", "${pink}" }, { "marker", "${green}" } },
   { { "spinner", "${cyan}" }, { "header", "${cyan}" }, { "border", "${border}" } },
   { { "label", "${fg_dark}" }, { "preview-fg", "${fg}" }, { "preview-bg", "${bg_dark}" } },

@@ -4,8 +4,14 @@
 -- theme name is the only place to say what they are. Every value is a palette
 -- role, which is what keeps the editor, the terminal, and Neovim in step.
 --
--- Alpha is spelled as a suffix on a role (`${bg_visual}66`) because VS Code
+-- Alpha is spelled as a suffix on a role (`${bg_visual}99`) because VS Code
 -- accepts "#rrggbbaa" and the palette is six-digit only.
+--
+-- Anything painted under code is one of the palette's own readable surfaces,
+-- never an accent at low alpha: VS Code stacks these, and a stack of readable
+-- surfaces stays readable where a stack of tints climbs out of AA. The diff
+-- line backgrounds are spelled out because VS Code fills in its own lime and
+-- red when a theme leaves them unset.
 
 local M = {}
 
@@ -36,18 +42,21 @@ local TEMPLATE = [==[
     "checkbox.foreground": "${fg}",
     "debugToolBar.background": "${bg_float}",
     "descriptionForeground": "${comment}",
-    "diffEditor.insertedTextBackground": "${green}22",
-    "diffEditor.removedTextBackground": "${red}22",
+    "diffEditor.insertedLineBackground": "${diff_add}99",
+    "diffEditor.insertedTextBackground": "${diff_add}ee",
+    "diffEditor.removedLineBackground": "${diff_delete}99",
+    "diffEditor.removedTextBackground": "${diff_delete}ee",
     "dropdown.background": "${bg_float}",
     "dropdown.border": "${purple}",
     "dropdown.foreground": "${fg}",
     "editor.lineHighlightBackground": "${bg_highlight}",
     "editor.selectionBackground": "${bg_visual}",
-    "editor.selectionHighlightBackground": "${bg_visual}66",
-    "editor.findMatchBackground": "${purple}44",
-    "editor.findMatchHighlightBackground": "${purple}22",
-    "editor.wordHighlightBackground": "${bg_visual}66",
-    "editor.wordHighlightStrongBackground": "${purple}44",
+    "editor.selectionHighlightBackground": "${bg_visual}99",
+    "editor.findMatchBackground": "${diff_text}",
+    "editor.findMatchBorder": "${accent_border}",
+    "editor.findMatchHighlightBackground": "${diff_text}99",
+    "editor.wordHighlightBackground": "${bg_visual}99",
+    "editor.wordHighlightStrongBackground": "${word_highlight_strong}99",
     "editorBracketMatch.background": "${accent_border}44",
     "editorBracketMatch.border": "${accent_border}",
     "editorCodeLens.foreground": "${comment}",
@@ -64,7 +73,7 @@ local TEMPLATE = [==[
     "editorGutter.modifiedBackground": "${git_change}",
     "editorHoverWidget.background": "${bg_float}",
     "editorHoverWidget.border": "${purple}",
-    "editorIndentGuide.background": "${bg_visual}",
+    "editorIndentGuide.background": "${divider}",
     "editorIndentGuide.activeBackground": "${cyan}",
     "editorInfo.foreground": "${info}",
     "editorLineNumber.foreground": "${comment}",
@@ -77,14 +86,14 @@ local TEMPLATE = [==[
     "editorOverviewRuler.border": "${purple}",
     "editorOverviewRuler.currentContentForeground": "${purple}",
     "editorOverviewRuler.incomingContentForeground": "${cyan}",
-    "editorRuler.foreground": "${bg_visual}",
+    "editorRuler.foreground": "${divider}",
     "editorSuggestWidget.background": "${bg_float}",
     "editorSuggestWidget.border": "${purple}",
     "editorSuggestWidget.foreground": "${fg}",
     "editorSuggestWidget.highlightForeground": "${accent_border}",
     "editorSuggestWidget.selectedBackground": "${bg_visual}",
     "editorWarning.foreground": "${yellow}",
-    "editorWhitespace.foreground": "${bg_visual}",
+    "editorWhitespace.foreground": "${divider}",
     "editorWidget.background": "${bg_float}",
     "editorWidget.border": "${purple}",
     "errorForeground": "${red}",
@@ -137,10 +146,10 @@ local TEMPLATE = [==[
     "menu.separatorBackground": "${purple}",
     "menubar.selectionBackground": "${purple}33",
     "menubar.selectionForeground": "${fg}",
-    "merge.currentContentBackground": "${purple}22",
-    "merge.currentHeaderBackground": "${purple}44",
-    "merge.incomingContentBackground": "${cyan}22",
-    "merge.incomingHeaderBackground": "${cyan}44",
+    "merge.currentContentBackground": "${diff_text}99",
+    "merge.currentHeaderBackground": "${diff_text}",
+    "merge.incomingContentBackground": "${diff_change}99",
+    "merge.incomingHeaderBackground": "${diff_change}",
     "minimap.background": "${bg}",
     "minimap.errorHighlight": "${red}",
     "minimap.findMatchHighlight": "${purple}44",
@@ -259,7 +268,7 @@ local TEMPLATE = [==[
     "terminal.background": "${bg}",
     "terminal.border": "${purple}",
     "terminal.foreground": "${fg}",
-    "terminal.selectionBackground": "${purple}44",
+    "terminal.selectionBackground": "${bg_visual}",
     "terminalCursor.background": "${bg}",
     "terminalCursor.foreground": "${pink}",
     "textBlockQuote.background": "${bg_float}",

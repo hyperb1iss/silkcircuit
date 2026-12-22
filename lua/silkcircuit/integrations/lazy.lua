@@ -27,7 +27,7 @@ function M.get(colors, opts)
 
     -- Progress and tasks
     LazyProgressDone = { fg = colors.green, bold = true },
-    LazyProgressTodo = { fg = colors.bg_visual },
+    LazyProgressTodo = { fg = colors.divider },
     LazyButton = { fg = colors.fg, bg = colors.bg_highlight },
     LazyButtonActive = { fg = colors.fg_light, bg = colors.bg_visual, bold = true },
     LazyTaskOutput = { fg = colors.fg },

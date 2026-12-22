@@ -39,8 +39,7 @@ local TOKENS = {
 -- that sits past bg_dark in both the dark variants and Dawn, where
 -- bg_highlight is lighter than bg_dark and would vanish against the sidebar.
 -- The navigate cursor row and the dragged row are the palette's Visual color,
--- a mid tone, so accents there clear Herdr's own 3:1 floor for text and not
--- 4.5:1, as in the Neovim theme.
+-- which holds the same 4.5:1 floor as bg_float.
 
 local HEADER = [[
 # Merge the tables below into ~/.config/herdr/config.toml, replacing any

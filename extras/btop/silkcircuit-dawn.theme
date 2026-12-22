@@ -17,7 +17,7 @@ theme[title]="#b40077"
 theme[hi_fg]="#006e72"
 
 # Background color of selected item in processes box
-theme[selected_bg]="#d4c8f0"
+theme[selected_bg]="#b4f1ff"
 
 # Foreground color of selected item in processes box
 theme[selected_fg]="#b40077"

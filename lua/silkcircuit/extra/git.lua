@@ -13,11 +13,10 @@ local M = {}
 -- "silkcircuit-neon" no matter what the plist calls itself.
 --
 -- The delta block leaves the plus and minus line backgrounds on delta's own
--- `auto`, which is the one place the palette cannot supply a value: diff_add and
--- diff_delete are foreground greens and reds on four variants and near-black
--- backgrounds on glow, so neither reading survives all five. The add and remove
--- signal comes from the palette's git_add and git_delete in the line numbers
--- instead, where it is legible everywhere.
+-- `auto`. Delta pairs each line background with a stronger one for the words
+-- that changed, and the palette has diff_add and diff_delete but no emphasis
+-- step for either, so mixing the two would break the pair. The palette's
+-- git_add and git_delete carry the signal in the line numbers.
 local TEMPLATE = [[
 [color]
 	ui = auto

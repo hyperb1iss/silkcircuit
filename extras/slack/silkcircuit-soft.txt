@@ -12,11 +12,11 @@
 #   Menu BG Hover     #201b30
 #   Active Item       #e892ff
 #   Active Item Text  #1a1626
-#   Hover Item        #44475a
+#   Hover Item        #2d017f
 #   Text Color        #f8f8f2
 #   Active Presence   #66ff99
 #   Mention Badge     #ff99ff
 #   Top Nav BG        #1a1626
 #   Top Nav Text      #f8f8f2
 
-#141220,#201b30,#e892ff,#1a1626,#44475a,#f8f8f2,#66ff99,#ff99ff,#1a1626,#f8f8f2
+#141220,#201b30,#e892ff,#1a1626,#2d017f,#f8f8f2,#66ff99,#ff99ff,#1a1626,#f8f8f2

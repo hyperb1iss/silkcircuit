@@ -53,7 +53,7 @@ function M.get(colors, opts)
     TroubleCount = { fg = colors.bg, bg = colors.purple, bold = true },
 
     -- Indent guides. A closed fold is the one that has to be findable.
-    TroubleIndent = { fg = colors.bg_visual },
+    TroubleIndent = { fg = colors.divider },
     TroubleIndentFoldClosed = { fg = colors.pink, bold = true },
     TroubleIndentFoldOpen = { link = "TroubleIndent" },
     TroubleIndentTop = { link = "TroubleIndent" },
