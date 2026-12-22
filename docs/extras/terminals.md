@@ -17,13 +17,13 @@ light variant, everything else is dark.
 | [Alacritty](/extras/alacritty)               | `~/.config/alacritty/themes/` | `import = [".../silkcircuit-neon.toml"]`      |
 | [Ghostty](/extras/ghostty)                   | `~/.config/ghostty/themes/`   | `theme = silkcircuit-neon`                    |
 | [WezTerm](/extras/wezterm)                   | `~/.config/wezterm/colors/`   | `config.color_scheme = "SilkCircuit Neon"`    |
-| [Warp](/extras/warp)                         | `~/.warp/themes/`             | Settings, Appearance, Themes                  |
+| [Warp](/extras/warp)                         | `~/.warp/themes/` on macOS    | Settings, Appearance, Themes                  |
 | [foot](/extras/foot)                         | `~/.config/foot/`             | `include=~/.config/foot/silkcircuit-neon.ini` |
 | [iTerm2](/extras/iterm2)                     | imported through Settings     | Profiles, Colors, Color Presets               |
 | [Windows Terminal](/extras/windows-terminal) | Fragments directory           | `"colorScheme": "SilkCircuit Neon"`           |
 
-Multiplexers get their own pages: [tmux](/extras/tmux) and
-[Zellij](/extras/zellij).
+Multiplexers get their own pages: [tmux](/extras/tmux),
+[Zellij](/extras/zellij), and [Herdr](/extras/herdr).
 
 Or run the installer, which detects what you have and themes all of it:
 
@@ -52,6 +52,9 @@ Every terminal here enables true color by default. Inside tmux it needs help:
 set -g default-terminal "tmux-256color"
 set -ag terminal-overrides ",xterm-256color:RGB"
 ```
+
+The second line has to name your terminal: use whatever `echo $TERM` prints
+outside tmux, such as `xterm-kitty` or `alacritty`.
 
 Over SSH, make sure `TERM` survives the hop:
 

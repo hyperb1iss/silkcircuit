@@ -1,16 +1,16 @@
 # Vibrant Variant
 
-Balanced energy with slightly toned-down saturation for everyday coding.
+Fully saturated accents on a deeper background.
 
 ## Overview
 
-**Vibrant** offers 85% intensity: still electric, but easier on the eyes for longer sessions. The perfect middle ground between Neon's intensity and Soft's gentleness.
+**Vibrant** pushes the accents to full saturation: pure magenta keywords and mint-cyan functions on a background a shade deeper than Neon's.
 
 | Property   | Value     |
 | ---------- | --------- |
 | Background | `#0f0c1a` |
 | Foreground | `#f8f8f2` |
-| Intensity  | 85%       |
+| Accents    | Saturated |
 | Type       | Dark      |
 
 ## Color Palette
@@ -32,7 +32,7 @@ Balanced energy with slightly toned-down saturation for everyday coding.
 | ------- | --------- | ----------------------------- |
 | Green   | `#00ff66` | Success, git additions        |
 | Red     | `#ff3366` | Errors, git deletions         |
-| Blue    | `#6699ff` | Links, info                   |
+| Blue    | `#6699ff` | Directories, titles           |
 | Gray    | `#728989` | Line numbers, non-text glyphs |
 | Comment | `#b366ff` | Comments                      |
 
@@ -62,9 +62,8 @@ bright_white: "#ffffff"
 
 ## When to Use
 
-- **Everyday coding** with balanced energy
-- Want electric colors without overwhelming intensity
-- Working for **medium-length sessions**
+- Want the **purest** magenta, pink and mint
+- Like **strong separation** between syntax colors
 - Prefer a **slightly deeper** background
 
 ## Configuration
@@ -84,9 +83,9 @@ Or switch at runtime:
 
 ## Comparison
 
-Vibrant sits between Neon and Soft:
+How Vibrant compares with the other dark variants:
 
-| vs Neon | Slightly less saturated, deeper background |
-| ------- | ------------------------------------------ |
-| vs Soft | More energy and contrast                   |
-| vs Glow | Lighter backgrounds, less intense glow     |
+| vs Neon | More saturated accents, deeper background |
+| ------- | ----------------------------------------- |
+| vs Soft | About twice the color saturation          |
+| vs Glow | Similar saturation, lighter backgrounds   |

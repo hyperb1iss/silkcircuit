@@ -31,7 +31,7 @@ That last flag matters. Comments, strings, function names, and
 inherited classes all carry italics in this theme, and bat drops them
 otherwise.
 
-The installer does all of it, cache rebuild included: `./install.sh`, or
+The installer copies the themes and rebuilds the cache: `./install.sh`, or
 `./install.sh --variant neon` for just that one.
 
 ## The theme name is the file name

@@ -4,16 +4,18 @@
 
 ## Table of Contents
 
-1. [Brand Identity](#brand-identity)
-2. [Color System](#color-system)
-3. [Typography](#typography)
-4. [Spacing & Layout](#spacing--layout)
-5. [Motion & Animation](#motion--animation)
-6. [Component Patterns](#component-patterns)
-7. [Iconography](#iconography)
-8. [Application Guidelines](#application-guidelines)
-9. [Accessibility Standards](#accessibility-standards)
-10. [Real-world Examples](#real-world-examples)
+1. [Brand Identity](#-brand-identity)
+2. [Color System](#-color-system)
+3. [Typography](#-typography)
+4. [Layout & Spacing](#-layout--spacing)
+5. [Motion & Animation](#-motion--animation)
+6. [Component Patterns](#-component-patterns)
+7. [Iconography](#-iconography)
+8. [Application Guidelines](#-application-guidelines)
+9. [Accessibility Standards](#-accessibility-standards)
+10. [Real-world Examples](#-real-world-examples)
+11. [Best Practices](#-best-practices)
+12. [Implementation Checklist](#-implementation-checklist)
 
 ---
 
@@ -75,11 +77,12 @@ SilkCircuit embodies the intersection of high-energy digital aesthetics and soph
 
 SilkCircuit uses five carefully crafted variants, each with precisely tuned colors:
 
-#### ⚡ Neon (100% intensity)
+#### ⚡ Neon (The signature)
 
 **Background System:**
 
 - Base: `#12101a` | Dark: `#0a0812` | Cursorline: `#1a162a` | Statusbar: `#1d1a2d` | Float: `#221e32`
+- Selection: `#24016b` | Divider: `#39305c`
 
 **Primary Colors:**
 
@@ -89,11 +92,12 @@ SilkCircuit uses five carefully crafted variants, each with precisely tuned colo
 - **Coral** (`#ff6ac1`) - Numbers, constants
 - **Electric Yellow** (`#f1fa8c`) - Classes, types, warnings
 
-#### ⚡ Vibrant (85% intensity)
+#### ⚡ Vibrant (Fully saturated)
 
 **Background System:**
 
 - Base: `#0f0c1a` | Dark: `#08060f` | Cursorline: `#151026` | Statusbar: `#1a142d` | Float: `#1e1834`
+- Selection: `#20025e` | Divider: `#3b2d6a`
 
 **Primary Colors:**
 
@@ -103,16 +107,17 @@ SilkCircuit uses five carefully crafted variants, each with precisely tuned colo
 - **Coral** (`#ff5fa8`) - Hot coral-pink for numbers
 - **Electric Yellow** (`#ffcc00`) - Strong type highlighting
 
-#### 🌸 Soft (70% intensity)
+#### 🌸 Soft (Pastel)
 
 **Background System:**
 
 - Base: `#1a1626` | Dark: `#141220` | Cursorline: `#201b30` | Statusbar: `#252036` | Float: `#2b253d`
+- Selection: `#2d017f` | Divider: `#403660`
 
 **Primary Colors:**
 
 - **Soft Purple** (`#e892ff`) - Gentle keywords
-- **Soft Pink** (`#ff99ff`) - Comfortable string colors
+- **Soft Pink** (`#ff99ff`) - Comfortable tags and booleans
 - **Soft Cyan** (`#99ffee`) - Easy-on-eyes functions
 - **Soft Coral** (`#ff99dd`) - Muted numbers
 - **Soft Yellow** (`#ffe699`) - Gentle type highlighting
@@ -122,6 +127,7 @@ SilkCircuit uses five carefully crafted variants, each with precisely tuned colo
 **Background System:**
 
 - Base: `#0a0816` | Dark: `#000000` | Cursorline: `#1a0033` | Statusbar: `#20003d` | Float: `#250047`
+- Selection: `#10005f` | Divider: `#49008f`
 
 **Primary Colors:**
 
@@ -136,6 +142,7 @@ SilkCircuit uses five carefully crafted variants, each with precisely tuned colo
 **Background System:**
 
 - Base: `#faf8ff` | Dark: `#f4f0ff` | Cursorline: `#f7f4ff` | Float: `#e8dffd` | Statusbar: `#ded3f8`
+- Selection: `#b4f1ff` | Divider: `#cfc2ee`
 
 **Primary Colors:**
 
@@ -237,17 +244,28 @@ font-family:
 #### Mobile (320px+)
 
 ```css
---sc-text-xs: 0.75rem (12px) --sc-text-sm: 0.875rem (14px) --sc-text-base: 1rem (16px)
-  --sc-text-lg: 1.125rem (18px) --sc-text-xl: 1.25rem (20px) --sc-text-2xl: 1.5rem (24px)
-  --sc-text-3xl: 1.875rem (30px) --sc-text-4xl: 2.25rem (36px);
+--sc-text-xs: 0.75rem; /* 12px */
+--sc-text-sm: 0.875rem; /* 14px */
+--sc-text-base: 1rem; /* 16px */
+--sc-text-lg: 1.125rem; /* 18px */
+--sc-text-xl: 1.25rem; /* 20px */
+--sc-text-2xl: 1.5rem; /* 24px */
+--sc-text-3xl: 1.875rem; /* 30px */
+--sc-text-4xl: 2.25rem; /* 36px */
 ```
 
 #### Desktop (1024px+)
 
 ```css
---sc-text-xs: 0.75rem (12px) --sc-text-sm: 0.875rem (14px) --sc-text-base: 1rem (16px)
-  --sc-text-lg: 1.125rem (18px) --sc-text-xl: 1.25rem (20px) --sc-text-2xl: 1.5rem (24px)
-  --sc-text-3xl: 2rem (32px) --sc-text-4xl: 2.5rem (40px) --sc-text-5xl: 3rem (48px);
+--sc-text-xs: 0.75rem; /* 12px */
+--sc-text-sm: 0.875rem; /* 14px */
+--sc-text-base: 1rem; /* 16px */
+--sc-text-lg: 1.125rem; /* 18px */
+--sc-text-xl: 1.25rem; /* 20px */
+--sc-text-2xl: 1.5rem; /* 24px */
+--sc-text-3xl: 2rem; /* 32px */
+--sc-text-4xl: 2.5rem; /* 40px */
+--sc-text-5xl: 3rem; /* 48px */
 ```
 
 ### Code Typography
@@ -290,10 +308,13 @@ font-family:
 
 ```css
 /* SilkCircuit spacing tokens */
---sc-space-xs: 4px (0.25rem) /* Micro spacing */ --sc-space-sm: 8px (0.5rem) /* Small gaps */
-  --sc-space-md: 16px (1rem) /* Base spacing */ --sc-space-lg: 24px (1.5rem) /* Section spacing */
-  --sc-space-xl: 32px (2rem) /* Large gaps */ --sc-space-2xl: 48px (3rem) /* Major sections */
-  --sc-space-3xl: 64px (4rem) /* Page sections */;
+--sc-space-xs: 4px; /* 0.25rem, micro spacing */
+--sc-space-sm: 8px; /* 0.5rem, small gaps */
+--sc-space-md: 16px; /* 1rem, base spacing */
+--sc-space-lg: 24px; /* 1.5rem, section spacing */
+--sc-space-xl: 32px; /* 2rem, large gaps */
+--sc-space-2xl: 48px; /* 3rem, major sections */
+--sc-space-3xl: 64px; /* 4rem, page sections */
 ```
 
 **Grid Layout:**
@@ -322,9 +343,11 @@ font-family:
 **Responsive Breakpoints:**
 
 ```css
---sc-breakpoint-xs: 320px /* Mobile portrait */ --sc-breakpoint-sm: 768px /* Tablet portrait */
-  --sc-breakpoint-md: 1024px /* Tablet landscape/Small desktop */ --sc-breakpoint-lg: 1440px
-  /* Desktop */ --sc-breakpoint-xl: 1920px /* Large desktop */;
+--sc-breakpoint-xs: 320px; /* Mobile portrait */
+--sc-breakpoint-sm: 768px; /* Tablet portrait */
+--sc-breakpoint-md: 1024px; /* Tablet landscape/Small desktop */
+--sc-breakpoint-lg: 1440px; /* Desktop */
+--sc-breakpoint-xl: 1920px; /* Large desktop */
 ```
 
 ---
@@ -334,17 +357,21 @@ font-family:
 ### Timing Functions
 
 ```css
---sc-ease-linear: linear --sc-ease-in: cubic-bezier(0.4, 0, 1, 1)
-  --sc-ease-out: cubic-bezier(0, 0, 0.2, 1) --sc-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1)
-  --sc-ease-back: cubic-bezier(0.34, 1.56, 0.64, 1)
-  --sc-ease-elastic: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+--sc-ease-linear: linear;
+--sc-ease-in: cubic-bezier(0.4, 0, 1, 1);
+--sc-ease-out: cubic-bezier(0, 0, 0.2, 1);
+--sc-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+--sc-ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+--sc-ease-elastic: cubic-bezier(0.68, -0.55, 0.265, 1.55);
 ```
 
 ### Duration Scale
 
 ```css
---sc-duration-fast: 150ms --sc-duration-normal: 250ms --sc-duration-slow: 350ms
-  --sc-duration-slower: 500ms;
+--sc-duration-fast: 150ms;
+--sc-duration-normal: 250ms;
+--sc-duration-slow: 350ms;
+--sc-duration-slower: 500ms;
 ```
 
 ### Signature Animations
@@ -354,10 +381,10 @@ font-family:
 ```css
 @keyframes neonGlow {
   from {
-    filter: drop-shadow(0 0 10px var(--sc-purple) 40);
+    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--sc-purple) 25%, transparent));
   }
   to {
-    filter: drop-shadow(0 0 20px var(--sc-purple) 80);
+    filter: drop-shadow(0 0 20px color-mix(in srgb, var(--sc-purple) 50%, transparent));
   }
 }
 ```
@@ -413,7 +440,7 @@ font-family:
 
 .sc-btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px var(--sc-purple) 40;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--sc-purple) 25%, transparent);
   filter: brightness(1.1);
 }
 ```
@@ -435,7 +462,7 @@ font-family:
 .sc-btn-ghost:hover {
   background: var(--sc-cyan);
   color: var(--sc-bg);
-  box-shadow: 0 0 20px var(--sc-cyan) 30;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--sc-cyan) 19%, transparent);
 }
 ```
 
@@ -444,15 +471,15 @@ font-family:
 ```css
 .sc-card {
   background: var(--sc-bg-highlight);
-  border: 1px solid var(--sc-cyan) 20;
+  border: 1px solid color-mix(in srgb, var(--sc-cyan) 13%, transparent);
   border-radius: 8px;
   padding: var(--sc-space-lg);
   transition: all var(--sc-duration-normal) var(--sc-ease-out);
 }
 
 .sc-card:hover {
-  border-color: var(--sc-cyan) 60;
-  box-shadow: 0 4px 20px var(--sc-cyan) 10;
+  border-color: color-mix(in srgb, var(--sc-cyan) 38%, transparent);
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--sc-cyan) 6%, transparent);
   transform: translateY(-2px);
 }
 ```
@@ -462,7 +489,7 @@ font-family:
 ```css
 .sc-input {
   background: var(--sc-bg-dark);
-  border: 1px solid var(--sc-purple) 30;
+  border: 1px solid color-mix(in srgb, var(--sc-purple) 19%, transparent);
   color: var(--sc-fg);
   padding: var(--sc-space-sm);
   border-radius: 4px;
@@ -473,7 +500,7 @@ font-family:
 .sc-input:focus {
   outline: none;
   border-color: var(--sc-cyan);
-  box-shadow: 0 0 0 2px var(--sc-cyan) 20;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sc-cyan) 13%, transparent);
 }
 ```
 
@@ -545,19 +572,20 @@ Electric:     ⚡  ⭐  ✦  💎  💜  🌟  ⭑
 
 ### WCAG AA Compliance
 
-All SilkCircuit color combinations meet or exceed WCAG AA standards:
+All SilkCircuit syntax colors meet or exceed WCAG AA on the page, floats, selections and diffs:
 
 **Contrast Ratios:**
 
 - Normal text: 4.5:1 minimum ✓
 - Large text (18pt+): 3:1 minimum ✓
 - UI elements: 3:1 minimum ✓
+- Dividers: 1.25:1 to 3:1, enough to see and too quiet to read as text ✓
 - Graphics: 3:1 minimum ✓
 
 ### Variant Accessibility
 
 - **Neon**: Full WCAG AA compliance
-- **Vibrant**: Enhanced contrast for bright environments
+- **Vibrant**: Fully saturated accents, all still at AA
 - **Soft**: Optimized for extended use, reduces eye strain
 - **Glow**: Maximum contrast for low-light conditions
 - **Dawn**: Light theme optimized for bright environments and daytime use
@@ -570,7 +598,7 @@ All SilkCircuit color combinations meet or exceed WCAG AA standards:
 
 # Web accessibility testing
 npm install -g @axe-core/cli
-axe-cli --tags wcag2a,wcag2aa
+axe http://localhost:3000 --tags wcag2a,wcag2aa
 ```
 
 ### Keyboard Navigation
@@ -762,6 +790,8 @@ axe-cli --tags wcag2a,wcag2aa
 
 ```javascript
 // SilkCircuit React Native theme system
+import { Platform } from "react-native"
+
 const variantColors = {
   neon: {
     primary: "#e135ff",
@@ -769,7 +799,10 @@ const variantColors = {
     accent: "#80ffea",
     background: "#12101a",
     surface: "#221e32",
-    text: "#f8f8f2"
+    text: "#f8f8f2",
+    success: "#50fa7b",
+    warning: "#f1fa8c",
+    error: "#ff6363"
   },
   vibrant: {
     primary: "#ff00ff",
@@ -777,7 +810,10 @@ const variantColors = {
     accent: "#00ffcc",
     background: "#0f0c1a",
     surface: "#1e1834",
-    text: "#f8f8f2"
+    text: "#f8f8f2",
+    success: "#00ff66",
+    warning: "#ffcc00",
+    error: "#ff3366"
   },
   soft: {
     primary: "#e892ff",
@@ -785,7 +821,10 @@ const variantColors = {
     accent: "#99ffee",
     background: "#1a1626",
     surface: "#2b253d",
-    text: "#f8f8f2"
+    text: "#f8f8f2",
+    success: "#66ff99",
+    warning: "#ffe699",
+    error: "#ff6677"
   },
   glow: {
     primary: "#d633ff",
@@ -793,7 +832,10 @@ const variantColors = {
     accent: "#00ffff",
     background: "#0a0816",
     surface: "#250047",
-    text: "#ffffff"
+    text: "#ffffff",
+    success: "#00ff00",
+    warning: "#ffff00",
+    error: "#ff2244"
   },
   dawn: {
     primary: "#7e2bd5",
@@ -801,17 +843,15 @@ const variantColors = {
     accent: "#006e72",
     background: "#faf8ff",
     surface: "#e8dffd",
-    text: "#2b2540"
+    text: "#2b2540",
+    success: "#1d6e46",
+    warning: "#796100",
+    error: "#c1272d"
   }
 }
 
 export const createSilkCircuitTheme = (variant = "neon") => ({
-  colors: {
-    ...variantColors[variant],
-    success: variant === "glow" ? "#00ff00" : variant === "dawn" ? "#1d6e46" : "#50fa7b",
-    warning: variant === "glow" ? "#ffff00" : variant === "dawn" ? "#796100" : "#f1fa8c",
-    error: variant === "glow" ? "#ff2244" : variant === "dawn" ? "#c1272d" : "#ff6363"
-  },
+  colors: variantColors[variant],
   spacing: {
     xs: 4,
     sm: 8,
@@ -842,7 +882,9 @@ export const createSilkCircuitTheme = (variant = "neon") => ({
 })
 ```
 
-### Terminal Configuration (All Variants)
+### Terminal Configuration
+
+Neon, Glow and Dawn as examples. `extras/` has ready-made files for all five variants.
 
 ```json
 // Neon variant terminal theme
@@ -884,7 +926,7 @@ export const createSilkCircuitTheme = (variant = "neon") => ({
   "name": "SilkCircuit Dawn",
   "background": "#faf8ff",
   "foreground": "#2b2540",
-  "cursor": "#7e2bd5",
+  "cursor": "#006e72",
   "selection": "#b4f1ff",
   "black": "#2b2540",
   "red": "#c1272d",

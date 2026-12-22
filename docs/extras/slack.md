@@ -1,22 +1,24 @@
 # Slack
 
-Sidebar themes for Slack, which takes ten colors as one comma-separated line.
+Themes for Slack, which imports ten colors as one comma-separated line.
 
 ## Install
 
-1. Preferences, Themes.
-2. Scroll to the bottom and click "Create a custom theme".
-3. Paste the last line of `extras/slack/silkcircuit-neon.txt` into the box.
+1. Click your profile picture, then Preferences, Appearance, Custom theme.
+2. Next to Theme Colors, click Import theme.
+3. Click "Paste your legacy theme colors", paste the last line of
+   `extras/slack/silkcircuit-neon.txt`, and click Apply.
 
-Each file also lists the ten slots by name, above the line, in case you would
-rather set them one at a time.
+Legacy is Slack's word for the ten-color format from before its redesign. Slack
+now maps those ten onto its own theme colors, so not every slot shows up exactly.
+Each file lists the ten by name above the line.
 
 The installer stages all five and prints the line to paste: `./install.sh`.
 
 ## What Slack lets you theme
 
-The sidebar, its hover and active states, the presence dot, the mention badge,
-and the top nav. The message pane follows Slack's own light or dark setting and
+The sidebar and top bar, the selected item, the presence dot, and the mention
+badge. The message pane follows Slack's own light or dark setting and
 takes no custom colors, so pair the dark variants with Slack in dark mode and
 dawn with light mode.
 

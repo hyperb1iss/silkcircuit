@@ -132,6 +132,8 @@ Standard weight foreground. Clean and neutral.
 
 ## Neovim Configuration
 
+By default the theme bolds only the base keyword group, italicizes comments and leaves functions plain. This setup adds the rest of the treatment above, though Tree-sitter function calls stay plain cyan:
+
 ```lua
 require("silkcircuit").setup({
   styles = {

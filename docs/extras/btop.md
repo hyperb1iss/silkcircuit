@@ -11,14 +11,15 @@ cp extras/btop/silkcircuit-*.theme ~/.config/btop/themes/
 ```
 
 Then pick one inside btop: `Esc`, Options, Color theme, silkcircuit-neon.
-btop writes the choice back to `~/.config/btop/btop.conf`:
+Or set it yourself in `~/.config/btop/btop.conf` while btop is closed, since it
+saves its settings on exit:
 
 ```ini
 color_theme = "silkcircuit-neon"
 truecolor = True
 ```
 
-The installer does the same thing: `./install.sh`, or
+The installer copies the files and prints those menu steps: `./install.sh`, or
 `./install.sh --variant neon` for just that one.
 
 ## Color mapping
@@ -34,9 +35,8 @@ Box titles are magenta throughout, rather than per box.
 
 ## Colors look washed out
 
-btop falls back to 256 colors when it cannot tell that the terminal does
-24-bit. Set `truecolor = True` in `btop.conf` and check that `$COLORTERM`
-reads `truecolor`.
+btop draws 24-bit color unless it is told not to. Check that `truecolor = True`
+is set in `btop.conf` and that you are not starting it with `--low-color`.
 
 ## Files
 

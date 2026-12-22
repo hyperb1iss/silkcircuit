@@ -24,8 +24,8 @@ CONTENTS                                            *silkcircuit-contents*
 1. INTRODUCTION                                     *silkcircuit-introduction*
 
 SilkCircuit is a Neovim colorscheme built on electric purples, hot pinks and
-glowing cyan. It ships five variants, themes 39 plugins, and persists your
-variant and glow-mode choices between sessions.
+glowing cyan. It ships five variants and 39 plugin integrations, and persists
+your variant and glow-mode choices between sessions.
 
 Highlights are defined for every enabled integration whether or not the
 plugin is installed, so nothing has to be detected and no plugin is ever
@@ -70,7 +70,8 @@ Manually, with the repository on your 'runtimepath': >lua
 <
 
 Calling setup() is optional. Loading the colorscheme without it uses the
-defaults below.
+defaults below. Each call starts again from those defaults, so pass every
+option you want in one table.
 
 ==============================================================================
 4. CONFIGURATION                                   *silkcircuit-configuration*
@@ -127,8 +128,9 @@ styles ~
     Per syntax group attribute overrides. See |silkcircuit-styles|.
 
 on_highlights ~
-    Called with (highlights, colors) after the theme builds its table and
-    before anything is applied. Mutate the table to override groups.
+    Called with (highlights, colors) after the theme and every integration
+    have added their groups and before any are applied. Mutate the table to
+    override them or add your own. See |silkcircuit-customization|.
 
 integrations ~
     Per plugin toggles. See |silkcircuit-integrations|.
@@ -146,9 +148,9 @@ italic comments the theme ships with: >lua
 
 The keys map to syntax as follows:
 
-    comments      Comment, @comment
+    comments      Comment, @comment, @comment.documentation
     keywords      Keyword, Statement, Conditional, Repeat, @keyword and
-                  every @keyword.* subtype
+                  nearly every @keyword.* subtype
     functions     Function, @function, @function.method
     variables     Identifier, @variable
     operators     Operator, @operator
@@ -165,8 +167,7 @@ Neon (default) ~
     background. Best for dark rooms.
 
 Vibrant ~
-    Pure magenta and pure cyan on a near-black background. The loudest of the
-    dark variants.
+    Pure magenta keywords and mint-cyan functions on a near-black background.
 
 Soft ~
     Pastel neons on a lighter violet background. Built for long sessions.
@@ -179,12 +180,15 @@ Dawn ~
     A light variant. Deep purple and teal accents on an off-white background,
     for daytime work.
 
-Switch at any time, and the choice is remembered: >vim
+Switch at any time, and the choice is remembered unless setup() names a
+variant: >vim
     :SilkCircuit dawn
 <
 
 ==============================================================================
 6. COMMANDS                                         *silkcircuit-commands*
+
+These are defined when the colorscheme loads.
 
 :SilkCircuit [{variant}]                            *:SilkCircuit*
     Switch to {variant} and remember it. With no argument, print the current
@@ -193,12 +197,12 @@ Switch at any time, and the choice is remembered: >vim
 :SilkCircuitGlow [on|off|toggle]                    *:SilkCircuitGlow*
     Control glow mode, which brightens functions, keywords, strings, types
     and float borders on top of the current variant. With no argument,
-    toggles. The setting is remembered.
+    toggles. The setting is remembered. On dawn, where brighter text would
+    fade into the page, it keeps the variant's own colors.
 
 :SilkCircuitContrast                                *:SilkCircuitContrast*
-    Measure every color the theme renders as text against the current
-    variant's background and report anything below the WCAG AA ratio of
-    4.5:1.
+    Measure the theme's text colors against the current variant's background
+    and report anything below the WCAG AA ratio of 4.5:1.
 
 :SilkCircuitIntegrations                            *:SilkCircuitIntegrations*
     List which integrations are themed, which of their plugins are installed,
@@ -254,15 +258,20 @@ It rebuilds from the active variant, so it follows |:SilkCircuit|.
 ==============================================================================
 8. CUSTOMIZATION                                   *silkcircuit-customization*
 
-Override any highlight group through on_highlights: >lua
+Override any group, or add your own, through on_highlights: >lua
     require("silkcircuit").setup({
       on_highlights = function(hl, c)
-        hl.CursorLine = { bg = c.bg_highlight }
-        hl.Search = { fg = c.bg, bg = c.yellow }
+        hl.CursorLine = { bg = c.bg_statusline }
+        hl.Search = { fg = c.bg, bg = c.cyan }
         hl["@comment"] = { fg = c.gray, italic = true }
+        hl.MyPluginTitle = { fg = c.pink, bold = true }
       end,
     })
 <
+
+The callback runs after every integration, so treesitter captures,
+diagnostics, LSP and plugin groups can be overridden too. It runs again on
+every variant switch.
 
 The colors table holds the active variant's palette. Every value is a solid
 six digit hex string or "NONE", never an alpha form, because |nvim_set_hl()|
@@ -270,14 +279,16 @@ rejects those.
 
 Backgrounds    bg, bg_dark, bg_darker, bg_highlight, bg_float,
                bg_statusline, bg_visual
+Lines          border, divider, shadow
 Foregrounds    fg, fg_dark, fg_light, fg_gutter
 Grays          gray, gray_light, gray_dark, gray_muted
 Accents        purple, purple_dark, purple_muted, pink, pink_bright,
                pink_soft, cyan, cyan_bright, cyan_light, green,
                green_bright, green_light, blue, blue_bright, blue_light,
                blue_gray, yellow, yellow_bright, yellow_light, coral,
-               orange, red, red_dark, red_error
-Roles          keyword, string, operator, comment, border
+               orange, red, red_bright, red_dark, red_error
+Roles          keyword, string, operator, comment, accent_hover,
+               accent_border, accent_warm
 Selection      selection, selection_highlight, selection_inactive,
                word_highlight, word_highlight_strong
 Diagnostics    error, warning, info, hint
@@ -349,6 +360,7 @@ Adding an integration:
     2. Add an entry to the registry in integrations/init.lua and a key to the
        integrations defaults in config.lua.
     3. Use only palette keys, never literal hex, and never an alpha form.
+    4. List the key here and in docs/extras/plugins.md.
 
 ==============================================================================
 vim:tw=78:ts=8:ft=help:norl:

@@ -9,11 +9,16 @@ mkdir -p ~/.warp/themes
 cp extras/warp/silkcircuit-*.yaml ~/.warp/themes/
 ```
 
-Then pick the theme in Settings, Appearance, Themes. Each file declares its own
-`details` key, so Warp knows dawn is a light theme and the rest are dark, and
-sorts them into the right list.
+That is the macOS folder. Warp reads a different one elsewhere:
 
-The installer does the same thing: `./install.sh`, or
+- Linux: `${XDG_DATA_HOME:-~/.local/share}/warp-terminal/themes/`
+- Windows: `%APPDATA%\warp\Warp\data\themes\`
+
+Then pick the theme in Settings, Appearance, Themes. A new themes folder can take
+a few minutes to show up there, or restart Warp. Each file declares its own
+`details` key, so Warp knows dawn is a light theme and the rest are dark.
+
+On macOS the installer copies the files for you: `./install.sh`, or
 `./install.sh --variant neon` for just that one.
 
 ## Files

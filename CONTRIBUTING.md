@@ -13,9 +13,9 @@ make setup
 ```
 
 That installs every linter and formatter at the exact versions CI uses and
-wires up the git hooks. It takes about ten seconds because everything is a
-prebuilt binary. If you skip mise, the Makefile falls back to whatever is on
-your `PATH`, and you get to explain the formatting diffs yourself.
+wires up the git hooks. It's quick, because everything is a prebuilt binary. If
+you skip mise, the Makefile falls back to whatever is on your `PATH`, and you get
+to explain the formatting diffs yourself.
 
 Neovim is the one thing the toolchain does not pin. Bring your own, 0.10 or
 newer, from brew or your distro. The theme has to work with whatever you
@@ -26,14 +26,19 @@ actually run, and CI covers stable, nightly, and the 0.10 floor.
 ## The loop
 
 ```bash
-make check                  # lint, formatting, and tests: what CI runs
+make check                  # lint, formatting, and tests
+make build && make docs     # after a palette or template change
 make test                   # just the tests
 make fmt                    # fix formatting instead of complaining about it
 make preview VARIANT=glow   # open Neovim wearing the theme
 ```
 
-`make check` is the whole gate. If it passes locally it passes in CI, because
-both run the same pinned binaries against the same targets. When something in
+`make check` is the gate to run before every push, with the same pinned binaries
+CI uses. CI goes a little further: it runs the tests on all three Neovim
+versions, builds the docs site, checks the links, and runs `make build` and
+`make docs` to see whether either changes a file. So after touching a color or a
+template, run those two and commit what they produce. A palette change also
+needs `make chrome`, which nothing in CI will remind you about. When something in
 `make fmt-check` fails, run `make fmt` and commit the result.
 
 To narrow the suite while you iterate:
@@ -53,16 +58,17 @@ So **do not hand-edit a generated file.** The next build overwrites it. If a
 color is wrong, the palette is wrong, or the mapping in
 `lua/silkcircuit/extra/<target>.lua` is. Fix it there and rebuild.
 
-What survives a build is the hand-written `README.md` inside a target
-directory, and the pages under `docs/extras/`. Both are the install
-instructions someone actually follows, so a change to where a file goes or how
-it gets switched on belongs in them.
+What survives a build is written by hand: the `README.md` inside a target
+directory, the pages under `docs/extras/` outside their generated tables, the
+VS Code extension's packaging, and `extras/astronvim/`. The READMEs and pages are
+the install instructions someone actually follows, so a change to where a file
+goes or how it gets switched on belongs in them.
 
 Adding a target means four things: a registry entry in
 `lua/silkcircuit/extra/init.lua`, a module beside it that returns a string, an
 install function in both `install.sh` and `install.ps1`, and a page under
-`docs/extras/` carrying an `extras:start target=<name>` block that `make docs`
-fills in. The installers take `--variant`, so an install function copies one
+`docs/extras/`, linked from the sidebar in `docs/.vitepress/config.ts`, carrying
+an `extras:start target=<name>` block that `make docs` fills in. The installers take `--variant`, so an install function copies one
 file per selected variant when the tool holds a directory of themes, and takes
 the primary variant when it reads a single file.
 
@@ -82,7 +88,12 @@ half-finished highlight.
 
 The usual failure is contrast. A color with enough punch against the near-black
 `glow` background can vanish against `dawn`. Check the variant you are least
-likely to use before you open the PR.
+likely to use before you open the PR. The suite measures it too:
+`scripts/test --filter contrast` holds text to 4.5:1 on every background it lands
+on, in all five variants.
+
+If a screenshot in the docs shows what you changed, retake it with
+`make shots SHOT=<name>`. `scripts/shots --list` prints the names.
 
 ## The terminal contract
 
@@ -113,8 +124,8 @@ Release-As: 2.0.0
 
 ## Asking
 
-Open an issue for bugs and a discussion for anything shaped like "should this
-color be different," which is most of them. Screenshots help more than hex codes,
+Open an issue for bugs, and for anything shaped like "should this color be
+different," which is most of them. Screenshots help more than hex codes,
 and a screenshot of the variant you think is broken next to one you think is fine
 helps most of all.
 

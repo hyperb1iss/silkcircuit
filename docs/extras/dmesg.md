@@ -13,7 +13,8 @@ mkdir -p ~/.config/terminal-colors.d
 cp extras/dmesg/silkcircuit-neon.scheme ~/.config/terminal-colors.d/dmesg.scheme
 ```
 
-For every user on the machine, use `/etc/terminal-colors.d/` instead.
+For every user on the machine, use `/etc/terminal-colors.d/` instead. That is
+also the one to use if you run `sudo dmesg`, which looks in root's home.
 
 ```bash
 dmesg --color=always | less -R

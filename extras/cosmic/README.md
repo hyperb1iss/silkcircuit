@@ -7,7 +7,7 @@ Theme files for the [COSMIC Desktop Environment](https://system76.com/cosmic) by
 | File                      | Description                                      |
 | ------------------------- | ------------------------------------------------ |
 | `silkcircuit-neon.ron`    | Maximum neon intensity - the original experience |
-| `silkcircuit-vibrant.ron` | Slightly toned down - easier on the eyes         |
+| `silkcircuit-vibrant.ron` | Pure saturation on a darker canvas               |
 | `silkcircuit-soft.ron`    | Softer colors - comfortable for extended use     |
 | `silkcircuit-glow.ron`    | Ultra-dark with pure neon - maximum contrast     |
 | `silkcircuit-dawn.ron`    | Light theme for daytime use                      |
@@ -17,22 +17,16 @@ Theme files for the [COSMIC Desktop Environment](https://system76.com/cosmic) by
 ### Via COSMIC Settings (recommended)
 
 1. Open **Settings** > **Desktop** > **Appearance**
-2. Click **Import** under the theme section
-3. Select the desired `.ron` file
-4. The theme will be applied immediately
+2. Click **Import** and select the desired `.ron` file
+3. On COSMIC 1.12 and newer, click the imported theme in your list to switch.
+   Older releases apply it right away
 
-### Manual installation
+### From the command line
 
-Copy the `.ron` file contents to your COSMIC theme config:
+COSMIC 1.0.3 and newer can import a theme and switch to it in one step:
 
 ```sh
-# For dark themes
-mkdir -p ~/.config/cosmic/com.system76.CosmicTheme.Dark.Builder/v1
-cp silkcircuit-neon.ron ~/.config/cosmic/com.system76.CosmicTheme.Dark.Builder/v1/
-
-# For the dawn (light) theme
-mkdir -p ~/.config/cosmic/com.system76.CosmicTheme.Light.Builder/v1
-cp silkcircuit-dawn.ron ~/.config/cosmic/com.system76.CosmicTheme.Light.Builder/v1/
+cosmic-settings appearance import silkcircuit-neon.ron
 ```
 
 ### Via cosmic-themes.org

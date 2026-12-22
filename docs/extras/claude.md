@@ -32,7 +32,8 @@ Claude Code reads one script, so pick a variant and copy it:
 cp extras/claude/silkcircuit-neon.sh ~/.claude/statusline.sh
 ```
 
-Then point Claude Code at it in `~/.claude/settings.json` and restart:
+Then point Claude Code at it in `~/.claude/settings.json`. It picks the change up
+as soon as you save:
 
 ```json
 {
@@ -44,12 +45,13 @@ Then point Claude Code at it in `~/.claude/settings.json` and restart:
 }
 ```
 
-`refreshInterval` is optional. Without it the line redraws on every message,
-which is enough for everything except the clock.
+`refreshInterval` is optional, in seconds. Without it the line redraws when
+something happens, such as a new message, which is enough for everything except
+the clock.
 
-The installer does the copy and prints that block: `./install.sh --variant
-neon`. It leaves `settings.json` alone, because Claude Code owns that file and
-rewrites it as hooks, plugins, and permissions change.
+The installer does the copy and prints that block without the interval:
+`./install.sh --variant neon`. It leaves `settings.json` alone, because Claude
+Code owns that file and rewrites it as hooks, plugins, and permissions change.
 
 ## Needs a Nerd Font
 

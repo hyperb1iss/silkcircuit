@@ -7,7 +7,7 @@ Terminal color themes and GTK chrome styling for [Ghostty](https://ghostty.org/)
 | Theme File            | GTK CSS                   | Description                                      |
 | --------------------- | ------------------------- | ------------------------------------------------ |
 | `silkcircuit-neon`    | `silkcircuit-neon.css`    | Maximum neon intensity - the original experience |
-| `silkcircuit-vibrant` | `silkcircuit-vibrant.css` | Slightly toned down - easier on the eyes         |
+| `silkcircuit-vibrant` | `silkcircuit-vibrant.css` | Pure saturation on a darker canvas               |
 | `silkcircuit-soft`    | `silkcircuit-soft.css`    | Softer colors - comfortable for extended use     |
 | `silkcircuit-glow`    | `silkcircuit-glow.css`    | Ultra-dark with pure neon - maximum contrast     |
 | `silkcircuit-dawn`    | `silkcircuit-dawn.css`    | Light theme for daytime use                      |
@@ -54,7 +54,7 @@ gtk-custom-css = ~/.config/ghostty/silkcircuit-neon.css
 
 ### What the CSS Styles
 
-- **Headerbar** - Dark background matching the terminal, accent bottom border
+- **Headerbar** - A shade off the terminal background, accent bottom border
 - **Tabs** - Active tab connects to terminal with accent top-edge indicator
 - **Split dividers** - Accent-colored separator between panes
 - **URL overlay** - Cyan link text on themed background

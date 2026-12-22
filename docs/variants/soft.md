@@ -4,13 +4,13 @@ Gentle colors for marathon coding sessions and late-night work.
 
 ## Overview
 
-**Soft** reduces intensity to 70%, still distinctly SilkCircuit but gentle enough for all-day coding without eye strain. Perfect for extended sessions.
+**Soft** turns the accents into pastels, still distinctly SilkCircuit but gentle enough for all-day coding without eye strain. Perfect for extended sessions.
 
 | Property   | Value     |
 | ---------- | --------- |
 | Background | `#1a1626` |
 | Foreground | `#f8f8f2` |
-| Intensity  | 70%       |
+| Accents    | Pastel    |
 | Type       | Dark      |
 
 ## Color Palette
@@ -32,7 +32,7 @@ Gentle colors for marathon coding sessions and late-night work.
 | ------- | --------- | ----------------------------- |
 | Green   | `#66ff99` | Success, git additions        |
 | Red     | `#ff6677` | Errors, git deletions         |
-| Blue    | `#92aaff` | Links, info                   |
+| Blue    | `#92aaff` | Directories, titles           |
 | Gray    | `#7e9494` | Line numbers, non-text glyphs |
 | Comment | `#b199ff` | Comments                      |
 
@@ -86,7 +86,7 @@ Or switch at runtime:
 
 Soft prioritizes comfort over intensity:
 
-| vs Neon    | Lower saturation, warmer background     |
+| vs Neon    | Lower saturation, lighter background    |
 | ---------- | --------------------------------------- |
 | vs Vibrant | Even gentler on the eyes                |
 | vs Glow    | Much lighter backgrounds, softer colors |

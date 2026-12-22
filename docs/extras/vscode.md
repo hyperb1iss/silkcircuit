@@ -23,9 +23,11 @@ code --install-extension silkcircuit-theme-*.vsix
 ```
 
 The installer copies the extension directory straight into
-`~/.vscode/extensions/`, which skips the packaging step: `./install.sh`. The
-extension is one package carrying all five themes, so `--variant` does not
-narrow it; pick a theme in the editor.
+`~/.vscode/extensions/`, which skips the packaging step: `./install.sh`. Have VS
+Code open while it runs, because VS Code only notices a copied folder that shows
+up while it is running. The extension is one package carrying all five themes, so
+`--variant` does not narrow it; pick a theme in the editor. If that folder is in
+your dotfiles repo, the installer skips it, so use the Marketplace.
 
 ## Available themes
 
@@ -42,6 +44,7 @@ narrow it; pick a theme in the editor.
 | Syntax element | Scope                  | Color        |
 | -------------- | ---------------------- | ------------ |
 | Keywords       | `keyword`              | Purple       |
+| Control flow   | `keyword.control`      | Purple       |
 | Functions      | `entity.name.function` | Cyan         |
 | Strings        | `string`               | Pink soft    |
 | Numbers        | `constant.numeric`     | Coral        |

@@ -4,13 +4,13 @@ The original SilkCircuit experience. Maximum vibrancy and electric energy.
 
 ## Overview
 
-**Neon** delivers 100% color intensity with the signature SilkCircuit palette. Perfect for dark rooms where you want maximum visual impact.
+**Neon** is the signature SilkCircuit palette. Perfect for dark rooms where you want maximum visual impact.
 
 | Property   | Value     |
 | ---------- | --------- |
 | Background | `#12101a` |
 | Foreground | `#f8f8f2` |
-| Intensity  | 100%      |
+| Accents    | Electric  |
 | Type       | Dark      |
 
 ## Color Palette
@@ -32,7 +32,7 @@ The original SilkCircuit experience. Maximum vibrancy and electric energy.
 | ------- | --------- | ----------------------------- |
 | Green   | `#50fa7b` | Success, git additions        |
 | Red     | `#ff6363` | Errors, git deletions         |
-| Blue    | `#82aaff` | Links, info                   |
+| Blue    | `#82aaff` | Directories, titles           |
 | Gray    | `#768d8d` | Line numbers, non-text glyphs |
 | Comment | `#9580ff` | Comments                      |
 
@@ -84,9 +84,9 @@ Or switch at runtime:
 
 ## Comparison
 
-Neon is the most vibrant of the dark variants:
+How Neon compares with the other variants:
 
-| vs Vibrant | Neon has more saturated colors         |
+| vs Vibrant | Lighter accents, lighter background    |
 | ---------- | -------------------------------------- |
 | vs Soft    | Neon has higher intensity              |
 | vs Glow    | Similar intensity, lighter backgrounds |

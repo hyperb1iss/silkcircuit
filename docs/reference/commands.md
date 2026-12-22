@@ -1,24 +1,24 @@
 # Commands
 
-All available SilkCircuit commands.
+All available SilkCircuit commands. They are defined when the colorscheme loads.
 
 ## Theme Commands
 
 ### :SilkCircuit
 
-Switch theme variant.
+Switch theme variant. With no argument, print the current variant and the ones you can pick.
 
 ```vim
-:SilkCircuit {variant}
+:SilkCircuit [{variant}]
 ```
 
 **Arguments:**
 
 | Variant   | Description               |
 | --------- | ------------------------- |
-| `neon`    | 100% intensity (default)  |
-| `vibrant` | 85% intensity             |
-| `soft`    | 70% intensity             |
+| `neon`    | Signature (default)       |
+| `vibrant` | Fully saturated accents   |
+| `soft`    | Pastel accents            |
 | `glow`    | Ultra-dark with pure neon |
 | `dawn`    | Light theme               |
 
@@ -29,19 +29,19 @@ Switch theme variant.
 :SilkCircuit dawn
 ```
 
-Your choice is automatically saved for future sessions.
+Your choice is saved for future sessions. A `variant` passed to `setup()` wins over it on the next start.
 
 ---
 
 ### :SilkCircuitGlow
 
-Toggle glow mode for enhanced visual effects.
+Control glow mode. With no argument, toggle it.
 
 ```vim
-:SilkCircuitGlow
+:SilkCircuitGlow [on|off|toggle]
 ```
 
-Glow mode brightens functions, keywords, strings, types and float borders on top of the current variant.
+Glow mode brightens functions, keywords, strings, types, brackets and float borders on top of the current variant, and the setting is saved. On Dawn, where brighter text would fade into the page, it keeps the variant's own colors.
 
 ---
 
@@ -53,19 +53,30 @@ Validate WCAG contrast compliance.
 :SilkCircuitContrast
 ```
 
-Measures every color the theme renders as text against the current variant's background and reports anything below the WCAG AA ratio of 4.5:1.
+Measures the theme's text colors against the current variant's background and reports anything below the WCAG AA ratio of 4.5:1:
+
+```
+√ All 19 text colors in 'neon' meet WCAG AA
+```
 
 ---
 
 ### :SilkCircuitIntegrations
 
-Show detected plugin integrations.
+Show the state of all 39 integrations.
 
 ```vim
 :SilkCircuitIntegrations
 ```
 
-Lists all plugins that SilkCircuit has detected.
+Lists the integrations whose plugin it can see, the ones themed without their plugin installed, and any you switched off in `setup()`. With lualine installed and `noice` switched off, it starts like this:
+
+```
+SilkCircuit integrations
+  detected: treesitter, native_lsp, markdown, lualine
+  themed anyway (not installed): aerial, alpha, avante, ...
+  disabled: noice
+```
 
 ---
 
@@ -82,7 +93,7 @@ Run comprehensive diagnostics.
 Verifies:
 
 - Neovim version compatibility
-- True color support
+- That `termguicolors` is on
 - Theme loading status
 - Plugin integrations
 - WCAG contrast compliance
@@ -101,16 +112,21 @@ print(variant)  -- "neon"
 ### Get Colors
 
 ```lua
-local colors = require("silkcircuit.variants").get_colors("neon")
-print(colors.purple)  -- "#e135ff"
+-- The active variant
+local colors = require("silkcircuit").get_colors()
+
+-- A specific one
+local neon = require("silkcircuit.variants").get_colors("neon")
+print(neon.purple)  -- "#e135ff"
 ```
 
 ### Switch Variant Programmatically
 
 ```lua
-require("silkcircuit").setup({ variant = "dawn" })
-vim.cmd.colorscheme("silkcircuit")
+vim.cmd.SilkCircuit("dawn")
 ```
+
+This saves the choice like the command does. Avoid calling `setup({ variant = "dawn" })` for it, because that resets every other option to its default.
 
 ### Check If Theme Is Loaded
 
@@ -132,13 +148,13 @@ vim.keymap.set("n", "<leader>tn", ":SilkCircuit neon<CR>", { desc = "Neon varian
 vim.keymap.set("n", "<leader>td", ":SilkCircuit dawn<CR>", { desc = "Dawn variant" })
 vim.keymap.set("n", "<leader>tg", ":SilkCircuitGlow<CR>", { desc = "Toggle glow" })
 
--- Cycle variants
+-- Cycle variants, starting from whichever one is active
 local variants = { "neon", "vibrant", "soft", "glow", "dawn" }
-local current = 1
 
 vim.keymap.set("n", "<leader>tc", function()
-  current = current % #variants + 1
-  vim.cmd("SilkCircuit " .. variants[current])
+  local current = require("silkcircuit.variants").get_current_variant()
+  local index = vim.fn.index(variants, current) + 1
+  vim.cmd.SilkCircuit(variants[index % #variants + 1])
 end, { desc = "Cycle variants" })
 ```
 
@@ -146,7 +162,7 @@ end, { desc = "Cycle variants" })
 
 ## Autocmds
 
-Create automations with SilkCircuit events:
+Neovim fires `ColorScheme` whenever SilkCircuit loads, including after a variant switch:
 
 ```lua
 vim.api.nvim_create_autocmd("ColorScheme", {
@@ -157,3 +173,5 @@ vim.api.nvim_create_autocmd("ColorScheme", {
   end,
 })
 ```
+
+To override highlight groups, use [`on_highlights`](/guide/configuration#custom-highlights) instead.

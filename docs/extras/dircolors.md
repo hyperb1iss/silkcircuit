@@ -31,9 +31,14 @@ Homebrew's coreutils installs on macOS, so the load line there is:
 eval "$(gdircolors -b ~/.dircolors)"
 ```
 
-Tools that read `LS_COLORS` directly, such as `lsd`, `fd`, and zsh's
-completion listings, pick the colors up from the same `eval`, so the
-dircolors extra is what themes their file and extension colors.
+Tools that read `LS_COLORS` directly, such as `lsd` and `fd`, pick the colors up
+from the same `eval`, so the dircolors extra is what themes their file and
+extension colors. zsh's completion listings need one more line after it in
+`.zshrc`:
+
+```zsh
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+```
 
 ## Files
 

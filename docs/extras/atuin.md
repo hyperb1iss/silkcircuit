@@ -9,14 +9,24 @@ mkdir -p ~/.config/atuin/themes
 cp extras/atuin/silkcircuit-*.toml ~/.config/atuin/themes/
 ```
 
-Then in `~/.config/atuin/config.toml`:
+Then open `~/.config/atuin/config.toml`, or `~/.atuin/config.toml` if you have
+one, and set the name under `[theme]`:
 
 ```toml
-[theme]
 name = "silkcircuit-neon"
 ```
 
-The installer does the same thing: `./install.sh`, or
+The config Atuin generates already has a `[theme]` table, and a second one stops
+Atuin from starting. Add the `[theme]` line only if yours has none.
+
+Atuin 18.24 moved its files to `~/.atuin`. It still reads themes from
+`~/.config/atuin/themes`, unless `~/.atuin/themes` exists. If you have that
+folder, copy the files there instead.
+
+Needs Atuin 18.18 or newer. Older releases do not know the `Syntax` colors these
+files set, and skip the whole theme.
+
+The installer copies the files and prints the line to add: `./install.sh`, or
 `./install.sh --variant neon` for just that one.
 
 ## Files

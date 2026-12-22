@@ -14,6 +14,9 @@ mkdir -p ~/.config/k9s/skins
 cp silkcircuit-*.yaml ~/.config/k9s/skins/
 ```
 
+On macOS the folder is `~/Library/Application Support/k9s` unless
+`XDG_CONFIG_HOME` is set. `k9s info` prints yours.
+
 2. Configure K9s to use the theme by editing `~/.config/k9s/config.yaml`:
 
 ```yaml
@@ -52,15 +55,15 @@ Daylight-optimized light background with electric accents - perfect for bright e
 
 ## Color Palette
 
-The theme uses the SilkCircuit signature colors:
+In the Neon variant:
 
-- **Purple**: `#e135ff` - Keywords, sections, highlights
-- **Cyan**: `#80ffea` - Functions, info, borders
-- **Pink**: `#ff00ff` - Focus states, menu keys
-- **Coral**: `#ff6ac1` - Numbers, counters
-- **Yellow**: `#f1fa8c` - Filters, sorting
-- **Green**: `#50fa7b` - Success, new resources
-- **Red**: `#ff6363` - Errors, deletions
+- **Purple**: `#e135ff` - Table headers, YAML keys, crumbs, info labels
+- **Cyan**: `#80ffea` - Logo, borders, info values, YAML values
+- **Pink**: `#ff00ff` - Focused border, menu keys
+- **Coral**: `#ff6ac1` - Number keys, resource counts
+- **Yellow**: `#f1fa8c` - Filters, sort arrows, modified resources
+- **Teal**: `#7fdbca` - New and added resources
+- **Red**: `#ff6363` - Errors
 
 ## Customization
 
@@ -75,7 +78,6 @@ are overwritten on the next build. Change the mapping in
 ## Tips
 
 - The theme works best with a terminal that supports true color (24-bit color)
-- For the best experience, use a Nerd Font for proper icon rendering
 - The glow variant looks amazing on OLED displays
 
 ## License

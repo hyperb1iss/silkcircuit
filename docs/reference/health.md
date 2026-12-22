@@ -30,19 +30,19 @@ Echoes the four settings that change what gets painted: the active variant, `tra
 
 ### Plugin integrations
 
-Reports how many integrations the theme ships, how many of their plugins it can see on your runtime path, and which ones those are. Detection is for this report only and never gates loading, so an integration you have not installed still has its highlights defined. Any integration you switched off in `setup()` is listed as a warning.
+Reports how many integrations the theme ships, how many it can see installed, and which ones those are. It looks at loaded modules, lazy.nvim's plugin list and your runtime path. `treesitter`, `native_lsp` and `markdown` are part of Neovim, so they always count. Detection is for this report only and never gates loading, so an integration you have not installed still has its highlights defined. Any integration you switched off in `setup()` is listed as a warning.
 
 ### User preferences
 
-Shows the saved variant and glow setting if `~/.local/share/nvim/silkcircuit_preferences.json` exists, and says so plainly when it doesn't.
+Shows the saved variant and glow setting from `silkcircuit_preferences.json` in `stdpath("data")`, usually `~/.local/share/nvim/`, and says so plainly when nothing is saved.
 
 ### WCAG contrast
 
-Measures every distinct text color in the active variant against that variant's own background and reports how many clear WCAG AA at 4.5:1. Anything short of the ratio is listed individually as a warning or an error.
+Measures the active variant's distinct text colors against that variant's own background and reports how many clear WCAG AA at 4.5:1. Anything short of the ratio is listed individually as a warning or an error.
 
 ### Commands
 
-Lists the commands the plugin registered, as a reminder of what is available.
+Lists the commands, as a reminder of what is available.
 
 ## Common Issues
 
@@ -93,7 +93,7 @@ vim.opt.termguicolors = true
 
 ```bash
 echo $COLORTERM
-# Should show "truecolor"
+# Should show "truecolor" or "24bit"
 ```
 
 3. Try a different terminal emulator
@@ -106,8 +106,8 @@ echo $COLORTERM
 
 **Solutions:**
 
-1. Measure it. Set `vim.g.silkcircuit_debug = true` and restart; the theme prints its own load time, which is about 5ms on a laptop.
-2. If the number is far higher, another plugin is probably reloading the colorscheme repeatedly. Check `:autocmd ColorScheme`.
+1. Measure it. Set `vim.g.silkcircuit_debug = true` and restart; the theme prints its own load time, normally around 10ms or less.
+2. If it prints more than once at startup, something is loading the colorscheme again. Check your config for a second `:colorscheme` call.
 3. Open an issue with the measured time and your plugin list.
 
 ### Plugin Not Themed
@@ -125,16 +125,7 @@ echo $COLORTERM
 :SilkCircuitIntegrations
 ```
 
-2. Verify plugin is loaded before theme:
-
-```lua
--- In lazy.nvim, set priority
-{
-  "hyperb1iss/silkcircuit",
-  priority = 1000,
-  lazy = false,
-}
-```
+2. If it is listed as `disabled`, its key is `false` in your `setup()` call. Load order doesn't matter: the highlights are defined whether or not the plugin has loaded.
 
 3. Report missing integrations on GitHub
 
@@ -150,8 +141,10 @@ echo $COLORTERM
 1. Try a different variant:
 
 ```vim
-:SilkCircuit glow  " Maximum contrast
-:SilkCircuit soft  " Gentler contrast
+" Maximum contrast
+:SilkCircuit glow
+" Gentler contrast
+:SilkCircuit soft
 ```
 
 2. Override specific highlights:
@@ -159,20 +152,20 @@ echo $COLORTERM
 ```lua
 require("silkcircuit").setup({
   on_highlights = function(hl, colors)
-    hl.Comment = { fg = "#888888" }  -- Lighter comments
+    hl.LineNr = { fg = colors.fg_dark }  -- Brighter line numbers
   end,
 })
 ```
 
 ## Debug Mode
 
-Enable debug logging:
+Report how long each load took. Set this before the colorscheme loads:
 
 ```lua
 vim.g.silkcircuit_debug = true
 ```
 
-View debug output:
+Read the timings back:
 
 ```vim
 :messages
@@ -186,35 +179,37 @@ View debug output:
 
 ## Health Check Output Example
 
+Neovim 0.12 with cmp, gitsigns, lualine and telescope installed. Older versions lay the report out a little differently.
+
 ```
-silkcircuit: require("silkcircuit.health").check()
+silkcircuit:                                                                ✅
 
-SilkCircuit
-- OK Neovim 0.12.5
-- OK termguicolors is enabled
-- OK SilkCircuit is the active colorscheme
+SilkCircuit ~
+- ✅ OK Neovim 0.12.6
+- ✅ OK termguicolors is enabled
+- ✅ OK SilkCircuit is the active colorscheme
 
-Configuration
-- OK Variant: neon
-- OK Transparent: false
-- OK Terminal colors: true
-- OK Dim inactive: false
+Configuration ~
+- ✅ OK Variant: neon
+- ✅ OK Transparent: false
+- ✅ OK Terminal colors: true
+- ✅ OK Dim inactive: false
 
-Plugin integrations
-- OK 39 integrations available, 5 plugins detected
-- OK Detected: cmp, gitsigns, lualine, telescope, treesitter
+Plugin integrations ~
+- ✅ OK 39 integrations available, 7 plugins detected
+- ✅ OK Detected: cmp, gitsigns, lualine, markdown, native_lsp, telescope, treesitter
 
-User preferences
-- OK No saved preferences, using the configured values
+User preferences ~
+- ✅ OK No saved preferences, using the configured values
 
-WCAG contrast
-- OK Checked 19 distinct text colors against the 'neon' background (#12101a)
-- OK All 19 meet WCAG AA (4.5:1)
+WCAG contrast ~
+- ✅ OK Checked 19 distinct text colors against the 'neon' background (#12101a)
+- ✅ OK All 19 meet WCAG AA (4.5:1)
 
-Commands
-- OK :SilkCircuit [neon|vibrant|soft|glow|dawn] - switch variant
-- OK :SilkCircuitGlow [on|off|toggle] - control glow mode
-- OK :SilkCircuitContrast - check WCAG contrast
-- OK :SilkCircuitIntegrations - show integration status
-- OK :help |silkcircuit| - documentation
+Commands ~
+- ✅ OK :SilkCircuit [neon|vibrant|soft|glow|dawn] - switch variant
+- ✅ OK :SilkCircuitGlow [on|off|toggle] - control glow mode
+- ✅ OK :SilkCircuitContrast - check WCAG contrast
+- ✅ OK :SilkCircuitIntegrations - show integration status
+- ✅ OK :help |silkcircuit| - documentation
 ```

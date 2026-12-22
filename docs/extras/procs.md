@@ -13,6 +13,10 @@ cp extras/procs/silkcircuit-neon.toml ~/.config/procs/config.toml
 
 The installer does the same thing: `./install.sh --variant neon`.
 
+An existing `~/.procs.toml` wins over that file, and so does
+`~/Library/Preferences/com.github.dalance.procs/config.toml` on macOS. If the
+colors do not change, look for one of those.
+
 ## Palette indices, not hex
 
 procs takes an xterm-256 index per column rather than a hex value, so the

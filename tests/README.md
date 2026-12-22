@@ -33,17 +33,22 @@ raise with a message the runner prints under the failing case.
 
 ## The specs
 
-| File               | What it holds the theme to                                               |
-| ------------------ | ------------------------------------------------------------------------ |
-| `palette_spec`     | Every variant exposes 6-digit hex, the keys the theme reads, one key set |
-| `highlights_spec`  | Nothing is rejected by `nvim_set_hl`, required groups carry attributes   |
-| `snapshot_spec`    | No group silently stops being defined                                    |
-| `isolation_spec`   | Loading the colorscheme requires no plugin module                        |
-| `config_spec`      | Defaults, styles, `on_highlights`, transparency, disabled integrations   |
-| `preferences_spec` | A saved variant is in force on the first load, not the second            |
-| `commands_spec`    | Every user command runs, `checkhealth` reports no errors                 |
-| `contrast_spec`    | Body text meets WCAG, with the full terminal table printed               |
-| `utils_spec`       | The colour maths the palette is built on                                 |
+| File               | What it holds the theme to                                                                                                  |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `palette_spec`     | Every variant exposes 6-digit hex, the keys the theme reads, one key set                                                    |
+| `highlights_spec`  | Nothing is rejected by `nvim_set_hl`, required groups carry attributes                                                      |
+| `snapshot_spec`    | No group silently stops being defined                                                                                       |
+| `isolation_spec`   | Loading the colorscheme requires no plugin module                                                                           |
+| `config_spec`      | Defaults, styles, `on_highlights`, transparency, disabled integrations                                                      |
+| `preferences_spec` | A saved variant is in force on the first load, not the second                                                               |
+| `commands_spec`    | Every user command runs, `checkhealth` reports no errors                                                                    |
+| `contrast_spec`    | Text at 4.5:1 on every background it lands on, borders and the like at 3:1, VS Code's syntax colors, and the terminal table |
+| `extras_spec`      | Every target renders for every variant, plus the Claude Code status line and Starship prompt                                |
+| `installer_spec`   | `install.sh` and `install.ps1` copy, back up and skip the right files, in scratch homes                                     |
+| `utils_spec`       | The colour maths the palette is built on                                                                                    |
+
+The `install.ps1` half needs `pwsh`. Without it those cases pass with a note
+saying they were not exercised.
 
 ## Adding a spec
 
@@ -64,9 +69,9 @@ end)
 `H.load_full(variant, opts)` resets all state, loads that variant with every
 integration on, and returns a record of what the theme handed to `nvim_set_hl`:
 `errors` (rejected), `invalid` (colours Neovim cannot parse), `applied` (groups
-that landed) and `opts` (the table passed per group). That record is the only
-place a rejected highlight is visible, because `lua/silkcircuit/util.lua` wraps
-the API call in a `pcall`.
+that landed) and `opts` (the table passed per group). While it records, a
+rejected highlight lands in `errors` instead of stopping the load, so one run
+shows every bad group rather than just the first.
 
 Assertions: `H.ok`, `H.eq`, `H.empty`, `H.at_least`, `H.fail`. Diagnostics:
 `H.note`.

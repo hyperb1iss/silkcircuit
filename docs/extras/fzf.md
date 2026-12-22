@@ -16,20 +16,21 @@ Then in `.zshrc`, `.bashrc`, or whichever rc file you use:
 source ~/.config/fzf/silkcircuit-neon.sh
 ```
 
-On PowerShell, copy the `.ps1` files instead and dot-source one from your
-profile:
+On PowerShell, copy the `.ps1` files to `%APPDATA%\silkcircuit\fzf\` instead and
+dot-source one from your profile:
 
 ```powershell
 . "$env:APPDATA\silkcircuit\fzf\silkcircuit-neon.ps1"
 ```
 
-The installer does either one: `./install.sh` or `.\install.ps1`, each with an
-optional `--variant` / `-Variant` to narrow it to one.
+The installer copies the files and prints the line for your shell:
+`./install.sh` or `.\install.ps1`, each with an optional `--variant` /
+`-Variant` to narrow it to one.
 
 ## Requires fzf 0.52
 
-The files set `selected-fg`, `selected-bg`, `selected-hl`, and `border`.
-Older releases do not know those names.
+The files set `selected-fg`, `selected-bg`, and `selected-hl`, which arrived in
+0.52. An older fzf stops with an error on a color name it does not know.
 
 ## Setting your own options
 

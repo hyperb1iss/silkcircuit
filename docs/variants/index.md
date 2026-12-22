@@ -4,13 +4,13 @@ SilkCircuit offers five distinct variants, each crafted for different environmen
 
 ## At a Glance
 
-| Variant     | Background | Intensity | Best For                           |
+| Variant     | Background | Accents   | Best For                           |
 | ----------- | ---------- | --------- | ---------------------------------- |
-| **Neon**    | `#12101a`  | 100%      | Maximum vibrancy, dark rooms       |
-| **Vibrant** | `#0f0c1a`  | 85%       | Balanced energy, everyday use      |
-| **Soft**    | `#1a1626`  | 70%       | Extended coding sessions           |
-| **Glow**    | `#0a0816`  | 100%+     | Ultra-dark, low-light environments |
-| **Dawn**    | `#faf8ff`  | Light     | Daytime, bright rooms              |
+| **Neon**    | `#12101a`  | Electric  | The signature look, dark rooms     |
+| **Vibrant** | `#0f0c1a`  | Saturated | The purest magenta and mint        |
+| **Soft**    | `#1a1626`  | Pastel    | Extended coding sessions           |
+| **Glow**    | `#0a0816`  | Pure neon | Ultra-dark, low-light environments |
+| **Dawn**    | `#faf8ff`  | Deep      | Daytime, bright rooms              |
 
 ## Switching Variants
 
@@ -32,14 +32,14 @@ require("silkcircuit").setup({
 :SilkCircuit dawn
 ```
 
-Your preference is automatically saved and persisted across sessions.
+Your choice is saved for future sessions, as long as `setup()` doesn't name a variant.
 
 ## Dark Variants
 
-All dark variants share the same semantic color mappings. Only the intensity and backgrounds differ:
+All dark variants share the same semantic color mappings. Only the exact shades and backgrounds differ:
 
-- **[Neon](/variants/neon)**: Pure, saturated colors at maximum intensity
-- **[Vibrant](/variants/vibrant)**: Slightly reduced saturation, easier on the eyes
+- **[Neon](/variants/neon)**: The signature palette, electric purple and cyan
+- **[Vibrant](/variants/vibrant)**: Magenta keywords and mint-cyan functions on a deeper background
 - **[Soft](/variants/soft)**: Gentler colors for marathon coding sessions
 - **[Glow](/variants/glow)**: Ultra-dark backgrounds with pure neon for maximum contrast
 
@@ -57,7 +57,7 @@ All dark variants share the same semantic color mappings. Only the intensity and
 
 **Neon**: Maximum visual impact in dark rooms
 
-**Vibrant**: Everyday use with balanced energy and comfort
+**Vibrant**: The purest colors, with keywords and functions far apart
 
 **Soft**: Long coding sessions, especially late at night
 

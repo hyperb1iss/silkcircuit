@@ -20,15 +20,15 @@ source-file ~/.config/tmux/silkcircuit-neon.conf
 
 Reload with `tmux source-file ~/.tmux.conf`, or start a fresh server.
 
-The installer does the same thing: `./install.sh`, or
+The installer copies the files and prints the line to add: `./install.sh`, or
 `./install.sh --variant neon` for just that one.
 
 ## Requires tmux 3.4
 
 Two of the options this theme sets are the reason. `copy-mode-match-style`
 arrived in 3.2 and `popup-style` in 3.3, but `menu-style` and
-`menu-border-style` only landed in 3.4, and tmux aborts a
-`source-file` on the first option it does not recognize.
+`menu-border-style` only landed in 3.4. An older tmux reports each option it
+does not know as invalid and leaves that part in its stock colors.
 
 ## True color inside tmux
 
@@ -39,6 +39,9 @@ color:
 set -g default-terminal "tmux-256color"
 set -ag terminal-overrides ",xterm-256color:RGB"
 ```
+
+The second line has to name your terminal: use whatever `echo $TERM` prints
+outside tmux, such as `xterm-kitty` or `alacritty`.
 
 ## Files
 

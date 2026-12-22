@@ -9,17 +9,21 @@ mkdir -p ~/.config/foot
 cp extras/foot/silkcircuit-*.ini ~/.config/foot/
 ```
 
-Then in `~/.config/foot/foot.ini`:
+Then at the top of `~/.config/foot/foot.ini`, above any `[section]`:
 
 ```ini
 include=~/.config/foot/silkcircuit-neon.ini
 ```
 
-Every file carries both a `[colors-dark]` and a `[colors-light]` section, which
-foot 1.26 and newer switch between when it follows the system appearance
-setting. On an older foot, only the dark section applies.
+Needs foot 1.26 or newer, which is where the two color sections in these files,
+`[colors-dark]` and `[colors-light]`, arrived. An older foot rejects them.
 
-The installer does the same thing: `./install.sh`, or
+foot starts on the dark section, which holds the variant you picked; the light
+one is always Dawn. Bind `color-theme-toggle` to switch between them, or set
+`initial-color-theme=light` to start on Dawn. foot does not follow the system
+appearance by itself.
+
+The installer copies the files and prints the line to add: `./install.sh`, or
 `./install.sh --variant neon` for just that one.
 
 ## Files
