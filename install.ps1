@@ -655,11 +655,6 @@ function Save-K9sConfig {
         Clear-LinkAt "$Path.silkcircuit.bak"
         Copy-Item -LiteralPath $Path -Destination "$Path.silkcircuit.bak" -Force -ErrorAction Stop
 
-        # WriteAllText follows a link and rewrites its target, which is how a
-        # dotfiles repo gets edited behind the user's back. Drop the link so a
-        # real file lands here instead.
-        Clear-LinkAt $Path
-
         [void](Write-PlainText $Path $Content -Bom:$Bom)
         return $true
     } catch {
@@ -1149,7 +1144,27 @@ function Install-K9s {
     $count = Copy-SilkVariants (Join-Path $script:ExtrasDir "k9s") $skinDir "k9s" "silkcircuit-@.yaml"
 
     $skin = "silkcircuit-$script:Primary"
-    $skinSet = Set-K9sSkin (Join-Path $k9sDir "config.yaml") $skin
+    $config = Join-Path $k9sDir "config.yaml"
+
+    # Naming a skin that is not there would leave k9s without one, and a config
+    # in somebody's dotfiles repo is theirs to change.
+    $reason = $null
+    $externalRoot = Get-ExternalGitRoot -Destination $config
+    if ($externalRoot) {
+        $reason = "managed in git repo $externalRoot"
+    } elseif (-not $DryRun -and -not (Test-Path -LiteralPath (Resolve-LinkedPath (Join-Path $skinDir "$skin.yaml")) -PathType Leaf)) {
+        $reason = "$skin is not in $skinDir"
+    }
+
+    if ($reason) {
+        Write-Dim "k9s config: skipped ($reason)"
+        Write-Dim "Set k9s.ui.skin to $skin yourself"
+        [void]$script:Skipped.Add("k9s:config")
+        $skinSet = $false
+    } else {
+        $skinSet = Set-K9sSkin $config $skin
+    }
+
     Write-Success "Installed $count k9s skins"
     # Only claim the skin is live if we actually managed to set it.
     if ($skinSet) {

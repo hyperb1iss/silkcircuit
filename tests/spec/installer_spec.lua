@@ -2,26 +2,35 @@
 -- have often already linked somewhere else. Both have to make the same call
 -- about every one of those layouts, so each case below runs against both.
 --
--- Only the copy function is lifted out of each script. Running the installer
--- itself would detect and configure whatever this machine has installed.
+-- Only the copy function and the k9s step, which also edits a config, are
+-- lifted out of each script. Running the installer itself would detect and
+-- configure whatever this machine has installed.
 
 local H = require("helpers")
 local describe, it = H.describe, H.it
 
 local SOURCE = H.root .. "/extras/btop/silkcircuit-neon.theme"
 
-local SH = [[
-SCRIPT_DIR="$1"; SKIPPED=(); INSTALLED=(); FAILED=(); DRY_RUN=false
-warn() { :; }; fail() { :; }; diminfo() { :; }
-eval "$(awk '/^(git_root_of|safe_copy)\(\) \{/,/^}/' "$SCRIPT_DIR/install.sh")"
-safe_copy "$2" "$3" test
+local SH = [==[
+SCRIPT_DIR="$1"; SKIPPED=(); INSTALLED=(); FAILED=(); DRY_RUN="${5:-false}"
+EXTRAS_DIR="$1/extras"; SELECTED=(neon); PRIMARY=neon
+warn() { :; }; fail() { :; }; diminfo() { :; }; section() { :; }; success() { :; }
+cmd_exists() { return 1; }
+eval "$(awk '/^(git_root_of|external_git_root|safe_copy|copy_variants|set_k9s_skin|install_k9s)\(\) \{/,/^}/' "$SCRIPT_DIR/install.sh")"
+if [[ "$4" == k9s ]]; then
+  set -euo pipefail
+  XDG_CONFIG="$(dirname "$3")"
+  install_k9s
+else
+  safe_copy "$2" "$3" test
+fi
 printf '%s %s %s' "${#INSTALLED[@]}" "${#SKIPPED[@]}" "${#FAILED[@]}"
-]]
+]==]
 
 -- The functions come out through the PowerShell parser, because install.ps1
 -- calls Main as soon as it is loaded.
 local PS1 = [==[
-param($Root, $Source, $Destination)
+param($Root, $Source, $Destination, $Step, $Dry = "false")
 Set-StrictMode -Version 3.0
 $ErrorActionPreference = "Stop"
 $ast = [System.Management.Automation.Language.Parser]::ParseFile("$Root/install.ps1", [ref]$null, [ref]$null)
@@ -29,7 +38,13 @@ foreach ($f in $ast.FindAll({ param($n) $n -is [System.Management.Automation.Lan
   . ([scriptblock]::Create($f.Extent.Text))
 }
 function Write-Warn {}; function Write-Dim {}; function Write-Fail {}
-$DryRun = $false
+function Write-Host {}; function Write-Success {}
+function Get-K9sConfigDir { $Destination }
+$DryRun = $Dry -eq "true"
+$script:Purple = $script:Bold = $script:Reset = ""
+$script:ExtrasDir = "$Root/extras"
+$script:Selected = @("neon")
+$script:Primary = "neon"
 $script:HomeDir = $HOME
 $script:ScriptDir = $Root
 $script:SourceGitRoot = $null
@@ -37,7 +52,7 @@ $script:SourceGitRootResolved = $false
 $script:Installed = [System.Collections.Generic.List[string]]::new()
 $script:Skipped = [System.Collections.Generic.List[string]]::new()
 $script:Failed = [System.Collections.Generic.List[string]]::new()
-[void](Copy-SilkFile $Source $Destination "test")
+if ($Step -eq "k9s") { Install-K9s } else { [void](Copy-SilkFile $Source $Destination "test") }
 [Console]::Out.Write("$($script:Installed.Count) $($script:Skipped.Count) $($script:Failed.Count)")
 ]==]
 
@@ -179,6 +194,112 @@ local CASES = {
   },
 }
 
+-- The k9s step also points config.yaml at the skin it installed. `dst` is the
+-- k9s folder here, and the counts cover the one skin plus a skipped config.
+local MINE = "k9s:\n  ui:\n    enableMouse: true"
+local THEMED = "k9s:\n  ui:\n    skin: silkcircuit-neon\n    enableMouse: true"
+
+local function k9s_config(path)
+  vim.fn.mkdir(vim.fn.fnamemodify(path, ":h"), "p")
+  vim.fn.writefile(vim.split(MINE, "\n"), path)
+end
+
+local K9S_CASES = {
+  {
+    name = "sets the skin in a k9s config and keeps a backup",
+    before = function(dir)
+      k9s_config(dir .. "/config/k9s/config.yaml")
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      H.eq(read(dir .. "/config/k9s/config.yaml"), THEMED)
+      H.eq(read(dir .. "/config/k9s/config.yaml.silkcircuit.bak"), MINE)
+    end,
+  },
+  {
+    name = "leaves a k9s config in somebody else's repo alone",
+    dst = "repo/k9s",
+    before = function(dir)
+      k9s_config(dir .. "/repo/k9s/config.yaml")
+    end,
+    status = "0 2 0",
+    after = function(dir)
+      H.eq(read(dir .. "/repo/k9s/config.yaml"), MINE)
+      H.eq(vim.fn.readdir(dir .. "/repo/k9s"), { "config.yaml" }, "something was left in the repo")
+    end,
+  },
+  {
+    name = "leaves a k9s config linked into somebody else's repo alone",
+    before = function(dir)
+      k9s_config(dir .. "/repo/k9s.yaml")
+      link("../../repo/k9s.yaml", dir .. "/config/k9s/config.yaml")
+    end,
+    status = "1 1 0",
+    after = function(dir)
+      H.eq(vim.uv.fs_readlink(dir .. "/config/k9s/config.yaml"), "../../repo/k9s.yaml")
+      H.eq(read(dir .. "/repo/k9s.yaml"), MINE)
+    end,
+  },
+  {
+    name = "writes through a linked k9s config and keeps the link",
+    before = function(dir)
+      k9s_config(dir .. "/synced/k9s.yaml")
+      link("../../synced/k9s.yaml", dir .. "/config/k9s/config.yaml")
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      H.eq(vim.uv.fs_readlink(dir .. "/config/k9s/config.yaml"), "../../synced/k9s.yaml")
+      H.eq(read(dir .. "/synced/k9s.yaml"), THEMED)
+      H.eq(read(dir .. "/config/k9s/config.yaml.silkcircuit.bak"), MINE)
+    end,
+  },
+  {
+    name = "replaces a stale k9s config link with a real file",
+    before = function(dir)
+      link(dir .. "/synced/gone", dir .. "/config/k9s/config.yaml")
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      H.eq(
+        vim.uv.fs_readlink(dir .. "/config/k9s/config.yaml"),
+        nil,
+        "the stale link is still there"
+      )
+      H.ok(read(dir .. "/config/k9s/config.yaml"):find("skin: silkcircuit-neon", 1, true))
+      H.eq(read(dir .. "/synced/gone"), nil, "the write followed the stale link")
+    end,
+  },
+  {
+    name = "does not name a k9s skin it could not install",
+    before = function(dir)
+      k9s_config(dir .. "/config/k9s/config.yaml")
+      vim.fn.mkdir(dir .. "/repo/skins")
+      link(dir .. "/repo/skins", dir .. "/config/k9s/skins")
+    end,
+    status = "0 2 0",
+    after = function(dir)
+      H.eq(read(dir .. "/config/k9s/config.yaml"), MINE)
+    end,
+  },
+  {
+    name = "changes no k9s file in a dry run",
+    dry = true,
+    before = function(dir)
+      link(dir .. "/synced/gone", dir .. "/config/k9s/config.yaml")
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      H.eq(vim.uv.fs_readlink(dir .. "/config/k9s/config.yaml"), dir .. "/synced/gone")
+      H.eq(vim.fn.readdir(dir .. "/config/k9s"), { "config.yaml" })
+    end,
+  },
+}
+for _, case in ipairs(K9S_CASES) do
+  case.step = "k9s"
+  case.dst = case.dst or "config/k9s"
+  table.insert(CASES, case)
+end
+
 local function run(command, case)
   local dir = vim.uv.fs_realpath(vim.fn.fnamemodify(vim.fn.tempname(), ":h")) .. "/installer"
   vim.fn.delete(dir, "rf")
@@ -187,11 +308,15 @@ local function run(command, case)
   end
   vim.fn.system({ "git", "init", "-q", dir .. "/repo" })
 
+  if case.step == "k9s" then
+    vim.fn.mkdir(dir .. "/" .. case.dst, "p")
+  end
   if case.before then
     case.before(dir)
   end
   local args = vim.list_extend({}, command)
   vim.list_extend(args, { H.root, SOURCE, dir .. "/" .. (case.dst or "config/theme") })
+  vim.list_extend(args, { case.step or "copy", tostring(case.dry or false) })
   H.eq(vim.fn.system(args), case.status, "installed, skipped and failed counts")
   case.after(dir)
   vim.fn.delete(dir, "rf")
