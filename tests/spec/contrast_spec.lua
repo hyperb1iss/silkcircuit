@@ -97,12 +97,16 @@ local CHROME_ROLES = {
   -- its chrome duty rather than the only bar the colour has to clear.
   "accent_border",
   "accent_hover",
+  -- the debugging status bar and merge conflicts in VS Code
+  "accent_warm",
 }
 
 -- divider is under neither bar. It is the line between two surfaces, so a
--- contrast floor would push it toward reading as text and a ceiling is not
--- something WCAG has an opinion about. What has to hold is that it is not any
--- of the surfaces it separates, which is what the spec below checks.
+-- contrast floor would push it toward reading as text and WCAG has no opinion
+-- about a ceiling. It has a band of its own instead: far enough off every
+-- surface it separates to be seen at one pixel wide, and short of the 3:1
+-- where a line starts competing with the chrome tier.
+local DIVIDER_BAND = { low = 1.25, high = 3.0 }
 local DIVIDER_NEIGHBOURS = { "bg", "bg_float", "bg_highlight" }
 
 local TERMINAL_NORMALS = {
@@ -164,6 +168,23 @@ local FILLS = {
   NoiceScrollbarThumb = true,
   PmenuThumb = true,
   UfoPreviewThumb = true,
+}
+
+-- Groups that draw a glyph out of two surfaces, a border or a separator that
+-- is meant to melt into one of them, rather than text anyone reads.
+local SHAPES = {
+  AvanteReversedThirdTitle = true,
+  BufferLineIndicatorVisible = true,
+  BufferLineOffsetSeparator = true,
+  BufferLineSeparator = true,
+  BufferLineSeparatorSelected = true,
+  BufferLineSeparatorVisible = true,
+  NeoTreeTabSeparatorActive = true,
+  NeoTreeTabSeparatorInactive = true,
+  TelescopeBorder = true,
+  TelescopePreviewBorder = true,
+  TelescopePromptBorder = true,
+  TelescopeResultsBorder = true,
 }
 
 local VSCODE_STACKS = {
@@ -327,6 +348,24 @@ describe("contrast", function()
     -- was already on the line, so the background has to carry all of it. This
     -- reads the applied groups rather than the palette, which also catches an
     -- integration that reaches for an accent where it meant a surface.
+    it(variant .. " keeps text readable in every group that sets both colours", function()
+      local record = H.load_full(variant)
+      local unreadable = {}
+
+      for _, group in ipairs(record.applied) do
+        local opts = record.opts[group]
+        if H.is_hex6(opts.bg) and H.is_hex6(opts.fg) and not SHAPES[group] then
+          local ratio = H.contrast(opts.fg, opts.bg)
+          if ratio < 4.5 then
+            unreadable[#unreadable + 1] =
+              string.format("%s: %s on %s is %.2f:1", group, opts.fg, opts.bg, ratio)
+          end
+        end
+      end
+
+      H.empty(unreadable, variant .. ": groups whose own text is under 4.5:1")
+    end)
+
     it(variant .. " keeps syntax readable under every background-only group", function()
       local record = H.load_full(variant)
       local colors = require("silkcircuit.palette").get_colors()
@@ -385,9 +424,9 @@ describe("contrast", function()
       H.empty(unreadable, variant .. ": VS Code syntax drops under 4.5:1")
     end)
 
-    it(variant .. " keeps the divider off every surface it separates", function()
+    it(variant .. " keeps the divider visible and quiet on every surface it separates", function()
       local colors = colors_for(variant)
-      local collisions = {}
+      local strays = {}
 
       for _, surface in ipairs(DIVIDER_NEIGHBOURS) do
         H.note(
@@ -399,14 +438,15 @@ describe("contrast", function()
             H.contrast(colors.divider, colors[surface])
           )
         )
-        if colors.divider == colors[surface] then
-          collisions[#collisions + 1] = surface .. " (" .. colors[surface] .. ")"
+        local ratio = H.contrast(colors.divider, colors[surface])
+        if ratio < DIVIDER_BAND.low or ratio >= DIVIDER_BAND.high then
+          strays[#strays + 1] = string.format("%s (%s) %.2f:1", surface, colors[surface], ratio)
         end
       end
 
       H.empty(
-        collisions,
-        variant .. ": divider is the same colour as a surface, so the line it draws is not there"
+        strays,
+        variant .. ": divider left its band, so the line is either invisible or too loud"
       )
     end)
 
