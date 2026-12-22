@@ -1,8 +1,7 @@
 /**
  * SilkCircuit Theme for VitePress
- * Electric Dreams for Neovim Documentation
- *
- * A vibrant theme featuring neon purples, blazing pinks, and glowing cyan accents
+ * Neon in dark mode, Dawn in light mode. Every color comes from
+ * palette/silkcircuit-neon.json or palette/silkcircuit-dawn.json.
  */
 
 /* ==========================================================================
@@ -16,23 +15,14 @@
   --silk-purple-deep: #7e2bd5;
   --silk-cyan: #80ffea;
   --silk-cyan-bright: #5fffff;
-  --silk-pink: #ff79c6;
+  --silk-pink: #ff00ff;
   --silk-pink-soft: #ff99ff;
   --silk-coral: #ff6ac1;
   --silk-yellow: #f1fa8c;
   --silk-green: #50fa7b;
   --silk-red: #ff6363;
   --silk-blue: #82aaff;
-  --silk-muted: #6272a4;
-
-  /* Dawn (Light) Colors */
-  --silk-dawn-bg: #faf8ff;
-  --silk-dawn-fg: #2b2540;
-  --silk-dawn-purple: #7e2bd5;
-  --silk-dawn-cyan: #006e72;
-  --silk-dawn-pink: #b40077;
-  --silk-dawn-yellow: #796100;
-  --silk-dawn-green: #1d6e46;
+  --silk-muted: #768d8d;
 
   /* VitePress Brand Color Override */
   --vp-c-brand-1: var(--silk-purple);
@@ -88,18 +78,27 @@
 
 /* Light Mode Overrides */
 :root:not(.dark) {
-  --vp-c-bg: var(--silk-dawn-bg);
+  --silk-purple: #7e2bd5;
+  --silk-purple-dark: #7353a9;
+  --silk-cyan: #006e72;
+  --silk-cyan-bright: #006388;
+  --silk-pink: #b40077;
+  --silk-pink-soft: #9e4087;
+  --silk-coral: #b42a74;
+  --silk-yellow: #796100;
+  --silk-green: #1d6e46;
+  --silk-red: #c1272d;
+  --silk-blue: #1454dc;
+  --silk-muted: #686177;
+
+  --vp-c-bg: #faf8ff;
   --vp-c-bg-alt: #f4f0ff;
   --vp-c-bg-elv: #e8dffd;
   --vp-c-bg-soft: #e8dffd;
 
-  --vp-c-text-1: var(--silk-dawn-fg);
+  --vp-c-text-1: #2b2540;
   --vp-c-text-2: #5a4d6e;
-  --vp-c-text-3: #686177;
-
-  --vp-c-brand-1: var(--silk-dawn-purple);
-  --vp-c-brand-2: var(--silk-dawn-pink);
-  --vp-c-brand-3: var(--silk-dawn-cyan);
+  --vp-c-text-3: var(--silk-muted);
 
   --vp-code-block-bg: #f4f0ff;
 }
@@ -337,7 +336,7 @@
 
 .dark .vp-doc a:hover {
   color: var(--silk-pink);
-  text-shadow: 0 0 8px rgba(255, 121, 198, 0.5);
+  text-shadow: 0 0 8px rgba(255, 0, 255, 0.5);
 }
 
 /* Code Blocks */
@@ -529,8 +528,8 @@
 
 .variant-badge.dawn {
   background: linear-gradient(135deg, rgba(126, 43, 213, 0.2), rgba(0, 110, 114, 0.2));
-  color: var(--silk-dawn-purple);
-  border: 1px solid var(--silk-dawn-purple);
+  color: var(--silk-purple);
+  border: 1px solid var(--silk-purple);
 }
 
 /* ==========================================================================
