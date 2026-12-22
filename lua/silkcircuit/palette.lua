@@ -61,7 +61,7 @@ function M.update_semantic(colors)
     cursor_line = colors.bg_highlight,
     line_number = colors.gray,
     line_number_active = colors.fg_light,
-    indent_guide = colors.bg_highlight,
+    indent_guide = colors.divider,
     indent_guide_active = colors.purple_muted,
     fold = colors.purple_muted,
 

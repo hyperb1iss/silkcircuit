@@ -68,8 +68,8 @@ function M.get(colors, opts)
     SnacksNotifierBorder = { fg = colors.purple_muted },
 
     -- Indent guides and scope
-    SnacksIndent = { fg = colors.bg_highlight },
-    SnacksIndentBlank = { fg = colors.bg_highlight },
+    SnacksIndent = { fg = colors.divider },
+    SnacksIndentBlank = { fg = colors.divider },
     SnacksIndentScope = { fg = colors.purple_muted },
     SnacksIndentChunk = { fg = colors.purple_muted },
     SnacksIndent1 = { fg = colors.red },

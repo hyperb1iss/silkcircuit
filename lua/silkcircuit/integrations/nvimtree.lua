@@ -18,7 +18,9 @@ function M.highlights(colors, opts)
     NvimTreeExecFile = { fg = colors.green },
     NvimTreeSymlink = { fg = colors.cyan },
 
-    NvimTreeIndentMarker = { fg = colors.bg_highlight },
+    NvimTreeIndentMarker = { fg = colors.divider },
+    NvimTreeFolderArrowClosed = { fg = colors.purple },
+    NvimTreeFolderArrowOpen = { fg = colors.purple },
     NvimTreeCursorLine = { bg = colors.bg_highlight },
 
     NvimTreeGitDirty = { fg = colors.git_change },
@@ -39,8 +41,8 @@ function M.highlights(colors, opts)
 
     NvimTreeModifiedFile = { fg = colors.git_change },
     NvimTreeOpenedFile = { fg = colors.green },
-    NvimTreeCopiedFile = { fg = colors.cyan },
-    NvimTreeCutFile = { fg = colors.red },
+    NvimTreeCopiedHL = { fg = colors.cyan },
+    NvimTreeCutHL = { fg = colors.red },
   }
 end
 

@@ -114,6 +114,24 @@ describe("highlights", function()
       end
     end)
 
+    it(variant .. " draws every plugin's indent guides in the divider color", function()
+      H.load_full(variant)
+      local colors = require("silkcircuit.variants").get_colors(variant)
+      for _, group in ipairs({
+        "IblIndent",
+        "IndentBlanklineChar",
+        "NeotestIndent",
+        "NvimTreeIndentMarker",
+        "SnacksIndent",
+        "TroubleIndent",
+      }) do
+        H.eq(H.hex(H.get_hl(group).fg), colors.divider, variant .. ": " .. group)
+      end
+      for _, group in ipairs({ "IblScope", "MiniIndentscopeSymbol", "SnacksIndentScope" }) do
+        H.eq(H.hex(H.get_hl(group).fg), colors.purple_muted, variant .. ": " .. group)
+      end
+    end)
+
     it(variant .. " keeps NoiceCursor's blend", function()
       H.load_full(variant)
       local hl = H.get_hl("NoiceCursor") or {}

@@ -2,18 +2,16 @@ local M = {}
 
 function M.highlights(colors, _)
   return {
-    -- Version 3
-    IblIndent = { fg = colors.bg_highlight },
-    IblIndentScope = { fg = colors.gray_dark },
-    IblIndentScopeChar = { fg = colors.gray_dark },
-    IblIndentScopeFirst = { fg = colors.gray_dark },
+    -- Version 3. IblWhitespace is left out so that it follows Whitespace.
+    IblIndent = { fg = colors.divider },
+    IblScope = { fg = colors.purple_muted },
 
     -- Version 2 (for backwards compatibility)
-    IndentBlanklineChar = { fg = colors.bg_highlight },
+    IndentBlanklineChar = { fg = colors.divider },
     IndentBlanklineContextChar = { fg = colors.gray_dark },
     IndentBlanklineContextStart = { sp = colors.gray_dark, underline = true },
-    IndentBlanklineSpaceChar = { fg = colors.bg_highlight },
-    IndentBlanklineSpaceCharBlankline = { fg = colors.bg_highlight },
+    IndentBlanklineSpaceChar = { fg = colors.divider },
+    IndentBlanklineSpaceCharBlankline = { fg = colors.divider },
 
     -- Rainbow indent
     IblIndent1 = { fg = colors.red },
