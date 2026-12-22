@@ -30,11 +30,11 @@ cd silkcircuit
 
 Anything it overwrites is copied to `*.silkcircuit.bak` first. A config you have
 linked elsewhere keeps its link, and files inside another git repo are skipped,
-so a dotfiles repo stays yours to update. Git is the exception: the installer
-adds one `include.path` line with `git config --global`, wherever your global
-config lives. Tools that read a single file rather than a directory of themes
-(lsd, procs, Starship, Claude Code, fastfetch, dircolors, dmesg) take neon
-unless `--variant` says otherwise.
+so a dotfiles repo stays yours to update. Two steps do not check for that: Git,
+which adds one `include.path` line to your global config, and VS Code, which
+copies the theme into your extensions folder. Tools that read a single file
+rather than a directory of themes (lsd, procs, Starship, Claude Code, fastfetch,
+dircolors, dmesg) take neon unless `--variant` says otherwise.
 
 ## Editors
 

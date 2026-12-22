@@ -822,7 +822,7 @@ set_k9s_skin() {
     local rc=0
 
     # Only ever rewrite a regular file. Something else sitting at that path (a
-    # directory, most likely) is a problem to report, not to write around: `mv`
+    # directory, most likely) is a problem to report, not to write around: `cp`
     # would happily drop the rewritten file inside it and we would report
     # success.
     if [[ -e "$config" && ! -f "$config" ]]; then
@@ -1002,8 +1002,8 @@ set_k9s_skin() {
         return "$rc"
     fi
 
-    # Back up only once we know we are going to write, so a declined config is
-    # left with no stray .bak beside it.
+    # Back up only once there is a rewrite to save, so a config this declines to
+    # parse is left with no stray .bak beside it.
     rm -f "${config}.silkcircuit.bak" 2>/dev/null || true
     cp "$config" "${config}.silkcircuit.bak" 2>/dev/null || true
 
