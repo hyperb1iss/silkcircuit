@@ -345,10 +345,15 @@ safe_copy() {
         cp "$dst" "${dst}.silkcircuit.bak" 2>/dev/null || true
     fi
 
-    # Deliberately not dropping a link at $dst. install.ps1 does (4dbe234), so
-    # the two installers differ here, and reconciling them changes behaviour for
-    # every tool rather than just this one. Left alone rather than settled
-    # quietly at the end of an unrelated change.
+    # A link that resolves is a layout somebody chose, so cp writes through it
+    # and the link survives. One that points at nothing is stale: following it
+    # would create a file wherever it used to lead, so a real file replaces it.
+    # Copy-SilkFile in install.ps1 follows the same rules, and
+    # tests/spec/installer_spec.lua holds the two to them.
+    if [[ -L "$dst" && ! -e "$dst" ]]; then
+        rm -f "$dst"
+    fi
+
     if cp "$src" "$dst" 2>/dev/null; then
         INSTALLED+=("$label")
         return 0
@@ -1030,7 +1035,7 @@ install_k9s() {
 
     # A link whose target is gone reads as "no config" to -e and -f, so the
     # create below would follow it and write into whatever repo it points at.
-    # Drop it, exactly as safe_copy drops a link before copying.
+    # Drop it, exactly as safe_copy drops a stale link before copying.
     if [[ -L "$config" && ! -e "$config" ]]; then
         rm -f "$config"
     fi

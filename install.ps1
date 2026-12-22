@@ -156,8 +156,8 @@ function Test-Utf8Bytes {
 
 # Copy-Item and WriteAllText both resolve a link and write to its target, so a
 # link sitting at the destination has to go before anything is written there.
-# This is the rule commit 4dbe234 established for config files; a backup path
-# is no different, and .bak is a plausible thing to find symlinked into a repo.
+# Backups go through here too: .bak is a plausible thing to find symlinked into
+# a repo.
 function Clear-LinkAt {
     param([string]$Path)
 
@@ -335,16 +335,31 @@ function Get-GitRoot {
 $script:SourceGitRoot = $null
 $script:SourceGitRootResolved = $false
 
-function Test-ExternalGitTarget {
-    param(
-        [string]$Source,
-        [string]$Destination
-    )
+# Where a write to Path would land once every link in the chain is followed.
+# Get-Item's ResolveLinkTarget would do this in one call, but Windows
+# PowerShell 5.1 does not have it.
+function Resolve-LinkedPath {
+    param([string]$Path)
 
-    $destinationDir = Split-Path -Parent $Destination
-    if (-not (Test-Path -LiteralPath $destinationDir)) {
-        return $false
+    $current = $Path
+    for ($hop = 0; $hop -lt 40; $hop++) {
+        $item = Get-Item -LiteralPath $current -Force -ErrorAction SilentlyContinue
+        if (-not $item -or -not $item.LinkType -or -not $item.Target) {
+            break
+        }
+        $target = [string]($item.Target | Select-Object -First 1)
+        if (-not [System.IO.Path]::IsPathRooted($target)) {
+            $target = Join-Path (Split-Path -Parent $current) $target
+        }
+        $current = [System.IO.Path]::GetFullPath($target)
     }
+    return $current
+}
+
+# The root of the git repo a copy would write into, when that repo is not this
+# one. Null when the destination is nobody else's to manage.
+function Get-ExternalGitRoot {
+    param([string]$Destination)
 
     # Every source lives in this repository, so its root is worth asking for
     # once rather than twice per copied file.
@@ -353,12 +368,14 @@ function Test-ExternalGitTarget {
         $script:SourceGitRootResolved = $true
     }
     $sourceRoot = $script:SourceGitRoot
-    $destinationRoot = Get-GitRoot -Path $destinationDir
-    if (-not $sourceRoot -or -not $destinationRoot) {
-        return $false
+    $destinationRoot = Get-GitRoot -Path (Split-Path -Parent (Resolve-LinkedPath $Destination))
+    if (-not $destinationRoot) {
+        return $null
     }
-
-    return (Normalize-Path $sourceRoot) -ne (Normalize-Path $destinationRoot)
+    if ($sourceRoot -and (Normalize-Path $sourceRoot) -eq (Normalize-Path $destinationRoot)) {
+        return $null
+    }
+    return $destinationRoot
 }
 
 function Copy-SilkFile {
@@ -376,12 +393,11 @@ function Copy-SilkFile {
         return $false
     }
 
-    # Adding an untracked file to someone's dotfiles repo is rude; replacing a
-    # file that is already tracked is not, because git is their backup. This is
-    # the same rule install.sh applies.
-    $inExternalGit = Test-ExternalGitTarget -Source $Source -Destination $Destination
-    if ($inExternalGit -and -not (Test-Path -LiteralPath $Destination -PathType Leaf)) {
-        Write-Dim "${Label}: skipped new file in a git repo this installer does not own"
+    # A config that lives in somebody's dotfiles repo is theirs to change,
+    # whether it sits there directly or is linked in from elsewhere.
+    $externalRoot = Get-ExternalGitRoot -Destination $Destination
+    if ($externalRoot) {
+        Write-Dim "${Label}: skipped (managed in git repo $externalRoot)"
         [void]$script:Skipped.Add($Label)
         return $false
     }
@@ -399,9 +415,7 @@ function Copy-SilkFile {
         return $false
     }
 
-    $destinationItem = Get-Item -LiteralPath $Destination -Force -ErrorAction SilentlyContinue
-
-    if ($destinationItem -and -not $inExternalGit) {
+    if (Test-Path -LiteralPath (Resolve-LinkedPath $Destination) -PathType Leaf) {
         try {
             Clear-LinkAt "$Destination.silkcircuit.bak"
             Copy-Item -LiteralPath $Destination -Destination "$Destination.silkcircuit.bak" -Force -ErrorAction Stop
@@ -410,10 +424,14 @@ function Copy-SilkFile {
         }
     }
 
-    # Copy-Item follows a symlink and writes through to its target, which would
-    # edit whatever repo the link points into. Drop the link, write a real file.
-    if ($destinationItem -and $destinationItem.LinkType) {
-        Remove-Item -LiteralPath $Destination -Force -ErrorAction SilentlyContinue
+    # A link that resolves is a layout somebody chose, so Copy-Item writes
+    # through it and the link survives. One that points at nothing is stale:
+    # following it would create a file wherever it used to lead, so a real file
+    # replaces it. safe_copy in install.sh follows the same rules, and
+    # tests/spec/installer_spec.lua holds the two to them. Test-Path cannot make
+    # this call, because it answers true for a dangling link.
+    if (-not (Test-Path -LiteralPath (Resolve-LinkedPath $Destination))) {
+        Clear-LinkAt $Destination
     }
 
     try {
@@ -632,7 +650,7 @@ function Save-K9sConfig {
 
         # WriteAllText follows a link and rewrites its target, which is how a
         # dotfiles repo gets edited behind the user's back. Drop the link so a
-        # real file lands here instead, the same rule Copy-SilkFile follows.
+        # real file lands here instead.
         Clear-LinkAt $Path
 
         [void](Write-PlainText $Path $Content -Bom:$Bom)
