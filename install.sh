@@ -526,52 +526,57 @@ install_helix() {
     diminfo "In ~/.config/helix/config.toml: theme = \"silkcircuit-${PRIMARY}\""
 }
 
+# macOS only puts `code` on the PATH when somebody asks VS Code to.
+vscode_cli() {
+    local name bundle="Contents/Resources/app/bin"
+    for name in code code-insiders \
+        "/Applications/Visual Studio Code.app/${bundle}/code" \
+        "/Applications/Visual Studio Code - Insiders.app/${bundle}/code-insiders"; do
+        if cmd_exists "$name"; then
+            printf '%s' "$name"
+            return 0
+        fi
+    done
+    return 1
+}
+
 install_vscode() {
     section "VS Code"
 
-    local ext_dir=""
-    if [[ -d "$HOME/.vscode/extensions" ]]; then
-        ext_dir="$HOME/.vscode/extensions"
-    elif [[ -d "$HOME/.vscode-insiders/extensions" ]]; then
-        ext_dir="$HOME/.vscode-insiders/extensions"
-    fi
-
-    if [[ -z "$ext_dir" ]]; then
-        warn "VS Code extensions directory not found"
-        diminfo "Install from the Marketplace, or copy extras/vscode/ in by hand"
+    local id="hyperb1iss.silkcircuit-theme" cli
+    if ! cli="$(vscode_cli)"; then
+        warn "VS Code's command line tool was not found"
+        diminfo "Search for SilkCircuit in the Extensions panel instead"
         SKIPPED+=("vscode")
         return
     fi
 
-    local dest="${ext_dir}/silkcircuit-theme"
-    local repo_root path
-    repo_root="$(external_git_root "${dest}/package.json")"
-    # A link inside the folder can lead into a repo even when the folder does not.
-    while [[ -z "$repo_root" ]] && IFS= read -r path; do
-        [[ ! -d "$path" ]] || path="${path}/any"
-        repo_root="$(external_git_root "$path")"
-    done < <(find "${dest}/" -type l 2>/dev/null)
+    local ext_dir="$HOME/.vscode/extensions" repo_root
+    [[ "$cli" != *code-insiders ]] || ext_dir="$HOME/.vscode-insiders/extensions"
+    repo_root="$(external_git_root "${ext_dir}/extensions.json")"
     if [[ -n "$repo_root" ]]; then
         diminfo "vscode: skipped (managed in git repo ${repo_root})"
-        diminfo "Install from the Marketplace instead"
+        diminfo "Install SilkCircuit from the Extensions panel if you want it there"
         SKIPPED+=("vscode")
         return
     fi
 
     if [[ "$DRY_RUN" == true ]]; then
-        diminfo "dry-run: ${EXTRAS_DIR}/vscode/ -> ${dest}/"
+        diminfo "dry-run: ${cli} --install-extension ${id} --force"
         INSTALLED+=("vscode")
         return
     fi
 
-    if mkdir -p "$dest" 2>/dev/null && cp -r "${EXTRAS_DIR}/vscode/." "$dest/" 2>/dev/null; then
+    # Without --force, an older copy stays and the exit code still says it worked.
+    if "$cli" --install-extension "$id" --force >/dev/null; then
         INSTALLED+=("vscode")
         success "Installed the VS Code extension"
         diminfo "The extension is one package carrying all five themes, so --variant"
         diminfo "does not narrow it. Pick one in the editor instead:"
-        diminfo "Restart VS Code, then Ctrl+K Ctrl+T -> SilkCircuit $(variant_label "$PRIMARY")"
+        diminfo "Ctrl+K Ctrl+T -> SilkCircuit $(variant_label "$PRIMARY")"
     else
-        fail "vscode: copy failed"
+        fail "vscode: could not install ${id}"
+        diminfo "Search for SilkCircuit in the Extensions panel instead"
         FAILED+=("vscode")
     fi
 }

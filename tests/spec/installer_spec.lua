@@ -17,8 +17,9 @@ SCRIPT_DIR="$1"; SKIPPED=(); INSTALLED=(); FAILED=(); DRY_RUN="$5"
 EXTRAS_DIR="$1/extras"; SELECTED=(neon); PRIMARY=neon; VARIANT=neon
 export HOME="$6"; unset GIT_CONFIG_GLOBAL XDG_CONFIG_HOME
 warn() { :; }; fail() { :; }; diminfo() { :; }; section() { :; }; success() { :; }
-cmd_exists() { return 1; }
-eval "$(awk '/^(git_root_of|external_git_root|theme_ready|safe_copy|copy_variants|single_slot_note|variant_label|set_k9s_skin|install_(k9s|lsd|git|vscode|claude))\(\) \{/,/^}/' "$SCRIPT_DIR/install.sh")"
+cmd_exists() { [[ -x "$HOME/../bin/$1" ]]; }
+export PATH="$HOME/../bin:$PATH"; unset XDG_DATA_HOME
+eval "$(awk '/^(git_root_of|external_git_root|theme_ready|safe_copy|copy_variants|single_slot_note|variant_label|set_k9s_skin|install_(k9s|lsd|git|vscode|claude|lazygit|procs|atuin|warp|astronvim)|vscode_cli)\(\) \{/,/^}/' "$SCRIPT_DIR/install.sh")"
 if [[ "$4" == copy ]]; then
   safe_copy "$2" "$3" test
 else
@@ -30,8 +31,8 @@ printf '%s %s %s' "${#INSTALLED[@]}" "${#SKIPPED[@]}" "${#FAILED[@]}"
 ]==]
 
 -- The functions come out through the PowerShell parser, because install.ps1
--- calls Main as soon as it is loaded. Starting PowerShell is slow, so one
--- process runs every case and writes each one's counts to a file.
+-- calls Main as soon as it is loaded. PowerShell is slow, so one process runs
+-- every case alongside the bash ones and writes each one's counts to a file.
 local PS1 = [==[
 param($Root, $Source, $CaseFile, $ResultFile)
 Set-StrictMode -Version 3.0
@@ -44,6 +45,8 @@ function Write-Warn {}; function Write-Dim {}; function Write-Fail {}
 function Write-Host {}; function Write-Success {}
 function Get-K9sConfigDir { $Destination }
 function Resolve-ToolDir { $Destination }
+function Test-Command { param($Name) $Name -eq "git" -or (Test-Path -LiteralPath "$($script:HomeDir)/../bin/$Name") }
+$path = $env:PATH
 Remove-Item Env:GIT_CONFIG_GLOBAL, Env:XDG_CONFIG_HOME -ErrorAction SilentlyContinue
 $script:Purple = $script:Bold = $script:Reset = ""
 $script:ScriptDir = $Root
@@ -53,9 +56,13 @@ $script:Primary = $Variant = "neon"
 $results = foreach ($case in (Get-Content -Raw $CaseFile | ConvertFrom-Json)) {
   $Destination = $case.dst
   $DryRun = $case.dry
-  $env:HOME = $case.home
+  $env:HOME = if ($case.drive) { $null } else { $case.home }
+  $env:HOMEDRIVE = $case.drive
+  $env:HOMEPATH = if ($case.drive) { "/" } else { $null }
+  $env:PATH = "$($case.home)/../bin:$path"
   $script:HomeDir = $case.profile
-  $script:AppData = $script:HomeConfig = $script:ConfigRoot = Split-Path -Parent $Destination
+  $script:ConfigRoot = $script:LocalAppData = $script:HomeConfig = Split-Path -Parent $Destination
+  $script:AppData = "$($case.home)/AppData/Roaming"
   $script:SourceGitRoot = $null
   $script:SourceGitRootResolved = $false
   $script:Installed = [System.Collections.Generic.List[string]]::new()
@@ -65,7 +72,7 @@ $results = foreach ($case in (Get-Content -Raw $CaseFile | ConvertFrom-Json)) {
     if ($case.step -eq "copy") { [void](Copy-SilkFile $Source $Destination "test") } else { [void](& "Install-$($case.step)") }
     "$($script:Installed.Count) $($script:Skipped.Count) $($script:Failed.Count)"
   } catch {
-    "stopped: $($_.Exception.Message)"
+    "stopped: $($_.Exception.Message -replace '\s+', ' ')"
   }
 }
 [System.IO.File]::WriteAllLines($ResultFile, [string[]]$results)
@@ -80,6 +87,15 @@ end
 
 local function link(target, path)
   H.ok(vim.uv.fs_symlink(target, path), "could not link " .. path)
+end
+
+-- A stand-in for a command line tool, which logs its arguments. The steps
+-- only see tools from a case's own bin folder, never the ones installed here.
+local function tool(dir, name, body)
+  local file = dir .. "/bin/" .. name
+  vim.fn.mkdir(dir .. "/bin", "p")
+  vim.fn.writefile({ "#!/bin/sh", 'echo "$*" >"$0.log"', body or "exit 0" }, file)
+  vim.uv.fs_chmod(file, 493)
 end
 
 -- Each case lays out `dir`, then checks what the copy left behind. `dir/repo`
@@ -492,48 +508,68 @@ local STEP_CASES = {
     end,
   },
   {
-    name = "installs the VS Code extension",
+    name = "installs the VS Code extension with VS Code's own tool",
     step = "vscode",
-    dst = "home/.vscode/extensions",
+    before = function(dir)
+      tool(dir, "code")
+    end,
     status = INSTALLED,
     after = function(dir)
-      H.ok(read(dir .. "/home/.vscode/extensions/silkcircuit-theme/package.json"))
+      H.eq(read(dir .. "/bin/code.log"), "--install-extension hyperb1iss.silkcircuit-theme --force")
     end,
+  },
+  {
+    name = "installs no VS Code extension in a dry run",
+    step = "vscode",
+    dry = true,
+    before = function(dir)
+      tool(dir, "code")
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      H.eq(read(dir .. "/bin/code.log"), nil)
+    end,
+  },
+  {
+    name = "skips VS Code when its command line tool is missing",
+    step = "vscode",
+    status = SKIPPED,
+  },
+  {
+    name = "reports a VS Code extension that did not install",
+    step = "vscode",
+    before = function(dir)
+      tool(dir, "code", "exit 1")
+    end,
+    status = "0 0 1",
   },
   {
     name = "leaves an extensions folder in somebody else's repo alone",
     step = "vscode",
     before = function(dir)
+      tool(dir, "code")
       vim.fn.mkdir(dir .. "/repo/extensions")
       vim.fn.mkdir(dir .. "/home/.vscode")
       link(dir .. "/repo/extensions", dir .. "/home/.vscode/extensions")
     end,
     status = SKIPPED,
     after = function(dir)
-      H.eq(vim.fn.readdir(dir .. "/repo/extensions"), {})
+      H.eq(read(dir .. "/bin/code.log"), nil)
     end,
   },
   {
-    name = "leaves an extension with a folder linked into somebody else's repo alone",
+    name = "leaves a VS Code Insiders extensions folder in somebody else's repo alone",
     step = "vscode",
-    dst = "home/.vscode/extensions",
     before = function(dir)
-      vim.fn.mkdir(dir .. "/home/.vscode/extensions/silkcircuit-theme")
-      link(dir .. "/repo", dir .. "/home/.vscode/extensions/silkcircuit-theme/themes")
+      tool(dir, "code-insiders")
+      vim.fn.mkdir(dir .. "/repo/extensions")
+      vim.fn.mkdir(dir .. "/home/.vscode-insiders")
+      link(dir .. "/repo/extensions", dir .. "/home/.vscode-insiders/extensions")
     end,
     status = SKIPPED,
     after = function(dir)
-      H.eq(vim.fn.readdir(dir .. "/repo"), { ".git" })
+      H.eq(read(dir .. "/bin/code-insiders.log"), nil)
     end,
-  },
-  {
-    name = "reports an extension folder it cannot create",
-    step = "vscode",
-    dst = "home/.vscode/extensions",
-    before = function(dir)
-      link(dir .. "/synced/missing/gone", dir .. "/home/.vscode/extensions/silkcircuit-theme")
-    end,
-    status = "0 0 1",
   },
   {
     name = "changes no permissions in a dry run",
@@ -572,6 +608,7 @@ local function lay_out(case, dir)
     dry = case.dry or false,
     home = dir .. "/home",
     profile = dir .. "/" .. (case.profile or "home"),
+    drive = case.drive and dir .. "/" .. case.drive or vim.NIL,
   }
 end
 
@@ -582,7 +619,7 @@ local function check(case, dir, status)
   end
 end
 
-local function run_powershell()
+local function start_powershell()
   local layouts = {}
   for i, case in ipairs(CASES) do
     layouts[i] = lay_out(case, ROOT .. "/ps1-" .. i)
@@ -591,30 +628,42 @@ local function run_powershell()
   vim.fn.writefile(vim.split(PS1, "\n"), script)
   vim.fn.writefile({ vim.json.encode(layouts) }, cases)
   local pwsh = { "pwsh", "-NoProfile", "-NonInteractive", "-File", script }
-  local out = vim.fn.system(vim.list_extend(pwsh, { H.root, SOURCE, cases, results }))
-  H.ok(vim.fn.filereadable(results) == 1, "PowerShell wrote no results: " .. out)
-  return vim.fn.readfile(results)
+  local run = vim.system(vim.list_extend(pwsh, { H.root, SOURCE, cases, results }))
+  return function()
+    local out = run:wait()
+    H.ok(vim.fn.filereadable(results) == 1, "PowerShell wrote no results: " .. out.stderr)
+    return vim.fn.readfile(results)
+  end
 end
 
 describe("installer", function()
-  local statuses
+  local has_powershell = vim.fn.executable("pwsh") == 1
+  local finish, statuses
 
   for i, case in ipairs(CASES) do
-    it("install.sh " .. case.name, function()
-      local dir = ROOT .. "/sh-" .. i
-      local at = lay_out(case, dir)
-      local bash = { "bash", "-c", SH, "bash", H.root, SOURCE }
-      vim.list_extend(bash, { at.dst, at.step, tostring(at.dry), at.home })
-      check(case, dir, vim.fn.system(bash))
-    end)
+    if case.only ~= "ps1" then
+      it("install.sh " .. case.name, function()
+        finish = finish or has_powershell and start_powershell()
+        local dir = ROOT .. "/sh-" .. i
+        local at = lay_out(case, dir)
+        local bash = { "bash", "-c", SH, "bash", H.root, SOURCE }
+        vim.list_extend(bash, { at.dst, at.step, tostring(at.dry), at.home })
+        check(case, dir, vim.fn.system(bash))
+      end)
+    end
+  end
 
-    it("install.ps1 " .. case.name, function()
-      if vim.fn.executable("pwsh") == 0 then
-        H.note("pwsh is not installed, so install.ps1 was not exercised")
-        return
-      end
-      statuses = statuses or run_powershell()
-      check(case, ROOT .. "/ps1-" .. i, statuses[i])
-    end)
+  -- After every bash case, so that the two scripts run at the same time.
+  for i, case in ipairs(CASES) do
+    if case.only ~= "sh" then
+      it("install.ps1 " .. case.name, function()
+        if not has_powershell then
+          H.note("pwsh is not installed, so install.ps1 was not exercised")
+          return
+        end
+        statuses = statuses or finish()
+        check(case, ROOT .. "/ps1-" .. i, statuses[i])
+      end)
+    end
   end
 end)
