@@ -13,7 +13,7 @@ local SOURCE = H.root .. "/extras/btop/silkcircuit-neon.theme"
 local SH = [[
 SCRIPT_DIR="$1"; SKIPPED=(); INSTALLED=(); FAILED=(); DRY_RUN=false
 warn() { :; }; fail() { :; }; diminfo() { :; }
-eval "$(awk '/^safe_copy\(\) \{/,/^}/' "$SCRIPT_DIR/install.sh")"
+eval "$(awk '/^(git_root_of|safe_copy)\(\) \{/,/^}/' "$SCRIPT_DIR/install.sh")"
 safe_copy "$2" "$3" test
 printf '%s %s %s' "${#INSTALLED[@]}" "${#SKIPPED[@]}" "${#FAILED[@]}"
 ]]
@@ -119,6 +119,50 @@ local CASES = {
     status = SKIPPED,
     after = function(dir)
       H.eq(read(dir .. "/repo/gone"), nil)
+    end,
+  },
+  {
+    name = "leaves a stale link that somebody else's repo tracks",
+    dst = "repo/theme",
+    before = function(dir)
+      link(dir .. "/synced/gone", dir .. "/repo/theme")
+    end,
+    status = SKIPPED,
+    after = function(dir)
+      H.eq(vim.uv.fs_readlink(dir .. "/repo/theme"), dir .. "/synced/gone", "the link was replaced")
+    end,
+  },
+  {
+    name = "leaves no backup beside a link that somebody else's repo tracks",
+    dst = "repo/theme",
+    before = function(dir)
+      vim.fn.writefile({ "mine" }, dir .. "/synced/theme")
+      link(dir .. "/synced/theme", dir .. "/repo/theme")
+    end,
+    status = SKIPPED,
+    after = function(dir)
+      H.eq(read(dir .. "/synced/theme"), "mine")
+      H.eq(read(dir .. "/repo/theme.silkcircuit.bak"), nil)
+    end,
+  },
+  {
+    name = "resolves a relative link from where its folder really is",
+    dst = "config/linked/theme",
+    before = function(dir)
+      vim.fn.mkdir(dir .. "/synced/deep/folder", "p")
+      vim.fn.writefile({ "mine" }, dir .. "/synced/theme")
+      link("../../theme", dir .. "/synced/deep/folder/theme")
+      link(dir .. "/synced/deep/folder", dir .. "/config/linked")
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      H.eq(
+        vim.uv.fs_readlink(dir .. "/config/linked/theme"),
+        "../../theme",
+        "the link was replaced"
+      )
+      H.eq(read(dir .. "/synced/theme"), THEME)
+      H.eq(read(dir .. "/config/linked/theme.silkcircuit.bak"), "mine")
     end,
   },
   {

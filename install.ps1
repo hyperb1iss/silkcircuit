@@ -154,10 +154,9 @@ function Test-Utf8Bytes {
     }
 }
 
-# Copy-Item and WriteAllText both resolve a link and write to its target, so a
-# link sitting at the destination has to go before anything is written there.
-# Backups go through here too: .bak is a plausible thing to find symlinked into
-# a repo.
+# Copy-Item and WriteAllText both resolve a link and write to its target. Where
+# that is not wanted, the link has to go first. Backups go through here too:
+# .bak is a plausible thing to find symlinked into a repo.
 function Clear-LinkAt {
     param([string]$Path)
 
@@ -335,29 +334,38 @@ function Get-GitRoot {
 $script:SourceGitRoot = $null
 $script:SourceGitRootResolved = $false
 
-# Where a write to Path would land once every link in the chain is followed.
-# Get-Item's ResolveLinkTarget would do this in one call, but Windows
-# PowerShell 5.1 does not have it.
+# Where a write to Path would land once every link on the way is followed. The
+# parent is resolved first, because a relative link counts from where its
+# folder really is. Newer PowerShell can do this in one call, but Windows
+# PowerShell 5.1 cannot.
 function Resolve-LinkedPath {
-    param([string]$Path)
+    param(
+        [string]$Path,
+        [int]$Hops = 0
+    )
 
-    $current = $Path
-    for ($hop = 0; $hop -lt 40; $hop++) {
-        $item = Get-Item -LiteralPath $current -Force -ErrorAction SilentlyContinue
-        if (-not $item -or -not $item.LinkType -or -not $item.Target) {
-            break
-        }
-        $target = [string]($item.Target | Select-Object -First 1)
-        if (-not [System.IO.Path]::IsPathRooted($target)) {
-            $target = Join-Path (Split-Path -Parent $current) $target
-        }
-        $current = [System.IO.Path]::GetFullPath($target)
+    $parent = Split-Path -Parent $Path
+    if (-not $parent -or $Hops -gt 40) {
+        return $Path
     }
-    return $current
+
+    $parent = Resolve-LinkedPath $parent $Hops
+    $current = Join-Path $parent (Split-Path -Leaf $Path)
+    $item = Get-Item -LiteralPath $current -Force -ErrorAction SilentlyContinue
+    if (-not $item -or $item.LinkType -notin @("SymbolicLink", "Junction") -or -not $item.Target) {
+        return $current
+    }
+
+    $target = [string]($item.Target | Select-Object -First 1)
+    if (-not [System.IO.Path]::IsPathRooted($target)) {
+        $target = Join-Path $parent $target
+    }
+    return Resolve-LinkedPath ([System.IO.Path]::GetFullPath($target)) ($Hops + 1)
 }
 
-# The root of the git repo a copy would write into, when that repo is not this
-# one. Null when the destination is nobody else's to manage.
+# The root of the git repo a copy would change, when that repo is not this one.
+# Both ends count: the folder the destination sits in, which would gain a
+# backup or lose a tracked link, and the place a link there leads to.
 function Get-ExternalGitRoot {
     param([string]$Destination)
 
@@ -368,14 +376,13 @@ function Get-ExternalGitRoot {
         $script:SourceGitRootResolved = $true
     }
     $sourceRoot = $script:SourceGitRoot
-    $destinationRoot = Get-GitRoot -Path (Split-Path -Parent (Resolve-LinkedPath $Destination))
-    if (-not $destinationRoot) {
-        return $null
+    foreach ($path in @($Destination, (Resolve-LinkedPath $Destination))) {
+        $root = Get-GitRoot -Path (Split-Path -Parent $path)
+        if ($root -and (-not $sourceRoot -or (Normalize-Path $sourceRoot) -ne (Normalize-Path $root))) {
+            return $root
+        }
     }
-    if ($sourceRoot -and (Normalize-Path $sourceRoot) -eq (Normalize-Path $destinationRoot)) {
-        return $null
-    }
-    return $destinationRoot
+    return $null
 }
 
 function Copy-SilkFile {
