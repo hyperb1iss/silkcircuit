@@ -47,6 +47,23 @@ describe("config", function()
     H.eq(hl.bg and H.hex(hl.bg), "#010203", "on_highlights override did not reach Normal")
   end)
 
+  it("on_highlights has the last word over every integration", function()
+    H.load_full("neon", {
+      on_highlights = function(highlights, colors)
+        highlights["@comment"] = { fg = "#010203" }
+        highlights.DiagnosticError = { fg = "#010203" }
+        highlights.TelescopeBorder = { fg = "#010203" }
+        highlights.MyPluginTitle = { fg = colors.pink }
+      end,
+    })
+
+    for _, group in ipairs({ "@comment", "DiagnosticError", "TelescopeBorder" }) do
+      local hl = H.get_hl(group) or {}
+      H.eq(hl.fg and H.hex(hl.fg), "#010203", group .. " was painted over after on_highlights")
+    end
+    H.ok(H.get_hl("MyPluginTitle").fg, "a new group from on_highlights was not defined")
+  end)
+
   it("transparent = true clears Normal's background but keeps its text", function()
     H.load_full("neon", { transparent = true })
     local hl = H.get_hl("Normal") or {}

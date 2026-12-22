@@ -249,8 +249,8 @@ function H.quiet(fn)
 end
 
 -- Wrap nvim_set_hl for the duration of `fn` and record what the theme asked
--- for. lua/silkcircuit/util.lua swallows API errors in a pcall, so this is the
--- only place a rejected highlight is visible.
+-- for. A rejected highlight is recorded instead of raised, so one run reports
+-- every bad group rather than stopping at the first.
 --
 -- The returned record holds:
 --   errors  - list of { group, message } the API refused
