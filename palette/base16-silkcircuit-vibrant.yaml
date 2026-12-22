@@ -8,7 +8,7 @@ system: "base16"
 name: "SilkCircuit Vibrant"
 slug: "silkcircuit-vibrant"
 author: "Stefanie Jane (hyperb1iss)"
-description: "Slightly toned down - easier on the eyes for longer sessions"
+description: "Fully saturated accents on a deeper background"
 variant: "dark"
 palette:
   base00: "0f0c1a"
