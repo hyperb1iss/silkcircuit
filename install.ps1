@@ -488,56 +488,6 @@ function Copy-SilkFile {
     }
 }
 
-function Copy-SilkDirectory {
-    param(
-        [string]$Source,
-        [string]$Destination,
-        [string]$Label
-    )
-
-    if (-not (Test-Path -LiteralPath $Source -PathType Container)) {
-        Write-Fail "${Label}: source not found"
-        [void]$script:Failed.Add($Label)
-        return $false
-    }
-
-    # A link inside the folder can lead into a repo even when the folder does not.
-    $paths = @(Join-Path $Destination "package.json")
-    $paths += Get-ChildItem -LiteralPath $Destination -Recurse -Force -ErrorAction SilentlyContinue |
-        Where-Object { $_.LinkType -in @("SymbolicLink", "Junction") } |
-        ForEach-Object { if ($_.PSIsContainer) { Join-Path $_.FullName "any" } else { $_.FullName } }
-    $externalRoot = $paths | ForEach-Object { Get-ExternalGitRoot -Destination $_ } | Select-Object -First 1
-    if ($externalRoot) {
-        Write-Dim "${Label}: skipped (managed in git repo $externalRoot)"
-        [void]$script:Skipped.Add($Label)
-        return $false
-    }
-
-    if ($DryRun) {
-        Write-Dim "dry-run: $Source -> $Destination"
-        [void]$script:Installed.Add($Label)
-        return $true
-    }
-
-    if (-not (New-SafeDirectory $Destination)) {
-        Write-Fail "${Label}: cannot create $Destination"
-        [void]$script:Failed.Add($Label)
-        return $false
-    }
-
-    try {
-        Get-ChildItem -LiteralPath $Source -Force | ForEach-Object {
-            Copy-Item -LiteralPath $_.FullName -Destination $Destination -Recurse -Force
-        }
-        [void]$script:Installed.Add($Label)
-        return $true
-    } catch {
-        Write-Fail "${Label}: $($_.Exception.Message)"
-        [void]$script:Failed.Add($Label)
-        return $false
-    }
-}
-
 # Copy one file per selected variant. `Pattern` is the file name with `@` where
 # the variant goes. Returns the number that landed.
 function Copy-SilkVariants {
@@ -1489,35 +1439,62 @@ function Install-Fastfetch {
     }
 }
 
+# The installer for Windows can leave `code` off the PATH.
+function Get-VSCodeCli {
+    $programs = Join-Path $script:LocalAppData "Programs"
+    foreach ($name in @(
+        "code",
+        "code-insiders",
+        (Join-PathParts $programs "Microsoft VS Code" "bin" "code.cmd"),
+        (Join-PathParts $programs "Microsoft VS Code Insiders" "bin" "code-insiders.cmd")
+    )) {
+        if (Test-Command $name) {
+            return $name
+        }
+    }
+    return $null
+}
+
 function Install-VSCode {
     Write-Host "$script:Purple$script:Bold  >> VS Code$script:Reset"
 
-    $extensionDirs = @(
-        (Join-PathParts $script:HomeDir ".vscode" "extensions"),
-        (Join-PathParts $script:HomeDir ".vscode-insiders" "extensions")
-    )
-
-    $extensionDir = $null
-    foreach ($candidate in $extensionDirs) {
-        if (Test-Path -LiteralPath $candidate) {
-            $extensionDir = $candidate
-            break
-        }
-    }
-
-    if (-not $extensionDir) {
-        Write-Warn "VS Code extensions directory not found"
-        Write-Dim "Install from the VS Code Marketplace or copy extras/vscode manually"
+    $id = "hyperb1iss.silkcircuit-theme"
+    $cli = Get-VSCodeCli
+    if (-not $cli) {
+        Write-Warn "VS Code's command line tool was not found"
+        Write-Dim "Search for SilkCircuit in the Extensions panel instead"
         [void]$script:Skipped.Add("vscode")
         return
     }
 
-    $destination = Join-Path $extensionDir "silkcircuit-theme"
-    if (Copy-SilkDirectory (Join-Path $script:ExtrasDir "vscode") $destination "vscode") {
+    $product = if ($cli -match "insiders") { ".vscode-insiders" } else { ".vscode" }
+    $registry = Join-PathParts $script:HomeDir $product "extensions" "extensions.json"
+    $externalRoot = Get-ExternalGitRoot -Destination $registry
+    if ($externalRoot) {
+        Write-Dim "vscode: skipped (managed in git repo $externalRoot)"
+        Write-Dim "Install SilkCircuit from the Extensions panel if you want it there"
+        [void]$script:Skipped.Add("vscode")
+        return
+    }
+
+    if ($DryRun) {
+        Write-Dim "dry-run: $cli --install-extension $id --force"
+        [void]$script:Installed.Add("vscode")
+        return
+    }
+
+    # Without --force, an older copy stays and the exit code still says it worked.
+    & $cli --install-extension $id --force | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+        [void]$script:Installed.Add("vscode")
         Write-Success "Installed the VS Code extension"
         Write-Dim "The extension is one package carrying all five themes, so -Variant"
         Write-Dim "does not narrow it. Pick one in the editor instead:"
-        Write-Dim "Restart VS Code, then Ctrl+K Ctrl+T -> SilkCircuit $(Get-VariantLabel $script:Primary)"
+        Write-Dim "Ctrl+K Ctrl+T -> SilkCircuit $(Get-VariantLabel $script:Primary)"
+    } else {
+        Write-Fail "vscode: could not install $id"
+        Write-Dim "Search for SilkCircuit in the Extensions panel instead"
+        [void]$script:Failed.Add("vscode")
     }
 }
 
