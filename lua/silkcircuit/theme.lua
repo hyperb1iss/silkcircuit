@@ -197,11 +197,6 @@ function M.get_highlights(colors, opts)
   highlights.rainbow5 = { fg = colors.cyan_bright }
   highlights.rainbow6 = { fg = colors.pink }
 
-  -- Apply user overrides
-  if opts.on_highlights then
-    opts.on_highlights(highlights, colors)
-  end
-
   return highlights
 end
 
@@ -216,14 +211,18 @@ function M.apply()
   -- Clear any existing autocmds that might interfere
   vim.api.nvim_create_augroup("SilkCircuit", { clear = true })
 
-  util.load_highlights(highlights)
-
-  -- Load plugin integrations
   if opts.integrations then
-    require("silkcircuit.integrations").load(colors, opts)
+    require("silkcircuit.integrations").extend(highlights, colors, opts)
   else
     vim.notify("SilkCircuit: integrations disabled in config", vim.log.levels.WARN)
   end
+
+  -- Last, so it can override anything above
+  if opts.on_highlights then
+    opts.on_highlights(highlights, colors)
+  end
+
+  util.load_highlights(highlights)
 end
 
 -- Set terminal colors

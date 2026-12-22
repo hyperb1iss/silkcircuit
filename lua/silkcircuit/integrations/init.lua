@@ -1,6 +1,5 @@
 local M = {}
 local config = require("silkcircuit.config")
-local util = require("silkcircuit.util")
 
 -- The single registry: one entry per integration module in this directory.
 --
@@ -113,14 +112,16 @@ local function is_installed(entry)
   return false
 end
 
--- Load every enabled integration's highlights, installed or not
-function M.load(colors, opts)
+-- Add every enabled integration's groups to `highlights`, installed or not
+function M.extend(highlights, colors, opts)
   for _, entry in ipairs(registry) do
     if config.is_enabled(entry.name) then
       local module = require("silkcircuit.integrations." .. entry.name)
       local get = module.get or module.highlights
       if get then
-        util.load_highlights(get(colors, opts))
+        for group, attributes in pairs(get(colors, opts)) do
+          highlights[group] = attributes
+        end
       end
     end
   end
