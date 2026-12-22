@@ -57,15 +57,15 @@ function M.get_highlights(colors, opts)
 
   -- Pmenu. Neovim 0.11 splits the popup row into label, kind and extra, and
   -- highlights the matched prefix separately from the rest of the label.
-  highlights.Pmenu = { fg = colors.fg, bg = colors.bg_highlight }
+  highlights.Pmenu = { fg = colors.fg, bg = colors.bg_float }
   highlights.PmenuSel = { fg = colors.bg, bg = colors.purple }
   highlights.PmenuSbar = { bg = colors.bg_highlight }
   highlights.PmenuThumb = { bg = colors.gray }
-  highlights.PmenuMatch = { fg = colors.pink, bg = colors.bg_highlight, bold = true }
+  highlights.PmenuMatch = { fg = colors.pink, bg = colors.bg_float, bold = true }
   highlights.PmenuMatchSel = { fg = colors.bg, bg = colors.purple, bold = true }
-  highlights.PmenuKind = { fg = colors.purple, bg = colors.bg_highlight }
+  highlights.PmenuKind = { fg = colors.purple, bg = colors.bg_float }
   highlights.PmenuKindSel = { fg = colors.bg, bg = colors.purple }
-  highlights.PmenuExtra = { fg = colors.purple_muted, bg = colors.bg_highlight }
+  highlights.PmenuExtra = { fg = colors.purple_muted, bg = colors.bg_float }
   highlights.PmenuExtraSel = { fg = colors.bg, bg = colors.purple, italic = true }
   highlights.ComplMatchIns = { link = "Comment" }
 

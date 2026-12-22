@@ -1,7 +1,6 @@
 -- Load each variant with every integration on and check what actually landed
--- in the highlight table. lua/silkcircuit/util.lua wraps nvim_set_hl in a
--- pcall, so a rejected colour is invisible at runtime; the capture record is
--- where those show up.
+-- in the highlight table. The capture record collects every rejected colour,
+-- where a real load would raise on the first one.
 
 local H = require("helpers")
 local describe, it = H.describe, H.it
@@ -105,6 +104,14 @@ describe("highlights", function()
           .. ": @keyword.conditional has no fg, so conditionals render unstyled. Got "
           .. vim.inspect(hl)
       )
+    end)
+
+    it(variant .. " puts the completion menu on the float surface", function()
+      H.load_full(variant)
+      local float = H.get_hl("NormalFloat").bg
+      for _, group in ipairs({ "Pmenu", "PmenuKind", "PmenuExtra", "PmenuMatch" }) do
+        H.eq(H.get_hl(group).bg, float, variant .. ": " .. group .. " sits on another surface")
+      end
     end)
 
     it(variant .. " keeps NoiceCursor's blend", function()
