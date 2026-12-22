@@ -23,6 +23,9 @@
     },
     {
       "pattern": "^https://codeberg\\.org"
+    },
+    {
+      "pattern": "^https://man\\.openbsd\\.org"
     }
   ],
   "httpHeaders": [
