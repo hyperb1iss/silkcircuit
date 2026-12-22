@@ -14,15 +14,16 @@
 --           Noice, whose NoiceFormatDate, NoiceFormatLevelDebug and
 --           NoiceFormatLevelOff carry no background and so composite on
 --           NoiceCmdlinePopup.
---   chrome  3:1, non-text UI: separators, borders, indent guides, and the
+--   chrome  3:1, non-text UI: borders, the current indent scope, and the
 --           accents that only ever fill an ANSI bright slot or a gradient
 --           stop. A key earns this tier by having no consumer that renders
 --           it as text, which is checked by grep, not assumed.
 --
--- divider is not text at all and takes neither bar. A contrast floor would
--- push a line toward reading as text, so it is gated on being distinct from
--- the three surfaces it most often has to be seen against instead. The other
--- surfaces it can border, bg_dark and bg_statusline, are not covered.
+-- divider, which also draws indent guides, is not text at all and takes
+-- neither bar. A contrast floor would push a line toward reading as text, so
+-- it is gated on being distinct from the three surfaces it most often has to
+-- be seen against instead. The other surfaces it can border, bg_dark and
+-- bg_statusline, are not covered.
 --
 -- gray_muted is the one text colour under neither bar. It marks ignored and
 -- trace-level output in Snacks, lsd and bat, where being hard to read is the

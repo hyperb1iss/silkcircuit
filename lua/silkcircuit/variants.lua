@@ -387,7 +387,7 @@ local function create_dawn_variant()
     fg = "#2b2540", -- Main text (dark purple-gray)
     fg_dark = "#5a4d6e", -- Muted text
     fg_light = "#1a1318", -- Emphasized text (near black)
-    fg_gutter = "#877aa6", -- Separators, whitespace, indent guides
+    fg_gutter = "#877aa6", -- Line numbers and whitespace marks
 
     -- Core grays (inverted for light theme)
     gray = "#686177", -- Line numbers, non-text glyphs
