@@ -160,7 +160,10 @@ detect_if() {
 have_ghostty() { cmd_exists ghostty || dir_exists "${XDG_CONFIG}/ghostty"; }
 have_alacritty() { cmd_exists alacritty || dir_exists "${XDG_CONFIG}/alacritty"; }
 have_kitty() { cmd_exists kitty || dir_exists "${XDG_CONFIG}/kitty"; }
-have_warp() { cmd_exists warp-terminal || dir_exists "$HOME/.warp"; }
+have_warp() {
+    cmd_exists warp-terminal || dir_exists "$HOME/.warp" ||
+        dir_exists "${XDG_DATA_HOME:-$HOME/.local/share}/warp-terminal"
+}
 have_wezterm() { cmd_exists wezterm || dir_exists "${XDG_CONFIG}/wezterm"; }
 have_foot() { cmd_exists foot || dir_exists "${XDG_CONFIG}/foot"; }
 have_zellij() { cmd_exists zellij || dir_exists "${XDG_CONFIG}/zellij"; }
@@ -447,7 +450,11 @@ install_kitty() {
 install_warp() {
     section "Warp"
 
-    copy_variants "${EXTRAS_DIR}/warp" "$HOME/.warp/themes" "warp" "silkcircuit-@.yaml"
+    local dest="$HOME/.warp/themes"
+    if [[ "$(uname)" != "Darwin" ]]; then
+        dest="${XDG_DATA_HOME:-$HOME/.local/share}/warp-terminal/themes"
+    fi
+    copy_variants "${EXTRAS_DIR}/warp" "$dest" "warp" "silkcircuit-@.yaml"
     success "Installed ${COPIED} Warp themes"
     diminfo "Settings -> Appearance -> Themes -> SilkCircuit $(variant_label "$PRIMARY")"
 }
@@ -630,7 +637,7 @@ install_fzf() {
     copy_variants "${EXTRAS_DIR}/fzf" "${XDG_CONFIG}/fzf" "fzf" "silkcircuit-@.sh"
     success "Installed ${COPIED} fzf color sets"
     diminfo "In your shell rc: source ~/.config/fzf/silkcircuit-${PRIMARY}.sh"
-    diminfo "Needs fzf 0.52 or newer for the selected-* and border color names"
+    diminfo "Needs fzf 0.52 or newer. Older ones stop on a color name they do not know"
 }
 
 install_starship() {
@@ -713,15 +720,27 @@ install_procs() {
         "${XDG_CONFIG}/procs/config.toml" "procs"; then
         success "Installed the procs config"
         single_slot_note "procs"
+        local other
+        for other in "$HOME/.procs.toml" \
+            "$HOME/Library/Preferences/com.github.dalance.procs/config.toml"; do
+            [[ ! -f "$other" ]] || diminfo "procs reads ${other} instead while that file exists"
+        done
     fi
 }
 
 install_atuin() {
     section "Atuin"
 
-    copy_variants "${EXTRAS_DIR}/atuin" "${XDG_CONFIG}/atuin/themes" "atuin" "silkcircuit-@.toml"
+    # Atuin 18.24 moved to ~/.atuin, and only reads themes from the old folder
+    # while the new one is missing.
+    local dest="${XDG_CONFIG}/atuin/themes" config="${XDG_CONFIG}/atuin/config.toml"
+    [[ ! -d "$HOME/.atuin/themes" ]] || dest="$HOME/.atuin/themes"
+    [[ ! -f "$HOME/.atuin/config.toml" ]] || config="$HOME/.atuin/config.toml"
+
+    copy_variants "${EXTRAS_DIR}/atuin" "$dest" "atuin" "silkcircuit-@.toml"
     success "Installed ${COPIED} Atuin themes"
-    diminfo "In ~/.config/atuin/config.toml, under [theme]: name = \"silkcircuit-${PRIMARY}\""
+    diminfo "In ${config}, under [theme]: name = \"silkcircuit-${PRIMARY}\""
+    diminfo "Needs Atuin 18.18 or newer"
 }
 
 install_fastfetch() {
@@ -813,12 +832,20 @@ install_herdr() {
 install_lazygit() {
     section "lazygit"
 
-    local config_dir="${XDG_CONFIG}/lazygit"
+    # lazygit picks its folder per platform, and on macOS it is not ~/.config.
+    local config_dir=""
+    if cmd_exists lazygit; then
+        config_dir="$(lazygit --print-config-dir 2>/dev/null)" || true
+    fi
+    config_dir="${config_dir:-${XDG_CONFIG}/lazygit}"
     copy_variants "${EXTRAS_DIR}/lazygit" "$config_dir" "lazygit" "silkcircuit-@.yml"
 
     success "Installed ${COPIED} lazygit themes"
-    diminfo "Merge the gui.theme block into ~/.config/lazygit/config.yml, or load both:"
-    diminfo "lazygit --use-config-file ~/.config/lazygit/config.yml,${config_dir}/silkcircuit-${PRIMARY}.yml"
+    # lazygit refuses to start when a file it is given is missing.
+    local files="${config_dir}/silkcircuit-${PRIMARY}.yml"
+    [[ ! -f "${config_dir}/config.yml" ]] || files="${config_dir}/config.yml,${files}"
+    diminfo "Merge the gui.theme block into ${config_dir}/config.yml, or load it alongside:"
+    diminfo "lazygit --use-config-file \"${files}\""
 }
 
 # ─── System ──────────────────────────────────────────────────────────────────
@@ -1162,10 +1189,9 @@ install_cosmic() {
 
     copy_variants "${EXTRAS_DIR}/cosmic" "${STAGING}/cosmic" "cosmic" "silkcircuit-@.ron"
     success "Staged ${COPIED} COSMIC themes"
-    diminfo "Settings -> Desktop -> Appearance -> Import, then pick:"
-    diminfo "${STAGING}/cosmic/silkcircuit-${PRIMARY}.ron"
-    diminfo "By hand: dark variants go in com.system76.CosmicTheme.Dark.Builder/v1,"
-    diminfo "dawn goes in com.system76.CosmicTheme.Light.Builder/v1"
+    diminfo "On COSMIC 1.0.3 or newer:"
+    diminfo "cosmic-settings appearance import ${STAGING}/cosmic/silkcircuit-${PRIMARY}.ron"
+    diminfo "Or import that file under Settings -> Desktop -> Appearance"
 }
 
 install_slack() {
@@ -1173,7 +1199,8 @@ install_slack() {
 
     copy_variants "${EXTRAS_DIR}/slack" "${STAGING}/slack" "slack" "silkcircuit-@.txt"
     success "Staged ${COPIED} Slack themes"
-    diminfo "Preferences -> Themes -> Create a custom theme, then paste this line:"
+    diminfo "Preferences -> Appearance -> Custom theme -> Import theme ->"
+    diminfo "Paste your legacy theme colors, then paste this line:"
 
     # The line to paste is ten hex colors, so it starts with '#' exactly like
     # the comments above it. Match its shape rather than filtering comments out.

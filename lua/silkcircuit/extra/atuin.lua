@@ -7,7 +7,8 @@ local M = {}
 
 local TEMPLATE = [[
 # Install to ~/.config/atuin/themes/${meta.slug}.toml, then select it with
-# `name = "${meta.slug}"` under [theme] in ~/.config/atuin/config.toml.
+# `name = "${meta.slug}"` under [theme] in ~/.config/atuin/config.toml. Use
+# ~/.atuin instead for either one if Atuin already keeps it there.
 
 [theme]
 name = "${meta.slug}"

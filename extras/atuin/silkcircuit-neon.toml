@@ -5,7 +5,8 @@
 # Do not edit by hand.
 
 # Install to ~/.config/atuin/themes/silkcircuit-neon.toml, then select it with
-# `name = "silkcircuit-neon"` under [theme] in ~/.config/atuin/config.toml.
+# `name = "silkcircuit-neon"` under [theme] in ~/.config/atuin/config.toml. Use
+# ~/.atuin instead for either one if Atuin already keeps it there.
 
 [theme]
 name = "silkcircuit-neon"

@@ -13,7 +13,7 @@ environment.
 
 The installer stages all five at
 `~/.config/silkcircuit/cosmic/` so the import dialog has somewhere stable to
-point at: `./install.sh`.
+point at, and prints the command below: `./install.sh`.
 
 ## Install from the command line
 

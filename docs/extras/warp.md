@@ -18,8 +18,8 @@ Then pick the theme in Settings, Appearance, Themes. A new themes folder can tak
 a few minutes to show up there, or restart Warp. Each file declares its own
 `details` key, so Warp knows dawn is a light theme and the rest are dark.
 
-On macOS the installer copies the files for you: `./install.sh`, or
-`./install.sh --variant neon` for just that one.
+On macOS and Linux the installer finds the right folder and copies the files for
+you: `./install.sh`, or `./install.sh --variant neon` for just that one.
 
 ## Files
 

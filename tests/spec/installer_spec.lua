@@ -572,6 +572,87 @@ local STEP_CASES = {
     end,
   },
   {
+    name = "puts lazygit themes where lazygit says it keeps its config",
+    step = "lazygit",
+    dst = "config/lazygit",
+    before = function(dir)
+      tool(dir, "lazygit", "echo '" .. dir .. "/home/App Support/lazygit'")
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      H.ok(read(dir .. "/home/App Support/lazygit/silkcircuit-neon.yml"))
+    end,
+  },
+  {
+    name = "puts procs colors in the file procs reads on every platform",
+    step = "procs",
+    dst = "home/.config/procs",
+    status = INSTALLED,
+    after = function(dir)
+      H.ok(read(dir .. "/home/.config/procs/config.toml"))
+    end,
+  },
+  {
+    name = "puts Atuin themes in the old folder while there is no new one",
+    step = "atuin",
+    dst = "home/.config/atuin",
+    status = INSTALLED,
+    after = function(dir)
+      H.ok(read(dir .. "/home/.config/atuin/themes/silkcircuit-neon.toml"))
+    end,
+  },
+  {
+    name = "puts Atuin themes in the new folder when there is one",
+    step = "atuin",
+    dst = "home/.config/atuin",
+    before = function(dir)
+      vim.fn.mkdir(dir .. "/home/.atuin/themes", "p")
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      H.ok(read(dir .. "/home/.atuin/themes/silkcircuit-neon.toml"))
+    end,
+  },
+  {
+    name = "puts Warp themes in ~/.warp on macOS",
+    step = "warp",
+    only = "sh",
+    before = function(dir)
+      tool(dir, "uname", "echo Darwin")
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      H.ok(read(dir .. "/home/.warp/themes/silkcircuit-neon.yaml"))
+    end,
+  },
+  {
+    name = "puts Warp themes in the data folder on Linux",
+    step = "warp",
+    only = "sh",
+    before = function(dir)
+      tool(dir, "uname", "echo Linux")
+    end,
+    status = INSTALLED,
+    after = function(dir)
+      H.ok(read(dir .. "/home/.local/share/warp-terminal/themes/silkcircuit-neon.yaml"))
+    end,
+  },
+  {
+    name = "finds the global git config on a home drive when HOME is unset",
+    step = "git",
+    only = "ps1",
+    dst = "config/git",
+    drive = "synced",
+    before = function(dir)
+      vim.fn.writefile(vim.split(ME, "\n"), dir .. "/repo/gitconfig")
+      link("../repo/gitconfig", dir .. "/synced/.gitconfig")
+    end,
+    status = "1 1 0",
+    after = function(dir)
+      H.eq(read(dir .. "/repo/gitconfig"), ME)
+    end,
+  },
+  {
     name = "changes no permissions in a dry run",
     step = "claude",
     dry = true,

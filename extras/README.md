@@ -91,7 +91,7 @@ cp kitty/silkcircuit-*.conf ~/.config/kitty/themes/          # include themes/si
 cp alacritty/silkcircuit-*.toml ~/.config/alacritty/themes/  # [general] import = [...]
 cp ghostty/silkcircuit-neon ~/.config/ghostty/themes/        # theme = silkcircuit-neon
 cp wezterm/silkcircuit-*.toml ~/.config/wezterm/colors/      # config.color_scheme = "SilkCircuit Neon"
-cp warp/silkcircuit-*.yaml ~/.warp/themes/                   # Settings, Appearance, Themes
+cp warp/silkcircuit-*.yaml ~/.warp/themes/                   # macOS; on Linux ~/.local/share/warp-terminal/themes/
 cp foot/silkcircuit-*.ini ~/.config/foot/                    # include=~/.config/foot/silkcircuit-neon.ini
 
 # Multiplexers
