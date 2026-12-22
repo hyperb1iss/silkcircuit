@@ -1,5 +1,50 @@
 # Changelog
 
+## [2.3.0](https://github.com/hyperb1iss/silkcircuit/compare/v2.2.0...v2.3.0) (2026-12-22)
+
+
+### Features
+
+* **starship:** name the prompt colors in a palette table ([d22067a](https://github.com/hyperb1iss/silkcircuit/commit/d22067adf41f0013cda55a2a08399226273f6d4d))
+
+
+### Bug Fixes
+
+* **astronvim:** import AstroCommunity before its packs ([a5a562c](https://github.com/hyperb1iss/silkcircuit/commit/a5a562c5c3e8c9b877daf740b3f4e0d5f3d6c7e1))
+* **commands:** accept a trailing comment or another command ([964dd11](https://github.com/hyperb1iss/silkcircuit/commit/964dd11cfee027140e097605db4288915667bf8c))
+* **ghostty:** use the accent hover color for hovered tabs ([09dde89](https://github.com/hyperb1iss/silkcircuit/commit/09dde8945049aa9f5d9fd04d28aaf2baa3231249))
+* **glow:** keep text readable on Dawn ([5ee8a5d](https://github.com/hyperb1iss/silkcircuit/commit/5ee8a5df99e9bc8da48d7d2a415ed96a6b8a1d62))
+* **installer:** hold the lsd, Git and VS Code steps to the same rules ([29cd19a](https://github.com/hyperb1iss/silkcircuit/commit/29cd19a52dbceb24c737b4c2f8c1b8861e0c73ea))
+* **installer:** leave a k9s config in a dotfiles repo alone ([#33](https://github.com/hyperb1iss/silkcircuit/issues/33)) ([bcb7be6](https://github.com/hyperb1iss/silkcircuit/commit/bcb7be63d20717a5ec53590882664c3ff7055be2))
+* **installer:** leave AstroNvim's statusline alone ([93fe4da](https://github.com/hyperb1iss/silkcircuit/commit/93fe4da22b4104a5a908be4e34d7e13eb07aafc7))
+* **installer:** let VS Code install its own extension ([7824b02](https://github.com/hyperb1iss/silkcircuit/commit/7824b028c5d94bd61b428f84e8b9d39a88576aba))
+* **installer:** put themes where each tool looks for them ([c09020c](https://github.com/hyperb1iss/silkcircuit/commit/c09020c9f7fc788f72fbbd3ec9b24b91a2e133bd))
+* **installer:** read paths with accents from tools on Windows ([ba7f502](https://github.com/hyperb1iss/silkcircuit/commit/ba7f502fd43c2d1bb629a214ededcdb7eea6a4fb))
+* **installer:** treat linked configs the same way on every platform ([#31](https://github.com/hyperb1iss/silkcircuit/issues/31)) ([424a6e3](https://github.com/hyperb1iss/silkcircuit/commit/424a6e39817ead768af8300e136a935b9516e0ec))
+* **integrations:** make indent guides visible ([92088dd](https://github.com/hyperb1iss/silkcircuit/commit/92088ddb4adab76cc7083a083fac458bd075414f))
+* **palette:** make selections and diffs readable in every variant ([#29](https://github.com/hyperb1iss/silkcircuit/issues/29)) ([a3ef9f2](https://github.com/hyperb1iss/silkcircuit/commit/a3ef9f2379bdfd90175279bbce615818ca22c405))
+* **preferences:** create the data directory before saving ([214d404](https://github.com/hyperb1iss/silkcircuit/commit/214d404600ff0a418d81c1d0c14dfb51a923ec70))
+* **theme:** let on_highlights override plugin groups ([954951c](https://github.com/hyperb1iss/silkcircuit/commit/954951c6d6ab690d4a16bf5f22c6c3295f7e457f))
+* **theme:** make lualine and Octo labels readable ([90b6712](https://github.com/hyperb1iss/silkcircuit/commit/90b67121d64dd3d47bb550c3cdfd3d1b93d893f5))
+* **theme:** put the completion menu on the float surface ([0369335](https://github.com/hyperb1iss/silkcircuit/commit/0369335ea2e0e4c7049be46f745f28048e452e59))
+* **vscode:** paint control flow purple like every other keyword ([43186da](https://github.com/hyperb1iss/silkcircuit/commit/43186da1eeb1a0297ea4f8ef9c87acb778af08a8))
+
+
+### Performance
+
+* **installer:** stop following a link that loops at once ([16646ad](https://github.com/hyperb1iss/silkcircuit/commit/16646add6755f36b1c03fc958e77f54ff9c623a3))
+
+
+### Documentation
+
+* **assets:** retake every screenshot on the current theme ([440c8e3](https://github.com/hyperb1iss/silkcircuit/commit/440c8e31c13649667e65fea0c035521ccbc6c583))
+* check every page against the code and fix what was wrong ([74f5c35](https://github.com/hyperb1iss/silkcircuit/commit/74f5c35089e05f21c96fcfa1450eb0a469ca0a9a))
+* **chrome:** correct the install notes in the generated CSS ([dd386a1](https://github.com/hyperb1iss/silkcircuit/commit/dd386a1d6459abf252e1d71c220a0aa1193452b2))
+* **site:** draw the site in SilkCircuit's own colors ([98f63bb](https://github.com/hyperb1iss/silkcircuit/commit/98f63bb3fed22eec09c3691d1ced46547f4b28b5))
+* **site:** round the logo so it is not a black box in light mode ([5419f7e](https://github.com/hyperb1iss/silkcircuit/commit/5419f7e8f39f491f4b55b808ca7c03c7bd909330))
+* **vibrant:** describe the variant by what it is ([1b87020](https://github.com/hyperb1iss/silkcircuit/commit/1b87020160c51cdcd77b3a8bb05d71c2aefe360d))
+* **vscode:** replace the marketplace screenshots ([53d6896](https://github.com/hyperb1iss/silkcircuit/commit/53d68965f32be0ae46d13ebe5d5902aa4d345ba3))
+
 ## [2.2.0](https://github.com/hyperb1iss/silkcircuit/compare/v2.1.0...v2.2.0) (2026-09-16)
 
 
