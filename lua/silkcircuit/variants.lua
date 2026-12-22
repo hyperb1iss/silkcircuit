@@ -9,8 +9,9 @@ local base = {
 
 local HEX6 = "^#%x%x%x%x%x%x$"
 
--- Derive the keys every variant shares but none of them spell out. A variant
--- that sets one of these explicitly keeps its own value.
+-- Derive the keys every variant shares but none of them spell out. The
+-- `x = x or ...` forms let a variant keep its own value; the rest always
+-- follow the key they derive from.
 local function derive_keys(colors)
   -- utils/colors takes the amount as how much of the source color survives,
   -- so 0.97 is a hairline step away and 0.7 is a firm one.
