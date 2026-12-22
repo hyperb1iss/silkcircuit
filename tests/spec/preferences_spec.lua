@@ -35,6 +35,36 @@ describe("preferences", function()
     end)
   end)
 
+  it("saves on a machine where Neovim has no data directory yet", function()
+    H.with_data_home(function()
+      vim.fn.delete(vim.fn.stdpath("data"), "d")
+      H.eq(vim.fn.isdirectory(vim.fn.stdpath("data")), 0, "the directory is still there")
+      H.quiet(function()
+        H.ok(require("silkcircuit.preferences").set("variant", "dawn"), "the save failed")
+      end)
+      H.eq(require("silkcircuit.preferences").get("variant"), "dawn", "nothing was stored")
+    end)
+  end)
+
+  it("still switches when the data directory cannot be created", function()
+    H.with_data_home(function()
+      H.reset()
+      load_theme({})
+      local blocked = vim.fn.tempname()
+      vim.fn.writefile({}, blocked)
+      vim.env.XDG_DATA_HOME = blocked
+
+      local messages = H.quiet(function()
+        vim.cmd("SilkCircuit dawn")
+      end)
+      H.eq(normal_bg(), require("silkcircuit.variants").get_colors("dawn").bg)
+      H.ok(
+        vim.inspect(messages):find("Failed to save", 1, true),
+        "nothing said the choice was not saved"
+      )
+    end)
+  end)
+
   it("a saved variant is in force on the first load", function()
     H.with_data_home(function()
       H.reset()
