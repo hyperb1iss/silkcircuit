@@ -47,6 +47,7 @@ function Get-K9sConfigDir { $Destination }
 function Resolve-ToolDir { $Destination }
 function Test-Command { param($Name) $Name -eq "git" -or (Test-Path -LiteralPath "$($script:HomeDir)/../bin/$Name") }
 $path = $env:PATH
+[Console]::OutputEncoding = [System.Text.Encoding]::GetEncoding(437)
 Remove-Item Env:GIT_CONFIG_GLOBAL, Env:XDG_CONFIG_HOME -ErrorAction SilentlyContinue
 $script:Purple = $script:Bold = $script:Reset = ""
 $script:ScriptDir = $Root
@@ -576,11 +577,11 @@ local STEP_CASES = {
     step = "lazygit",
     dst = "config/lazygit",
     before = function(dir)
-      tool(dir, "lazygit", "echo '" .. dir .. "/home/App Support/lazygit'")
+      tool(dir, "lazygit", "echo '" .. dir .. "/home/Zoë Support/lazygit'")
     end,
     status = INSTALLED,
     after = function(dir)
-      H.ok(read(dir .. "/home/App Support/lazygit/silkcircuit-neon.yml"))
+      H.ok(read(dir .. "/home/Zoë Support/lazygit/silkcircuit-neon.yml"))
     end,
   },
   {
