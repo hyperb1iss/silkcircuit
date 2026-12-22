@@ -29,11 +29,11 @@ cd silkcircuit
 ```
 
 Anything it overwrites is copied to `*.silkcircuit.bak` first. A config you have
-linked elsewhere keeps its link, and nothing inside another git repo is
-touched, so a dotfiles repo stays yours to update. Tools that read a single
-file rather than a directory of themes (lsd, procs, Starship,
-Claude Code, fastfetch, dircolors, dmesg) take neon unless `--variant` says
-otherwise.
+linked elsewhere keeps its link, and files inside another git repo are skipped,
+so a dotfiles repo stays yours to update. The k9s config is the exception to
+both, because the installer edits its `skin` setting. Tools that read a single
+file rather than a directory of themes (lsd, procs, Starship, Claude Code,
+fastfetch, dircolors, dmesg) take neon unless `--variant` says otherwise.
 
 ## Editors
 
