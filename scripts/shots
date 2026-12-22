@@ -62,6 +62,7 @@ SOCKET="silkcircuit-shots"
 
 # Every shot this script knows how to take, in the order the README shows them.
 SHOTS=(
+    variants
     nvim-lua
     nvim-theme-highlights
     nvim-telescope
@@ -136,6 +137,8 @@ setup_sandbox() {
     # published screenshot should name the machine it was taken on.
     export USER=silkcircuit
     export LOGNAME=silkcircuit
+    # Over SSH the prompt adds the hostname.
+    unset SSH_CONNECTION SSH_CLIENT SSH_TTY
     export TERM=xterm-256color
     export COLORTERM=truecolor
     export LANG=en_US.UTF-8
@@ -266,7 +269,8 @@ setup_btop() {
     # No proc box. btop offers no way to hide the owner column, so the process
     # list would publish both the account name and whatever happened to be
     # running, which also makes a committed image churn on every regeneration.
-    # cpu, mem, and net carry the palette just as well and stay neutral.
+    # cpu, mem, and net carry the palette just as well and stay neutral, with
+    # net on loopback because it prints the interface's address.
     #
     # update_ms is floored at 100 so the graphs accumulate enough history to
     # actually draw during the settle window instead of photographing empty
@@ -279,6 +283,7 @@ vim_keys = False
 rounded_corners = True
 graph_symbol = "braille"
 shown_boxes = "cpu mem net"
+net_iface = "lo0"
 update_ms = 100
 show_battery = False
 show_uptime = False
@@ -332,8 +337,13 @@ setup_procs() {
     # trims the shot to the pane it emits 1700-column rows unless told to cut.
     sed -i '' 's/^cut_to_pipe = false/cut_to_pipe = true/' "$cfg"
 
+    sed -i '' 's/^color_mode = "Auto"/color_mode = "Always"/' "$cfg"
+    # Longest running first. --sortd would add a second copy of the column.
+    sed -i '' '/^\[sort\]/,/^$/{s/^column = .*/column = 5/;s/^order = .*/order = "Descending"/;}' "$cfg"
+
     grep -q 'kind = "User"' "$cfg" && die "the procs User column survived the filter"
     grep -q '^cut_to_pipe = true' "$cfg" || die "could not enable procs cut_to_pipe"
+    grep -q '^color_mode = "Always"' "$cfg" || die "could not keep procs in color behind a pipe"
     return 0
 }
 
@@ -504,37 +514,61 @@ freeze_svg() {
 }
 
 # freeze sizes a frame to its longest line, which would give every shot a
-# different width and make the README grid ragged. Pin the width to a full
-# pane instead, measured from a probe render so the number tracks the font
-# rather than sitting here as a magic constant.
+# different width and make the README grid ragged. Pin the width to a full pane
+# instead, from the width the font really draws a cell at. freeze takes a cell
+# to be size / 1.68, which is narrower than this font, so its backgrounds slide
+# left of the text they belong to and CELL_FIX is what puts them back.
 measure_frame() {
-    # Two columns of slack. Powerline separators are one terminal cell but
-    # carry a wider advance in the font, so a statusline full of them drifts
-    # a little past a frame measured at exactly COLS and loses its last block.
-    local probe="$SANDBOX/probe.ans" svg="$SANDBOX/probe.svg"
-    printf '%*s\n' "$((COLS + 2))" "" | tr ' ' 'M' >"$probe"
-    freeze_svg "$probe" "$svg" || die "freeze probe render failed"
-    FRAME_WIDTH="$(sed -n 's/.*<svg width="\([0-9.]*\)".*/\1/p' "$svg" | head -1)"
-    [ -n "$FRAME_WIDTH" ] || die "could not measure the frame width"
+    local svg="$SANDBOX/cell.svg" rule measured other
+    rule="$(printf '%100s' "" | sed 's/ /─/g')"
+    printf '<svg xmlns="http://www.w3.org/2000/svg" width="9999" height="99"><g font-size="%s"><text id="cell" y="50" font-family="%s">%s</text><text id="other" y="50" font-family="no such font">%s</text></g></svg>' \
+        "$FONT_SIZE" "$FONT" "$rule" "$rule" >"$svg"
+    font_args
+    measured="$(resvg "${FONT_ARGS[@]}" --query-all "$svg")" || die "resvg could not measure $FONT"
+    CELL="$(awk -F, '$1 == "cell" { print $4 / 100 }' <<<"$measured")"
+    other="$(awk -F, '$1 == "other" { print $4 / 100 }' <<<"$measured")"
+    # resvg quietly measures another font when it cannot find this one.
+    [ -n "$CELL" ] && [ "$CELL" != "$other" ] || die "resvg cannot find the font $FONT"
+    CELL_FIX="$(awk -v cell="$CELL" -v size="$FONT_SIZE" 'BEGIN { print cell / (size / 1.68) }')"
+    FRAME_WIDTH="$(awk -v cell="$CELL" -v cols="$COLS" -v pad="$PADDING" 'BEGIN { print cell * cols + 2 * pad }')"
+}
+
+font_args() {
+    local dir
+    FONT_ARGS=()
+    for dir in "${FONT_DIRS[@]}"; do
+        [ -d "$dir" ] && FONT_ARGS+=(--use-fonts-dir "$dir")
+    done
+    return 0
 }
 
 # ANSI stream in, PNG out. freeze lays the frame out as SVG and resvg
 # rasterizes it, because freeze's own rasterizer loses most Nerd Font glyphs.
 render() {
     local name="$1" ans="$2"
-    local svg="$SANDBOX/$name.svg" out="$SHOT_DIR/$name.png"
+    local svg="$SANDBOX/$name.svg"
 
     freeze_svg "$ans" "$svg" --background "$BG" --width "$FRAME_WIDTH" ||
         die "freeze failed on $name"
+    # FiraCode lacks the vertical ellipsis delta draws between line numbers,
+    # and resvg answers one missing glyph by setting the whole line in another
+    # font. A dashed rule is the closest thing FiraCode has.
+    perl -CSD -i -pe 's/\x{22EE}/\x{2506}/g' "$svg"
+    # Every rect after the first, which is the window itself.
+    PAD="$PADDING" FIX="$CELL_FIX" perl -i -pe '
+        s{(<rect fill="[^"]*" x=")([\d.]+)(px"[^>]* width=")([\d.]+)}
+         {$1 . ($ENV{PAD} + ($2 - $ENV{PAD}) * $ENV{FIX}) . $3 . $4 * $ENV{FIX}}ge' "$svg"
+    rasterize "$name" "$svg" --zoom "$SCALE"
+}
 
-    local font_args=()
-    for dir in "${FONT_DIRS[@]}"; do
-        [ -d "$dir" ] && font_args+=(--use-fonts-dir "$dir")
-    done
+rasterize() {
+    local name="$1" svg="$2"
+    shift 2
+    local out="$SHOT_DIR/$name.png"
 
     # freeze names a clip path it never defines; resvg says so on stderr and
     # carries on, so only a nonzero exit is worth failing over.
-    timeout 90 resvg "${font_args[@]}" --zoom "$SCALE" "$svg" "$out" 2>/dev/null ||
+    timeout 90 resvg "${FONT_ARGS[@]}" "$@" "$svg" "$out" 2>/dev/null ||
         die "resvg failed on $name"
 
     [ -s "$out" ] || die "resvg produced no PNG for $name"
@@ -582,9 +616,18 @@ shot_lsd() {
 }
 
 shot_procs() {
-    # Busiest first, trimmed to the pane. sed rather than head so the producer
-    # never takes a SIGPIPE and prints a broken-pipe line into the shot.
-    shell_shot procs "procs --color always --pager disable --sortd cpu | sed -n '1,26p'"
+    # System daemons only, since every other row is a command somebody here
+    # ran. A command that mentions the path matches too, so only rows that run
+    # from that folder stay. sed rather than head so the producer never takes a SIGPIPE
+    # and prints a broken-pipe line into the shot.
+    pane_start "$SHELL_CMD"
+    sleep 1.2
+    pane_send "procs /usr/libexec | sed -n '1,26p'" Enter
+    pane_settle 10
+    pane_dump | trim_trailing | sed -E '/\/(Users|home)\//d' |
+        perl -ne '(my $row = $_) =~ s/\e\[[0-9;:]*m//g;
+            print unless $row =~ /^\s*\d+\s/ && $row !~ m{│ /usr/libexec/}' >"$SANDBOX/procs.ans"
+    render procs "$SANDBOX/procs.ans"
 }
 
 shot_fastfetch() {
@@ -595,11 +638,11 @@ shot_fastfetch() {
 }
 
 shot_delta() {
-    # A diff rather than a whole commit: `git show` spends the first screen on
-    # the message and never reaches a hunk, and hunks are the thing delta is
-    # being photographed for. git only pages when stdout is a terminal, so
-    # piping into delta by hand also keeps less out of the capture.
-    shell_shot delta "git diff HEAD~1 HEAD | delta --paging=never | sed -n '1,31p'"
+    # One small commit that changed single words in Lua, so the shot has both
+    # syntax and word-level highlights and stays the same between runs. git
+    # only pages when stdout is a terminal, so piping into delta by hand keeps
+    # less out of the capture.
+    shell_shot delta "git show --format= 90b6712 lua | delta --paging=never | sed -n '1,31p'"
 }
 
 shot_btop() {
@@ -691,6 +734,43 @@ shot_nvim_telescope() {
 
 shot_nvim_neotree() {
     nvim_shot nvim-neotree lua/silkcircuit/theme.lua ":Neotree show"$'\n'
+}
+
+# One snippet in all five variants. It opens in a bare Neovim, since the theme
+# is the only thing that should differ, and it is written narrow enough that no
+# panel cuts a line.
+shot_variants() {
+    local file="$SANDBOX/variants.lua" svg="$SANDBOX/variants.svg" panels=() variant
+    cat >"$file" <<'LUA'
+-- electric, elegant
+local silk = {
+  volts = 240,
+  glow = true,
+  hue = "#e135ff",
+}
+
+function silk.on(x)
+  if not x then
+    return nil
+  end
+  return x:zap()
+end
+LUA
+
+    for variant in neon vibrant soft glow dawn; do
+        pane_start "nvim --clean --cmd 'set rtp^=$ROOT termguicolors laststatus=0 noruler noshowcmd' \
+            -c \"lua require('silkcircuit').setup({ variant = '$variant' })\" \
+            -c 'colorscheme silkcircuit' -c 'lua vim.treesitter.start()' $file"
+        sleep 1.5
+        pane_alive || die "nvim exited before $variant could be captured"
+        pane_settle 6
+        pane_dump | sed -n "1,$(wc -l <"$file" | tr -d ' ')p" >"$SANDBOX/variants-$variant.ans"
+        panels+=("$variant" "$ROOT/palette/silkcircuit-$variant.json" "$SANDBOX/variants-$variant.ans")
+    done
+
+    "$ROOT/scripts/compose_variants.py" "$svg" "$FONT" \
+        "$(awk -v cell="$CELL" -v size="$FONT_SIZE" 'BEGIN { print cell / size }')" "${panels[@]}"
+    rasterize variants "$svg"
 }
 
 setup_helix() {
