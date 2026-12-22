@@ -161,7 +161,7 @@ chrome-package:
 	$(call banner,Packaging Chrome Themes)
 	@for variant in neon vibrant soft glow dawn; do \
 		(cd extras/chrome-theme && \
-			zip -qr "../../silkcircuit-chrome-$$variant.zip" "silkcircuit-$$variant/" -x "*.DS_Store") && \
+			zip -qr "../../silkcircuit-chrome-$$variant.zip" "silkcircuit-$$variant/" -x "*.DS_Store") || exit 1; \
 		printf "  $(GREEN)$(CHECK)$(RESET) silkcircuit-chrome-$$variant.zip\n"; \
 	done
 	@printf "\n  $(CYAN)$(STAR) Upload:$(RESET) $(GRAY)https://chrome.google.com/webstore/devconsole$(RESET)\n\n"
@@ -170,18 +170,18 @@ chrome-package:
 
 vscode-package:
 	$(call banner,Packaging VS Code Extension)
-	@cd extras/vscode && $(X) npx @vscode/vsce package --no-dependencies | cat
+	@cd extras/vscode && $(X) npx @vscode/vsce package --no-dependencies
 	@printf "  $(GREEN)$(CHECK)$(RESET) $(GRAY)extras/vscode/silkcircuit-theme-$(VSCODE_VERSION).vsix$(RESET)\n\n"
 
 vscode-publish-vsce:
 	$(call banner,Publishing to VS Code Marketplace)
-	@cd extras/vscode && $(X) npx @vscode/vsce publish --no-dependencies | cat
-	@printf "  $(GREEN)$(CHECK)$(RESET) Published v$(VSCODE_VERSION) to the VS Code Marketplace\n\n"
+	@cd extras/vscode && $(X) npx @vscode/vsce publish --no-dependencies --skip-duplicate
+	@printf "  $(GREEN)$(CHECK)$(RESET) v$(VSCODE_VERSION) is on the VS Code Marketplace\n\n"
 
 vscode-publish-ovsx:
 	$(call banner,Publishing to Open VSX)
-	@cd extras/vscode && $(X) npx ovsx publish | cat
-	@printf "  $(GREEN)$(CHECK)$(RESET) Published v$(VSCODE_VERSION) to Open VSX\n\n"
+	@cd extras/vscode && $(X) npx ovsx publish --skip-duplicate
+	@printf "  $(GREEN)$(CHECK)$(RESET) v$(VSCODE_VERSION) is on Open VSX\n\n"
 
 vscode-publish: vscode-publish-vsce vscode-publish-ovsx
 	@printf "$(GREEN)$(STAR) v$(VSCODE_VERSION) is live on both marketplaces$(RESET)\n\n"
