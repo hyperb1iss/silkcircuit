@@ -1,7 +1,8 @@
 /* SilkCircuit Dawn — Chrome Internal Pages Theme
  *
  * Themes chrome://settings, extensions, downloads, history, bookmarks, flags.
- * Install via Stylus extension with URL pattern: chrome://*
+ * Chrome keeps extensions off these pages. extras/chrome-theme/README.md has
+ * the Chrome flag and the Stylus build this file needs.
  *
  * Targets Chrome's --cr-* custom properties which cascade into Shadow DOM
  * components (cr-button, cr-toggle, cr-input, cr-toolbar, etc).
