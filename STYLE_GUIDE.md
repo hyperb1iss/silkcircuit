@@ -193,7 +193,7 @@ Properties   → Cyan Bright
 - Active: Invert foreground/background
 - Focus: Add cyan glow (`0 0 0 2px #80ffea40`)
 - Disabled: 50% opacity
-- Selection: Variant-specific with transparency
+- Selection: Solid and saturated, at the depth of a float. Indigo on the dark variants, aqua on Dawn
 
 ---
 
@@ -516,7 +516,7 @@ Electric:     ⚡  ⭐  ✦  💎  💜  🌟  ⭑
 - **Background**: Use variant-specific background system
 - **Syntax**: Follow semantic color mapping precisely
 - **UI Chrome**: Muted backgrounds with electric accents
-- **Selections**: Translucent overlays with variant colors
+- **Selections and diffs**: Deep, saturated surfaces that keep every syntax color at 4.5:1. Separate them by hue, never by lightening
 
 ### Web Applications
 
@@ -851,7 +851,7 @@ export const createSilkCircuitTheme = (variant = "neon") => ({
   "background": "#12101a",
   "foreground": "#f8f8f2",
   "cursor": "#80ffea",
-  "selection": "#44475a",
+  "selection": "#24016b",
   "black": "#12101a",
   "red": "#ff6363",
   "green": "#50fa7b",
@@ -868,7 +868,7 @@ export const createSilkCircuitTheme = (variant = "neon") => ({
   "background": "#0a0816",
   "foreground": "#ffffff",
   "cursor": "#00ffff",
-  "selection": "#ff00ff44",
+  "selection": "#10005f",
   "black": "#000000",
   "red": "#ff2244",
   "green": "#00ff00",
@@ -885,7 +885,7 @@ export const createSilkCircuitTheme = (variant = "neon") => ({
   "background": "#faf8ff",
   "foreground": "#2b2540",
   "cursor": "#7e2bd5",
-  "selection": "#d4c8f0",
+  "selection": "#b4f1ff",
   "black": "#2b2540",
   "red": "#c1272d",
   "green": "#1d6e46",

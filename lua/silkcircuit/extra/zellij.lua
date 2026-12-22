@@ -16,22 +16,20 @@ local M = {}
 local ON_SURFACE = { "${purple}", "${cyan}", "${pink}", "${fg_dark}" }
 local ON_RIBBON = { "${purple}", "${pink}", "${fg_light}", "${fg_dark}" }
 local ON_ACCENT = { "${bg_dark}", "${bg_darker}", "${bg_highlight}", "${bg}" }
--- bg_visual is a mid tone in every variant, so no accent clears 4.5:1 on it.
-local ON_SELECTION = { "${fg_light}", "${fg_dark}", "${fg}", "${fg_dark}" }
 
 -- name, base, background, then the emphasis quartet. Zellij requires base and
 -- all four emphasis slots on any component it finds; only background falls back
 -- to a default. Spelling out all six keeps the file readable either way.
 local COMPONENTS = {
   { "text_unselected", "${fg}", "${bg}", ON_SURFACE },
-  { "text_selected", "${fg}", "${bg_visual}", ON_SELECTION },
+  { "text_selected", "${fg}", "${bg_visual}", ON_SURFACE },
   { "ribbon_unselected", "${fg_dark}", "${bg_highlight}", ON_RIBBON },
   { "ribbon_selected", "${bg}", "${purple}", ON_ACCENT },
   { "table_title", "${cyan}", "${bg}", ON_SURFACE },
   { "table_cell_unselected", "${fg}", "${bg}", ON_SURFACE },
-  { "table_cell_selected", "${fg}", "${bg_visual}", ON_SELECTION },
+  { "table_cell_selected", "${fg}", "${bg_visual}", ON_SURFACE },
   { "list_unselected", "${fg}", "${bg}", ON_SURFACE },
-  { "list_selected", "${fg}", "${bg_visual}", ON_SELECTION },
+  { "list_selected", "${fg}", "${bg_visual}", ON_SURFACE },
   { "frame_unselected", "${comment}", "${bg}", ON_SURFACE },
   { "frame_selected", "${border}", "${bg}", ON_SURFACE },
   { "frame_highlight", "${pink}", "${bg}", ON_SURFACE },

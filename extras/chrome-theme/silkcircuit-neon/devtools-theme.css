@@ -61,7 +61,7 @@ body,
   --sys-color-tonal-outline: #9580ff !important;
   --sys-color-header-container: #0a0812 !important;
   --sys-color-omnibox-container: #1a162a !important;
-  --sys-color-neutral-container: #44475a !important;
+  --sys-color-neutral-container: #24016b !important;
   --sys-color-neutral-bright: #e9d5ff !important;
   --sys-color-neutral-outline: #768d8d !important;
 
@@ -212,7 +212,7 @@ body,
 
 .cm-selectionBackground,
 .cm-selection {
-  background-color: #44475a !important;
+  background-color: #24016b !important;
 }
 
 .cm-selectionMatch {

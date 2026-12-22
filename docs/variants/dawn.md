@@ -46,7 +46,7 @@ A beautiful light theme for daytime coding with electric accents.
 | bg_float      | `#e8dffd` | Popups, menus          |
 | divider       | `#cfc2ee` | Separators, edges      |
 | bg_statusline | `#ded3f8` | Statusline, tab bar    |
-| bg_visual     | `#d4c8f0` | Selection              |
+| bg_visual     | `#b4f1ff` | Selection              |
 
 ## Terminal Colors
 

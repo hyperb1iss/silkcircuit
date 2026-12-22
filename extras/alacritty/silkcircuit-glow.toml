@@ -20,7 +20,7 @@ cursor = "#d633ff"
 
 [colors.selection]
 text = "#ffffff"
-background = "#4b0654"
+background = "#10005f"
 
 [colors.search.matches]
 foreground = "#0a0816"

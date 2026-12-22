@@ -185,7 +185,7 @@
 
 "ui.virtual.ruler" = { bg = "bg_highlight" }
 "ui.virtual.whitespace" = { fg = "fg_gutter" }
-"ui.virtual.indent-guide" = { fg = "bg_visual" }
+"ui.virtual.indent-guide" = { fg = "divider" }
 "ui.virtual.inlay-hint" = { fg = "purple_muted", bg = "bg_highlight" }
 "ui.virtual.inlay-hint.parameter" = { fg = "purple_muted", modifiers = ["italic"] }
 "ui.virtual.inlay-hint.type" = { fg = "yellow_bright", modifiers = ["italic"] }
@@ -200,11 +200,12 @@ bg = "#0a0816"
 bg_dark = "#000000"
 bg_float = "#250047"
 bg_highlight = "#1a0033"
-bg_visual = "#4b0654"
+bg_visual = "#10005f"
 border = "#00d9ff"
 coral = "#ff66ff"
 cyan = "#00ffff"
 cyan_bright = "#00d9ff"
+divider = "#49008f"
 error = "#ff2244"
 fg = "#ffffff"
 fg_dark = "#cc66ff"

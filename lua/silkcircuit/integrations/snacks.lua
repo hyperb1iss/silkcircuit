@@ -129,7 +129,7 @@ function M.get(colors, opts)
     SnacksPickerUnselected = { fg = colors.purple_muted },
     SnacksPickerSelection = { fg = colors.bg, bg = colors.purple },
     SnacksPickerIdx = { fg = colors.coral },
-    SnacksPickerTree = { fg = colors.bg_visual },
+    SnacksPickerTree = { fg = colors.divider },
     SnacksPickerBold = { bold = true },
     SnacksPickerItalic = { italic = true },
     SnacksPickerCode = { fg = colors.yellow, bg = colors.bg_highlight },

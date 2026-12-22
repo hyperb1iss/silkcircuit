@@ -17,8 +17,8 @@ cursor_fg = "#faf8ff"
 cursor_border = "#006e72"
 compose_cursor = "#796100"
 selection_fg = "#2b2540"
-selection_bg = "#d4c8f0"
-scrollbar_thumb = "#d4c8f0"
+selection_bg = "#b4f1ff"
+scrollbar_thumb = "#cfc2ee"
 split = "#006388"
 
 ansi = [

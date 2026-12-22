@@ -193,7 +193,7 @@ local TEMPLATE = [==[
 
 "ui.virtual.ruler" = { bg = "bg_highlight" }
 "ui.virtual.whitespace" = { fg = "fg_gutter" }
-"ui.virtual.indent-guide" = { fg = "bg_visual" }
+"ui.virtual.indent-guide" = { fg = "divider" }
 "ui.virtual.inlay-hint" = { fg = "purple_muted", bg = "bg_highlight" }
 "ui.virtual.inlay-hint.parameter" = { fg = "purple_muted", modifiers = ["italic"] }
 "ui.virtual.inlay-hint.type" = { fg = "yellow_bright", modifiers = ["italic"] }
@@ -213,6 +213,7 @@ border = "${border}"
 coral = "${coral}"
 cyan = "${cyan}"
 cyan_bright = "${cyan_bright}"
+divider = "${divider}"
 error = "${error}"
 fg = "${fg}"
 fg_dark = "${fg_dark}"

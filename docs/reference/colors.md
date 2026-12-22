@@ -17,14 +17,14 @@ Complete color palette for all SilkCircuit variants.
 
 ### Background Colors
 
-| Element   | Neon      | Vibrant   | Soft      | Glow        | Dawn      |
-| --------- | --------- | --------- | --------- | ----------- | --------- |
-| Base      | `#12101a` | `#0f0c1a` | `#1a1626` | `#0a0816`   | `#faf8ff` |
-| Dark      | `#0a0812` | `#08060f` | `#141220` | `#000000`   | `#f4f0ff` |
-| Highlight | `#1a162a` | `#151026` | `#201b30` | `#1a0033`   | `#f7f4ff` |
-| Statusbar | `#1d1a2d` | `#1a142d` | `#252036` | `#20003d`   | `#ded3f8` |
-| Float     | `#221e32` | `#1e1834` | `#2b253d` | `#250047`   | `#e8dffd` |
-| Visual    | `#44475a` | `#3a2e5a` | `#44475a` | `#ff00ff44` | `#d4c8f0` |
+| Element   | Neon      | Vibrant   | Soft      | Glow      | Dawn      |
+| --------- | --------- | --------- | --------- | --------- | --------- |
+| Base      | `#12101a` | `#0f0c1a` | `#1a1626` | `#0a0816` | `#faf8ff` |
+| Dark      | `#0a0812` | `#08060f` | `#141220` | `#000000` | `#f4f0ff` |
+| Highlight | `#1a162a` | `#151026` | `#201b30` | `#1a0033` | `#f7f4ff` |
+| Statusbar | `#1d1a2d` | `#1a142d` | `#252036` | `#20003d` | `#ded3f8` |
+| Float     | `#221e32` | `#1e1834` | `#2b253d` | `#250047` | `#e8dffd` |
+| Visual    | `#24016b` | `#20025e` | `#2d017f` | `#10005f` | `#b4f1ff` |
 
 ### Status Colors
 
@@ -44,7 +44,7 @@ bg_dark = "#0a0812"
 bg_highlight = "#1a162a"
 bg_statusline = "#1d1a2d"
 bg_float = "#221e32"
-bg_visual = "#44475a"
+bg_visual = "#24016b"
 
 -- Foregrounds
 fg = "#f8f8f2"
@@ -75,7 +75,7 @@ bg_dark = "#08060f"
 bg_highlight = "#151026"
 bg_statusline = "#1a142d"
 bg_float = "#1e1834"
-bg_visual = "#3a2e5a"
+bg_visual = "#20025e"
 
 -- Foregrounds
 fg = "#f8f8f2"
@@ -106,7 +106,7 @@ bg_dark = "#141220"
 bg_highlight = "#201b30"
 bg_statusline = "#252036"
 bg_float = "#2b253d"
-bg_visual = "#44475a"
+bg_visual = "#2d017f"
 
 -- Foregrounds
 fg = "#f8f8f2"
@@ -137,7 +137,7 @@ bg_dark = "#000000"
 bg_highlight = "#1a0033"
 bg_statusline = "#20003d"
 bg_float = "#250047"
-bg_visual = "#ff00ff44"
+bg_visual = "#10005f"
 
 -- Foregrounds
 fg = "#ffffff"
@@ -168,7 +168,7 @@ bg_dark = "#f4f0ff"
 bg_highlight = "#f7f4ff"
 bg_statusline = "#ded3f8"
 bg_float = "#e8dffd"
-bg_visual = "#d4c8f0"
+bg_visual = "#b4f1ff"
 
 -- Foregrounds
 fg = "#2b2540"

@@ -18,8 +18,8 @@ function M.get(colors, _)
     NeotestNamespace = { fg = colors.purple, bold = true },
     NeotestTest = { fg = colors.fg },
     NeotestAdapterName = { fg = colors.purple, bold = true },
-    NeotestIndent = { fg = colors.bg_visual },
-    NeotestExpandMarker = { fg = colors.bg_visual },
+    NeotestIndent = { fg = colors.divider },
+    NeotestExpandMarker = { fg = colors.divider },
 
     -- Cursor and marks
     NeotestFocused = { fg = colors.pink, bold = true, underline = true },

@@ -15,7 +15,7 @@ cursor_border = "${cyan}"
 compose_cursor = "${yellow}"
 selection_fg = "${fg}"
 selection_bg = "${bg_visual}"
-scrollbar_thumb = "${bg_visual}"
+scrollbar_thumb = "${divider}"
 split = "${border}"
 
 ansi = [
