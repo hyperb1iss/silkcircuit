@@ -208,6 +208,12 @@
   }
 }
 
+/* The logo art sits on solid black, so round it to match its own outline */
+.VPHero .image-src,
+.VPNavBarTitle .logo {
+  border-radius: 22%;
+}
+
 /* Hero image glow */
 .VPHero .image-container {
   position: relative;
