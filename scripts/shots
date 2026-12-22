@@ -29,6 +29,9 @@
 # Usage:
 #   scripts/shots                regenerate every screenshot
 #   scripts/shots bat lsd        regenerate only the named shots
+#   VARIANT=dawn scripts/shots helix
+#                                Helix is shown in every variant, so its image
+#                                is named for the one it was taken in
 #   scripts/shots --list         print the shot names
 #   scripts/shots --keep         leave the sandbox in place for debugging
 #
@@ -63,6 +66,7 @@ SHOTS=(
     nvim-theme-highlights
     nvim-telescope
     nvim-neotree
+    helix
     lazygit
     btop
     bat
@@ -161,6 +165,7 @@ setup_sandbox() {
     setup_lsd
     setup_procs
     setup_nvim
+    setup_helix
 }
 
 # A fresh clone stamps every path with the moment it was written, which makes
@@ -688,6 +693,38 @@ shot_nvim_neotree() {
     nvim_shot nvim-neotree lua/silkcircuit/theme.lua ":Neotree show"$'\n'
 }
 
+setup_helix() {
+    mkdir -p "$XDG_CONFIG_HOME/helix/themes"
+    cp "$ROOT/extras/helix/silkcircuit-$VARIANT.toml" "$XDG_CONFIG_HOME/helix/themes/"
+    cat >"$XDG_CONFIG_HOME/helix/config.toml" <<CONF
+theme = "silkcircuit-$VARIANT"
+
+[editor]
+true-color = true
+line-number = "relative"
+cursorline = true
+bufferline = "always"
+color-modes = true
+
+[editor.lsp]
+enable = false
+
+[editor.indent-guides]
+render = true
+CONF
+}
+
+shot_helix() {
+    # Two lines selected, because the selection is the surface most likely to
+    # move and the one that has to keep the syntax on it readable.
+    pane_start "hx lua/silkcircuit/utils/colors.lua:20"
+    sleep 1.5
+    pane_send "xx"
+    pane_settle 6
+    pane_dump >"$SANDBOX/helix.ans"
+    render "helix-$VARIANT" "$SANDBOX/helix.ans"
+}
+
 # ── Driver ──────────────────────────────────────────────────────────────────
 
 run_shot() {
@@ -696,12 +733,13 @@ run_shot() {
     declare -f "$fn" >/dev/null || die "unknown shot: $name"
     step "$name"
     "$fn"
+    [ "$name" = helix ] && name="helix-$VARIANT"
     ok "$name" "$(du -h "$SHOT_DIR/$name.png" | cut -f1 | tr -d ' ')"
 }
 
 check_deps() {
     local missing=()
-    for tool in tmux freeze resvg perl git nvim bat btop lazygit fzf lsd delta fastfetch procs starship; do
+    for tool in tmux freeze resvg perl git nvim hx bat btop lazygit fzf lsd delta fastfetch procs starship; do
         command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
     done
     [ "${#missing[@]}" -eq 0 ] || die "missing: ${missing[*]}"
