@@ -16,6 +16,9 @@
       "pattern": "^/"
     },
     {
+      "pattern": "^https://github\\.com/hyperb1iss/silkcircuit/(commit|compare|issues)/"
+    },
+    {
       "pattern": "^https://www\\.w3\\.org"
     },
     {
