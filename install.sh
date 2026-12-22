@@ -286,19 +286,10 @@ git_root_of() {
     git -C "$dir" rev-parse --show-toplevel 2>/dev/null
 }
 
-safe_copy() {
-    local src="$1"
-    local dst="$2"
-    local label="$3"
-
-    # A source that is not there is a skip, never a stop. One missing file used
-    # to abort the whole run under `set -e` and silently strand every tool
-    # after it.
-    if [[ ! -f "$src" ]]; then
-        warn "${label}: ${src#"${SCRIPT_DIR}/"} not found, skipping"
-        SKIPPED+=("$label")
-        return 1
-    fi
+# The root of the git repo a write to this path would change, when that repo is
+# not this one. Prints nothing otherwise.
+external_git_root() {
+    local dst="$1"
 
     # Resolve file-level links as well as linked parent directories before
     # checking whether another repository owns the destination.
@@ -324,15 +315,37 @@ safe_copy() {
     # Both ends count: the folder the destination sits in, which would gain a
     # backup or lose a tracked link, and the place a link there leads to.
     local source_root repo_root dir
-    source_root="$(git_root_of "$(dirname "$src")" || true)"
+    source_root="$(git_root_of "$SCRIPT_DIR" || true)"
     for dir in "$(dirname "$dst")" "$(dirname "$real_dst")"; do
         repo_root="$(git_root_of "$dir" || true)"
         if [[ -n "$repo_root" && "$repo_root" != "$source_root" ]]; then
-            diminfo "${label}: skipped (managed in git repo ${repo_root})"
-            SKIPPED+=("$label")
-            return 1
+            printf '%s' "$repo_root"
+            return 0
         fi
     done
+}
+
+safe_copy() {
+    local src="$1"
+    local dst="$2"
+    local label="$3"
+
+    # A source that is not there is a skip, never a stop. One missing file used
+    # to abort the whole run under `set -e` and silently strand every tool
+    # after it.
+    if [[ ! -f "$src" ]]; then
+        warn "${label}: ${src#"${SCRIPT_DIR}/"} not found, skipping"
+        SKIPPED+=("$label")
+        return 1
+    fi
+
+    local repo_root
+    repo_root="$(external_git_root "$dst")"
+    if [[ -n "$repo_root" ]]; then
+        diminfo "${label}: skipped (managed in git repo ${repo_root})"
+        SKIPPED+=("$label")
+        return 1
+    fi
 
     if [[ "$DRY_RUN" == true ]]; then
         diminfo "dry-run: $src -> $dst"
@@ -824,12 +837,6 @@ set_k9s_skin() {
         return 5
     fi
 
-    # Reachable only when called directly: install_k9s drops a stale link
-    # before it gets here. Kept so the function is correct on its own.
-    if [[ -L "$config" && ! -e "$config" ]]; then
-        rm -f "$config"
-    fi
-
     local work
     work="$(mktemp "${config}.silkcircuit.XXXXXX" 2>/dev/null)" || return 4
 
@@ -1000,15 +1007,13 @@ set_k9s_skin() {
     rm -f "${config}.silkcircuit.bak" 2>/dev/null || true
     cp "$config" "${config}.silkcircuit.bak" 2>/dev/null || true
 
-    # Never write through a symlink. It usually points into a dotfiles repo,
-    # and rewriting the file inside it is exactly what this installer refuses
-    # to do elsewhere. Dropping the link leaves a real file here instead.
-    rm -f "$config"
-
-    if ! mv "$work" "$config" 2>/dev/null; then
+    # cp rather than mv, so a linked config is written through and its link
+    # survives, the same as every file safe_copy handles.
+    if ! cp "$work" "$config" 2>/dev/null; then
         rm -f "$work"
         return 4
     fi
+    rm -f "$work"
     return 0
 }
 
@@ -1037,13 +1042,22 @@ install_k9s() {
     local config="${k9s_dir}/config.yaml"
     local skin_set=true
 
-    # A link whose target is gone reads as "no config" to -e and -f, so the
-    # create below would follow it and write into whatever repo it points at.
-    # Drop it, exactly as safe_copy drops a stale link before copying.
-    if [[ -L "$config" && ! -e "$config" ]]; then
-        rm -f "$config"
+    # Naming a skin that is not there would leave k9s without one, and a config
+    # in somebody's dotfiles repo is theirs to change.
+    local repo_root reason=""
+    repo_root="$(external_git_root "$config")"
+    if [[ -n "$repo_root" ]]; then
+        reason="managed in git repo ${repo_root}"
+    elif [[ "$DRY_RUN" != true && ! -f "${k9s_dir}/skins/${skin}.yaml" ]]; then
+        reason="${skin} is not in ${k9s_dir}/skins"
     fi
-    if [[ "$DRY_RUN" == true ]]; then
+
+    if [[ -n "$reason" ]]; then
+        diminfo "k9s config: skipped (${reason})"
+        diminfo "Set k9s.ui.skin to ${skin} yourself"
+        SKIPPED+=("k9s:config")
+        skin_set=false
+    elif [[ "$DRY_RUN" == true ]]; then
         diminfo "dry-run: would set the skin to ${skin} in ${config}"
     elif [[ -e "$config" && ! -f "$config" ]]; then
         # A directory, a socket, anything that is not a regular file. Writing to
@@ -1065,6 +1079,9 @@ install_k9s() {
             skin_set=false
         fi
     else
+        # A stale link lands here too. Drop it, or the write would follow it and
+        # create a file wherever it used to lead.
+        rm -f "$config" 2>/dev/null || true
         mkdir -p "$k9s_dir" 2>/dev/null || true
         if ! printf 'k9s:\n  ui:\n    skin: %s\n' "$skin" > "$config" 2>/dev/null; then
             warn "k9s: cannot write ${config}"
