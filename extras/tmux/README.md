@@ -21,7 +21,8 @@ Reload with `tmux source-file ~/.tmux.conf`, or start a fresh server.
 
 Requires tmux 3.4 or newer. `copy-mode-match-style` arrived in 3.2 and
 `popup-style` in 3.3, but `menu-style` and `menu-border-style` only landed in
-3.4, and tmux aborts a `source-file` on the first option it does not know.
+3.4. An older tmux reports each option it does not know as invalid and leaves
+that part in its stock colors.
 
 ## What happened to the old tmux.conf
 

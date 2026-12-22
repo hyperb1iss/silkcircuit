@@ -13,7 +13,7 @@ Transform your browser into a neon-lit command center. SilkCircuit Neon wraps Ch
 🪄 What you get:
 
 💜 Electric purple gradient toolbar that glows through the browser chrome
-🎨 Custom circuit-trace New Tab page with magenta and cyan nodes
+🎨 Custom circuit-trace New Tab page with purple and cyan nodes
 🏷️ 9 SilkCircuit-branded tab group colors
 🌸 Coral/pink toolbar button accents
 🔮 Themed omnibox, bookmarks, and inactive tab states
@@ -75,12 +75,12 @@ The darkest variant in the SilkCircuit family. Void-black backgrounds with blazi
 
 🪄 What you get:
 
-⚡ Blazing magenta gradient toolbar against pure black
+⚡ Blazing purple gradient toolbar against void black
 🎨 Custom circuit-trace New Tab page with vivid neon on void black
 🏷️ 9 pure-neon tab group colors
-💎 Pure cyan (#00FFFF) and pure magenta (#FF00FF), no compromise
+💎 Pure cyan (#00FFFF) and hot magenta (#FF66FF), no compromise
 🔮 Themed omnibox, bookmarks, and inactive tab states
-🌙 White Google logo on true-black background
+🌙 White Google logo on a void-black background
 
 For night owls, dark rooms, and anyone who believes in the glow. Electric meets elegant, part of the SilkCircuit design system. ⚡
 
@@ -96,10 +96,10 @@ Who says light themes can't have personality? SilkCircuit Dawn brings electric p
 
 🪄 What you get:
 
-🌅 Deep purple gradient toolbar on crisp lavender
+🌅 Soft purple gradient toolbar on crisp lavender
 🎨 Custom circuit-trace New Tab page with subtle violet and teal traces
 🏷️ 9 SilkCircuit-branded tab group colors
-💜 Rich purple accents and warm teal highlights
+💜 Rich purple accents and deep teal highlights
 🔮 Themed omnibox, bookmarks, and inactive tab states
 ☀️ Standard Google logo optimized for light backgrounds
 

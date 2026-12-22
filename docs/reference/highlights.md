@@ -1,45 +1,48 @@
 # Highlight Groups
 
-Complete reference for SilkCircuit highlight group mappings.
+The groups people look up and override most. [`tests/snapshots/neon.txt`](https://github.com/hyperb1iss/silkcircuit/blob/main/tests/snapshots/neon.txt) lists every group the theme defines.
 
 ## Syntax Highlights
 
 ### Core Groups
 
-| Group        | Color      | Style        | Description            |
-| ------------ | ---------- | ------------ | ---------------------- |
-| `Keyword`    | Purple     | Bold         | Control flow, keywords |
-| `Function`   | Cyan       | Bold, Italic | Function names         |
-| `String`     | Pink Soft  | Italic       | String literals        |
-| `Number`     | Coral      | None         | Numeric values         |
-| `Boolean`    | Pink       | None         | true/false             |
-| `Type`       | Yellow     | None         | Type names             |
-| `Comment`    | Comment    | Italic       | Comments               |
-| `Operator`   | Foreground | None         | Operators              |
-| `Identifier` | Foreground | None         | Variables              |
+| Group        | Color      | Style  | Description            |
+| ------------ | ---------- | ------ | ---------------------- |
+| `Keyword`    | Purple     | Bold   | Control flow, keywords |
+| `Function`   | Cyan       | None   | Function names         |
+| `String`     | Pink Soft  | Italic | String literals        |
+| `Number`     | Coral      | None   | Numeric values         |
+| `Boolean`    | Pink       | None   | true/false             |
+| `Type`       | Yellow     | None   | Type names             |
+| `Comment`    | Comment    | Italic | Comments               |
+| `Operator`   | Fg Dark    | None   | Operators              |
+| `Identifier` | Foreground | None   | Variables              |
 
 ### Extended Syntax
 
-| Group            | Color       | Description          |
-| ---------------- | ----------- | -------------------- |
-| `@keyword`       | Purple      | Treesitter keywords  |
-| `@function`      | Cyan        | Treesitter functions |
-| `@function.call` | Cyan        | Function calls       |
-| `@method`        | Cyan        | Method names         |
-| `@parameter`     | Foreground  | Function parameters  |
-| `@variable`      | Foreground  | Variables            |
-| `@property`      | Cyan Bright | Properties           |
-| `@field`         | Cyan Bright | Fields               |
-| `@constant`      | Coral       | Constants            |
-| `@string`        | Pink Soft   | Strings              |
-| `@number`        | Coral       | Numbers              |
-| `@boolean`       | Pink        | Booleans             |
-| `@type`          | Yellow      | Types                |
-| `@namespace`     | Yellow      | Namespaces           |
-| `@tag`           | Pink        | HTML/XML tags        |
-| `@attribute`     | Purple      | Attributes           |
-| `@punctuation`   | Foreground  | Punctuation          |
-| `@comment`       | Comment     | Comments             |
+| Group                    | Color       | Description          |
+| ------------------------ | ----------- | -------------------- |
+| `@keyword`               | Purple      | Treesitter keywords  |
+| `@function`              | Cyan        | Treesitter functions |
+| `@function.call`         | Cyan        | Function calls       |
+| `@function.method`       | Cyan        | Method names         |
+| `@variable`              | Foreground  | Variables            |
+| `@variable.parameter`    | Foreground  | Function parameters  |
+| `@variable.member`       | Cyan Bright | Fields               |
+| `@property`              | Cyan Bright | Properties           |
+| `@constant`              | Coral       | Constants            |
+| `@string`                | Pink Soft   | Strings              |
+| `@number`                | Coral       | Numbers              |
+| `@boolean`               | Pink        | Booleans             |
+| `@type`                  | Yellow      | Types                |
+| `@module`                | Purple      | Modules, namespaces  |
+| `@tag`                   | Pink        | HTML/XML tags        |
+| `@attribute`             | Purple      | Attributes           |
+| `@punctuation.bracket`   | Foreground  | Brackets             |
+| `@punctuation.delimiter` | Fg Dark     | Commas, semicolons   |
+| `@comment`               | Comment     | Comments             |
+
+The older capture names (`@method`, `@parameter`, `@field`, `@namespace`) are set to match.
 
 ## Editor Highlights
 
@@ -58,6 +61,9 @@ Complete reference for SilkCircuit highlight group mappings.
 | `LineNr`       | Line numbers        |
 | `CursorLineNr` | Current line number |
 | `SignColumn`   | Sign column         |
+| `StatusLine`   | Statusline          |
+| `TabLine`      | Tab bar             |
+| `TabLineSel`   | Active tab          |
 
 ### Popups & Windows
 
@@ -72,12 +78,14 @@ Complete reference for SilkCircuit highlight group mappings.
 
 ### Diff
 
-| Group        | Color  | Description   |
-| ------------ | ------ | ------------- |
-| `DiffAdd`    | Green  | Added lines   |
-| `DiffChange` | Blue   | Changed lines |
-| `DiffDelete` | Red    | Deleted lines |
-| `DiffText`   | Yellow | Changed text  |
+These set only a background, so the syntax colors show through. [Diff Colors](/reference/colors#diff-colors) has the values.
+
+| Group        | Color | Description   |
+| ------------ | ----- | ------------- |
+| `DiffAdd`    | Green | Added lines   |
+| `DiffChange` | Blue  | Changed lines |
+| `DiffDelete` | Red   | Deleted lines |
+| `DiffText`   | Pink  | Changed text  |
 
 ### Diagnostics
 
@@ -87,10 +95,10 @@ Complete reference for SilkCircuit highlight group mappings.
 | `DiagnosticWarn`           | Yellow           | Warnings          |
 | `DiagnosticInfo`           | Blue             | Info              |
 | `DiagnosticHint`           | Cyan             | Hints             |
-| `DiagnosticUnderlineError` | Red underline    | Error underline   |
-| `DiagnosticUnderlineWarn`  | Yellow underline | Warning underline |
-| `DiagnosticUnderlineInfo`  | Blue underline   | Info underline    |
-| `DiagnosticUnderlineHint`  | Cyan underline   | Hint underline    |
+| `DiagnosticUnderlineError` | Red undercurl    | Error underline   |
+| `DiagnosticUnderlineWarn`  | Yellow undercurl | Warning underline |
+| `DiagnosticUnderlineInfo`  | Blue undercurl   | Info underline    |
+| `DiagnosticUnderlineHint`  | Cyan undercurl   | Hint underline    |
 
 ## Git Highlights
 
@@ -161,6 +169,8 @@ require("silkcircuit").setup({
   end,
 })
 ```
+
+The callback runs after every integration, so Tree-sitter (`@…`), diagnostic, LSP and plugin groups [can be overridden the same way](/guide/configuration#custom-highlights).
 
 ### Add New Groups
 

@@ -17,7 +17,9 @@ The installer does the same thing, include and all: `./install.sh`, or
 `./install.sh --variant neon` for just that one. Switching variants later
 swaps the include rather than stacking a second one: git reads every
 include and the last one wins on shared keys, so two variants at once
-would leave the colors on whichever loaded last.
+would leave the colors on whichever loaded last. If your global Git config lives
+in a dotfiles repo, the installer leaves it alone and prints the include command
+for you to add yourself.
 
 ## What it sets
 

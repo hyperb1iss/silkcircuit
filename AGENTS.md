@@ -5,12 +5,12 @@
 
 ## Project Overview
 
-SilkCircuit is a unified design system featuring neon purples, electric pinks, and glowing cyan accents. It themes your entire dev environment: Neovim is the flagship, with 39 plugin integrations, and 34 generated extras targets cover VS Code, Chrome, terminals, editors, multiplexers, and CLI and system tools. The project prioritizes performance, WCAG AA accessibility, and a consistent visual identity across all targets.
+SilkCircuit is a unified design system featuring neon purples, electric pinks, and glowing cyan accents. It themes your entire dev environment: Neovim is the flagship, with 39 plugin integrations, and 34 generated extras targets cover VS Code, terminals, editors, multiplexers, and CLI and system tools. The Chrome themes are generated separately. The project prioritizes performance, WCAG AA accessibility, and a consistent visual identity across all targets.
 
 ## Core Principles
 
 1. **Performance First** - Theme loads in a few milliseconds with every integration defined
-2. **Accessibility** - All colors meet WCAG AA contrast standards
+2. **Accessibility** - Text meets WCAG AA (4.5:1) on every background it lands on, gated by the test suite
 3. **Passive loading** - Every integration is defined up front; detection only informs `:SilkCircuitIntegrations` and `:checkhealth`
 4. **User Choice** - Five variants (neon/vibrant/soft/glow/dawn) with persistent preferences
 
@@ -50,7 +50,8 @@ return M
 ### Core Files
 
 - `init.lua` - Entry point, loads theme
-- `palette.lua` - Color definitions and semantic mappings
+- `variants.lua` - Every color in every variant, including the terminal\_\* ANSI contract
+- `palette.lua` - Semantic mappings from roles to those colors
 - `theme.lua` - Core highlight group definitions
 - `config.lua` - Configuration management
 - `util.lua` - Highlight application and style merging
@@ -67,7 +68,11 @@ return M
 - `commands.lua` - User commands (`:SilkCircuit`, etc.)
 - `preferences.lua` - Persistent settings
 - `glow.lua` - Glow mode implementation
-- `variants.lua` - Theme variant system, including the terminal\_\* ANSI contract
+
+### Extras Generator
+
+- `extra/init.lua` - The registry of generated targets
+- `extra/{target}.lua` - One module per target, returning the file as a string
 
 ### Distribution Support
 
@@ -81,7 +86,8 @@ return M
 1. Create `integrations/{plugin}.lua`
 2. Add to the registry in `integrations/init.lua`, with the `modules` and `plugin` names detection reports on
 3. Add its key to the `integrations` defaults in `config.lua`
-4. Test with and without the plugin installed; the highlights load either way
+4. List the key in `docs/extras/plugins.md` and `doc/silkcircuit.txt`
+5. Test with and without the plugin installed; the highlights load either way
 
 Template:
 
@@ -113,11 +119,17 @@ return M
 | `make check`             | Lint, format check, and tests. The pre-push gate |
 | `make test`              | Unit tests only                                  |
 | `make build`             | Regenerate every extras theme from the palette   |
-| `make docs`              | Regenerate the generated tables in the READMEs   |
+| `make docs`              | Regenerate the tables in READMEs and docs/extras |
+| `make chrome`            | Regenerate the Chrome themes from `palette/`     |
+| `make fmt`               | Fix formatting                                   |
+| `make shots SHOT=x`      | Retake a documentation screenshot                |
 | `make preview VARIANT=x` | Launch nvim with the theme from the working tree |
 
-Run `make check` before every commit. It is the same gate CI runs, so a
-green local run means a green pipeline.
+Run `make check` before every commit. After changing a color or a template, run
+`make build && make docs` too and commit the result, because CI fails when they
+change a file. A palette change also needs `make chrome`, which CI doesn't check.
+CI also runs the tests on Neovim 0.10.4, stable and nightly,
+builds the docs site and checks links.
 
 ## Testing Guidelines
 
@@ -125,7 +137,7 @@ green local run means a green pipeline.
 
 1. Run `make check` - Must pass
 2. Test all variants - `:SilkCircuit neon|vibrant|soft|glow|dawn`
-3. Verify contrast - `:SilkCircuitContrast`
+3. Verify contrast - `scripts/test --filter contrast`
 4. Run checkhealth - `:checkhealth silkcircuit`
 
 ### Manual Testing
@@ -155,7 +167,7 @@ green local run means a green pipeline.
 
 ### Semantic Mapping
 
-Always use semantic colors from `palette.lua`:
+Syntax groups use the semantic colors from `palette.lua`:
 
 ```lua
 -- Good
@@ -165,9 +177,17 @@ Always use semantic colors from `palette.lua`:
 { fg = colors.purple }
 ```
 
+Plugin UI takes palette keys from the `colors` table. When a key names the job,
+such as `error`, `divider` or `accent_border`, use it over a plain color. Never
+write a literal hex.
+
 ### Contrast
 
-All foreground/background pairs must meet WCAG AA (4.5:1 ratio).
+`tests/spec/contrast_spec.lua` enforces these in all five variants:
+
+- Text: 4.5:1 on the page, floats, cursorline, selections and diffs
+- Borders, separators and other non-text parts: 3:1
+- `divider`: between 1.25:1 and 3:1, so it reads as a line and not as text
 
 ## User Communication
 
@@ -196,10 +216,11 @@ vim.notify("Message", vim.log.levels.INFO)
 
 ### Fix Contrast Issue
 
-1. Run `:SilkCircuitContrast`
+1. Run `scripts/test --filter contrast`. `:SilkCircuitContrast` checks text
+   against the page background only
 2. Identify failing pair
-3. Adjust in `palette.lua`
-4. Re-test
+3. Adjust in `variants.lua`
+4. Run `make build && make docs`, then re-test
 
 ### Add Config Option
 
@@ -225,7 +246,8 @@ Examples:
 ### Pull Requests
 
 - Run `make check`
-- Include before/after screenshots for visual changes
+- Include before/after screenshots for visual changes, and retake any docs
+  screenshot that shows them with `make shots SHOT=<name>`
 - Read `CONTRIBUTING.md` before your first PR
 
 Do not edit CHANGELOG.md by hand. release-please generates it from the
@@ -267,8 +289,8 @@ vim.g.silkcircuit_debug = true
 
 ### File Locations
 
-- Colors: `lua/silkcircuit/palette.lua`
-- Variants and ANSI: `lua/silkcircuit/variants.lua`
+- Colors and ANSI: `lua/silkcircuit/variants.lua`
+- Semantic roles: `lua/silkcircuit/palette.lua`
 - Highlights: `lua/silkcircuit/theme.lua`
 - Plugin themes: `lua/silkcircuit/integrations/`
 - Other targets: `extras/` (generated, run `make build` instead of editing)

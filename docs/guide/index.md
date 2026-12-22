@@ -6,32 +6,32 @@ SilkCircuit is a unified color system for your entire development environment. O
 
 ### Electric Meets Elegant
 
-SilkCircuit themes 30 tools with the same palette and semantic mappings. Keywords are always purple, functions are always cyan, strings are always pink, whether you're in Neovim, VS Code, or reading a diff in your terminal.
+SilkCircuit themes Neovim and 30 other tools with the same palette and semantic mappings. Keywords are always purple, functions are always cyan, strings are always pink, whether you're in Neovim, VS Code, or reading a diff in your terminal.
 
 ### Performance First
 
-The Neovim theme loads in about 5ms with every integration defined up front. There is no cache to regenerate and nothing to warm: instant electric energy on every start.
+The Neovim theme loads in milliseconds with every integration defined up front. There is no cache to regenerate and nothing to warm. Set `vim.g.silkcircuit_debug = true` to see the time on your own machine.
 
 ### Accessibility Built-In
 
-All color combinations meet WCAG AA standards (4.5:1 contrast ratio minimum). Code longer without eye strain.
+Every variant's text colors clear WCAG AA (4.5:1) on the page, floats, selections and diffs, and the test suite fails if one slips. [Accessibility](/design/accessibility) has the details.
 
 ### 5 Variants for Every Mood
 
-| Variant     | Style          | Best For               |
+| Variant     | Accents        | Best For               |
 | ----------- | -------------- | ---------------------- |
-| **Neon**    | 100% intensity | Maximum vibrancy       |
-| **Vibrant** | 85% intensity  | Balanced energy        |
-| **Soft**    | 70% intensity  | Extended sessions      |
-| **Glow**    | Ultra-dark     | Low-light coding       |
-| **Dawn**    | Light theme    | Daytime & bright rooms |
+| **Neon**    | Electric       | The signature look     |
+| **Vibrant** | Saturated      | The purest colors      |
+| **Soft**    | Pastel         | Extended sessions      |
+| **Glow**    | Pure neon      | Low-light coding       |
+| **Dawn**    | Deep, on light | Daytime & bright rooms |
 
 ## Features at a Glance
 
 - 🎨 **39 Plugin Integrations**: Defined up front, installed or not
-- 🏎️ **~5ms Load Time**: No cache, nothing to regenerate
+- 🏎️ **Loads in Milliseconds**: No cache, nothing to regenerate
 - 👁️ **WCAG AA Compliant**: Validated contrast ratios
-- 💾 **Persistent Preferences**: Settings survive across sessions
+- 💾 **Persistent Preferences**: Your variant and glow mode survive across sessions
 - 🔮 **Semantic Colors**: Consistent meanings everywhere
 
 ## Quick Start

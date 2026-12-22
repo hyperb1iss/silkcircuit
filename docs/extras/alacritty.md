@@ -22,7 +22,7 @@ config. Where `import` lives has moved since: it sits under `[general]` in
 current releases, and if your Alacritty rejects it there, move the key to the
 top level.
 
-The installer does the same thing: `./install.sh`, or
+The installer copies the files and prints the line to add: `./install.sh`, or
 `./install.sh --variant neon` for just that one.
 
 ## Files

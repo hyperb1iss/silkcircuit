@@ -52,16 +52,20 @@ colorscheme silkcircuit
 
 ## AstroNvim Integration
 
-SilkCircuit works with AstroNvim out of the box:
+SilkCircuit works with AstroNvim out of the box. This sets the colorscheme; the [AstroNvim page](/extras/astronvim) adds matching statusline colors and the optional configs.
+
+In `lua/community.lua`:
 
 ```lua
--- In your lua/community.lua file:
 return {
   "AstroNvim/astrocommunity",
   { "hyperb1iss/silkcircuit", name = "silkcircuit" },
 }
+```
 
--- In your lua/plugins/astroui.lua file:
+In `lua/plugins/astroui.lua`:
+
+```lua
 return {
   "AstroNvim/astroui",
   opts = {
@@ -81,7 +85,7 @@ After installation, run the health check:
 This will verify:
 
 - Neovim version compatibility
-- True color support
+- That `termguicolors` is on
 - Theme loading status
 - Plugin integrations
 - WCAG contrast compliance

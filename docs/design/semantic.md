@@ -15,6 +15,14 @@ Every color in SilkCircuit carries consistent meaning across all contexts.
 | Comments      | Purple Muted    | Italic        |
 | Operators     | Foreground Dark | Normal        |
 | Properties    | Cyan Bright     | Normal        |
+| Variables     | Foreground      | Normal        |
+| Tags          | Pink            | Normal        |
+| Attributes    | Purple          | Normal        |
+| Modules       | Purple          | Normal        |
+| Punctuation   | Foreground Dark | Normal        |
+| Escapes       | Coral           | Normal        |
+
+[Color System](/design/colors) has the hex behind each name. Neovim starts lighter than the Style column: functions are plain cyan until you [style them](/design/typography#neovim-configuration).
 
 ## Why Semantic Colors Matter
 
@@ -32,12 +40,12 @@ This consistency reduces cognitive load and accelerates comprehension.
 ### JavaScript
 
 ```javascript
-// Purple: const, if, return, function
+// Purple: const, function, return
 const greeting = "Hello" // Pink soft: string
 
 // Cyan: function name
 function sayHello(name) {
-  // Yellow: template literal type expression
+  // Pink soft: template string
   return `Hello, ${name}!`
 }
 
@@ -51,12 +59,12 @@ const count = 42
 ### Python
 
 ```python
-# Purple: def, class, import, if, for
+# Purple: def, class, for, return
 def calculate_total(items):
     # Coral: number
     total = 0
 
-    # Purple: for, in
+    # Purple: for
     for item in items:
         total += item.price
 
@@ -66,9 +74,9 @@ def calculate_total(items):
 # Yellow: class name
 class Product:
     # Cyan: method
-    def __init__(self, name, price):
+    def status(self):
         # Pink soft: string
-        self.name = name
+        return "in stock"
 ```
 
 ### Lua
@@ -94,36 +102,37 @@ end
 
 ### Status Colors
 
-| Status  | Color  | Usage                                      |
-| ------- | ------ | ------------------------------------------ |
-| Success | Green  | Confirmations, git additions, valid states |
-| Warning | Yellow | Caution, modifications, pending actions    |
-| Error   | Red    | Errors, deletions, invalid states          |
-| Info    | Cyan   | Informational, links, interactive          |
+| Status      | Color                 | Usage                                      |
+| ----------- | --------------------- | ------------------------------------------ |
+| Success     | Green                 | Confirmations, git additions, valid states |
+| Warning     | Yellow                | Caution, modifications, pending actions    |
+| Error       | Red                   | Errors, deletions, invalid states          |
+| Info        | Blue, or Cyan on Glow | Informational notes                        |
+| Interactive | Cyan                  | Links and interaction                      |
 
 ### Git Colors
 
-| Action   | Color     | Meaning                 |
-| -------- | --------- | ----------------------- |
-| Added    | Green     | New content, insertions |
-| Modified | Blue/Cyan | Changed content         |
-| Deleted  | Red       | Removed content         |
-| Renamed  | Yellow    | Moved/renamed files     |
+| Action    | Color     | Meaning                      |
+| --------- | --------- | ---------------------------- |
+| Added     | Green     | New content, insertions      |
+| Modified  | Blue/Cyan | Changed content              |
+| Deleted   | Red       | Removed content              |
+| Untracked | Yellow    | Files git does not track yet |
 
 ### Diagnostic Colors
 
-| Level   | Color  | Usage                          |
-| ------- | ------ | ------------------------------ |
-| Error   | Red    | Compilation errors, crashes    |
-| Warning | Yellow | Potential issues, deprecations |
-| Info    | Blue   | Informational notes            |
-| Hint    | Cyan   | Suggestions, improvements      |
+| Level   | Color                 | Usage                          |
+| ------- | --------------------- | ------------------------------ |
+| Error   | Red                   | Compilation errors, crashes    |
+| Warning | Yellow                | Potential issues, deprecations |
+| Info    | Blue, or Cyan on Glow | Informational notes            |
+| Hint    | Cyan                  | Suggestions, improvements      |
 
 ## Consistency Rules
 
 1. **Never change semantic meaning**: Keywords are always purple, functions always cyan.
 
-2. **Maintain across variants**: The meaning stays constant; only intensity changes.
+2. **Maintain across variants**: The meaning stays constant; only the shade changes.
 
 3. **Apply to plugins**: All 39 integrations follow the same color semantics.
 
@@ -132,10 +141,9 @@ end
 ## Neovim Highlight Groups
 
 ```lua
--- Access semantic colors in custom highlights
+-- Use palette colors in custom highlights
 require("silkcircuit").setup({
   on_highlights = function(hl, colors)
-    -- Use semantic colors
     hl.Function = { fg = colors.cyan, bold = true, italic = true }
     hl.Keyword = { fg = colors.purple, bold = true }
     hl.String = { fg = colors.pink_soft, italic = true }
@@ -146,3 +154,5 @@ require("silkcircuit").setup({
   end,
 })
 ```
+
+Where a Tree-sitter parser is active, [override the captures too](/guide/configuration#custom-highlights), such as `@function` and `@comment`.

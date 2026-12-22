@@ -21,6 +21,10 @@ load both files at once:
 lazygit --use-config-file ~/.config/lazygit/config.yml,~/.config/lazygit/silkcircuit-neon.yml
 ```
 
+On macOS lazygit keeps its config in `~/Library/Application Support/lazygit`
+unless `XDG_CONFIG_HOME` is set. `lazygit --print-config-dir` shows yours, and
+that is the `config.yml` to use above.
+
 The environment variable `LG_CONFIG_FILE` takes the same comma-separated list,
 so this works as an alias or an export too.
 

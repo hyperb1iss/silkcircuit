@@ -10,7 +10,7 @@ Ultra-dark backgrounds with pure neon colors for maximum contrast.
 | ---------- | ---------- |
 | Background | `#0a0816`  |
 | Foreground | `#ffffff`  |
-| Intensity  | 100%+      |
+| Accents    | Pure neon  |
 | Type       | Ultra-Dark |
 
 ## Color Palette
@@ -32,7 +32,7 @@ Ultra-dark backgrounds with pure neon colors for maximum contrast.
 | ------- | --------- | ----------------------------- |
 | Green   | `#00ff00` | Success, git additions        |
 | Red     | `#ff2244` | Errors, git deletions         |
-| Blue    | `#0099ff` | Links, info                   |
+| Blue    | `#0099ff` | Directories, titles           |
 | Gray    | `#818181` | Line numbers, non-text glyphs |
 | Comment | `#cc66ff` | Comments                      |
 
@@ -89,7 +89,7 @@ Glow is the most extreme dark variant:
 
 | vs Neon    | Darker backgrounds, pure neon colors |
 | ---------- | ------------------------------------ |
-| vs Vibrant | Much higher contrast                 |
+| vs Vibrant | Higher contrast                      |
 | vs Soft    | Maximum intensity vs. gentle comfort |
 | vs Dawn    | Opposite ends of the spectrum        |
 
@@ -98,7 +98,7 @@ Glow is the most extreme dark variant:
 The "glow" aesthetic comes from the contrast between:
 
 - **Ultra-dark background** (`#0a0816`): Nearly black
-- **Pure neon accents**:`#ff00ff`, `#00ffff`, `#ffff00`
+- **Pure neon accents**: `#ff00ff`, `#00ffff`, `#ffff00`
 - **White foreground**: Maximum readability
 
 This creates the illusion of code elements glowing against the darkness.

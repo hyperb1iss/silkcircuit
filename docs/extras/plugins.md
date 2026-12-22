@@ -33,7 +33,6 @@ The config key is in the last column of each table below. Set one to `false` to 
 | gitsigns.nvim | `gitsigns` |
 | neogit        | `neogit`   |
 | octo.nvim     | `octo`     |
-| grug-far.nvim | `grug_far` |
 
 ### LSP and Completion
 
@@ -67,6 +66,7 @@ The config key is in the last column of each table below. Set one to `false` to 
 | nvim-treesitter         | `treesitter`         |
 | nvim-treesitter-context | `treesitter_context` |
 | flash.nvim              | `flash`              |
+| grug-far.nvim           | `grug_far`           |
 | mini.nvim               | `mini`               |
 | harpoon                 | `harpoon`            |
 | rainbow-delimiters.nvim | `rainbow_delimiters` |
@@ -89,6 +89,8 @@ The config key is in the last column of each table below. Set one to `false` to 
 | nvim-window-picker   | `window_picker`   |
 | render-markdown.nvim | `render-markdown` |
 | Markdown syntax      | `markdown`        |
+
+Where two keys are shown, either one works. nvim-dap-ui shares nvim-dap's.
 
 ## Check Integrations
 
@@ -113,7 +115,7 @@ require("silkcircuit").setup({
 
 ## Custom Plugin Styling
 
-Add custom highlight groups:
+Add highlight groups for a plugin SilkCircuit doesn't cover:
 
 ```lua
 require("silkcircuit").setup({
@@ -124,6 +126,8 @@ require("silkcircuit").setup({
   end,
 })
 ```
+
+The callback runs after every integration, so it can restyle the plugins in the tables above too.
 
 ## Lualine Theme
 
@@ -137,6 +141,8 @@ require("lualine").setup({
 })
 ```
 
+It follows the active variant, so the statusline changes with `:SilkCircuit`. There is a fuller sample setup in [`extras/lualine-config.lua`](https://github.com/hyperb1iss/silkcircuit/blob/main/extras/lualine-config.lua).
+
 ## Bufferline Theme
 
 Bufferline automatically uses SilkCircuit colors when the theme is active.
@@ -145,10 +151,10 @@ Bufferline automatically uses SilkCircuit colors when the theme is active.
 
 Telescope gains SilkCircuit styling:
 
-- **Border**: Cyan accents
-- **Selection**: Purple highlight
-- **Prompt**: Pink prefix
-- **Matches**: Yellow highlight
+- **Borders**: The raised surface color, so they stay quiet
+- **Selection**: The selection color, with a bright cyan caret
+- **Prompt**: Purple prefix and title
+- **Matches**: Bold yellow
 
 ## Troubleshooting
 
@@ -158,14 +164,14 @@ Telescope gains SilkCircuit styling:
 2. Confirm its config key is not set to `false`
 3. Reload with `:colorscheme silkcircuit`
 
-If the plugin has no integration at all, `on_highlights` below is the escape hatch.
+If the plugin has no integration at all, [`on_highlights`](#custom-plugin-styling) is the escape hatch.
 
 ### Conflicts with plugin themes
 
-Some plugins have their own themes. Disable them:
+Some plugins set their own colors. Tell them to leave the colorscheme's alone:
 
 ```lua
--- Example: disable bufferline's built-in theme
+-- Example: let the colorscheme win over bufferline's defaults
 require("bufferline").setup({
   options = {
     themable = true,

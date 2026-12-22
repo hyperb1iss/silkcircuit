@@ -1,6 +1,6 @@
 # Color Reference
 
-Complete color palette for all SilkCircuit variants.
+The colors people reach for most, in all five variants. Every key is in `palette/silkcircuit-<variant>.json`, in hex, RGB and HSL.
 
 ## Quick Reference
 
@@ -25,15 +25,33 @@ Complete color palette for all SilkCircuit variants.
 | Statusbar | `#1d1a2d` | `#1a142d` | `#252036` | `#20003d` | `#ded3f8` |
 | Float     | `#221e32` | `#1e1834` | `#2b253d` | `#250047` | `#e8dffd` |
 | Visual    | `#24016b` | `#20025e` | `#2d017f` | `#10005f` | `#b4f1ff` |
+| Divider   | `#39305c` | `#3b2d6a` | `#403660` | `#49008f` | `#cfc2ee` |
+
+### Diff Colors
+
+These sit behind the code, so the syntax on a changed line stays readable.
+
+| Element      | Neon      | Vibrant   | Soft      | Glow      | Dawn      |
+| ------------ | --------- | --------- | --------- | --------- | --------- |
+| Added        | `#01270d` | `#00220a` | `#042f12` | `#011e08` | `#dcfce7` |
+| Changed      | `#0a1a45` | `#08163f` | `#0c2355` | `#001c26` | `#dbeafe` |
+| Deleted      | `#490310` | `#42010d` | `#580315` | `#39010b` | `#fee2e2` |
+| Changed text | `#400244` | `#39003d` | `#4b0250` | `#34002c` | `#fdd8ff` |
 
 ### Status Colors
 
-| Status  | Neon      | Vibrant   | Soft      | Glow      | Dawn      |
-| ------- | --------- | --------- | --------- | --------- | --------- |
-| Success | `#50fa7b` | `#00ff66` | `#66ff99` | `#00ff00` | `#1d6e46` |
-| Warning | `#f1fa8c` | `#ffcc00` | `#ffe699` | `#ffff00` | `#796100` |
-| Error   | `#ff6363` | `#ff3366` | `#ff6677` | `#ff2244` | `#c1272d` |
-| Info    | `#82aaff` | `#6699ff` | `#92aaff` | `#0099ff` | `#1454dc` |
+Neon, Vibrant and Soft share one set of diagnostic and Git colors.
+
+| Status      | Neon      | Vibrant   | Soft      | Glow      | Dawn      |
+| ----------- | --------- | --------- | --------- | --------- | --------- |
+| Success     | `#50fa7b` | `#00ff66` | `#66ff99` | `#00ff00` | `#1d6e46` |
+| Error       | `#ff5874` | `#ff5874` | `#ff5874` | `#ff2244` | `#c1272d` |
+| Warning     | `#ecc48d` | `#ecc48d` | `#ecc48d` | `#ffff00` | `#796100` |
+| Info        | `#82aaff` | `#82aaff` | `#82aaff` | `#00ffff` | `#1454dc` |
+| Hint        | `#7fdbca` | `#7fdbca` | `#7fdbca` | `#66ffff` | `#006e72` |
+| Git added   | `#addb67` | `#addb67` | `#addb67` | `#00ff00` | `#1d6e46` |
+| Git changed | `#82aaff` | `#82aaff` | `#82aaff` | `#00ffff` | `#1454dc` |
+| Git deleted | `#ff5874` | `#ff5874` | `#ff5874` | `#ff2244` | `#c1272d` |
 
 ## Neon Palette
 
@@ -238,7 +256,7 @@ terminal_bright_white = "#ffffff"
 
 ```lua
 -- Get colors for current variant
-local colors = require("silkcircuit.variants").get_colors()
+local colors = require("silkcircuit").get_colors()
 
 -- Get colors for specific variant
 local dawn_colors = require("silkcircuit.variants").get_colors("dawn")

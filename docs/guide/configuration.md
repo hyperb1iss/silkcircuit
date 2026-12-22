@@ -1,6 +1,6 @@
 # Configuration
 
-SilkCircuit is highly customizable while providing sensible defaults.
+Every option has a default, and calling `setup()` is optional. Each call starts again from those defaults, so pass everything you want in one table.
 
 ## Basic Setup
 
@@ -9,7 +9,7 @@ require("silkcircuit").setup({
   transparent = false,     -- Enable transparent background
   terminal_colors = true,  -- Configure terminal colors
   dim_inactive = false,    -- Dim inactive windows
-  variant = "neon",        -- Theme variant
+  variant = "neon",        -- Leave out to keep the variant saved by :SilkCircuit
 })
 ```
 
@@ -20,9 +20,9 @@ require("silkcircuit").setup({
 Choose your theme variant:
 
 ```lua
-variant = "neon"     -- 100% intensity (default)
-variant = "vibrant"  -- 85% intensity
-variant = "soft"     -- 70% intensity
+variant = "neon"     -- The signature palette (default)
+variant = "vibrant"  -- Fully saturated accents
+variant = "soft"     -- Pastel accents
 variant = "glow"     -- Ultra-dark backgrounds
 variant = "dawn"     -- Light theme
 ```
@@ -32,6 +32,8 @@ You can also switch variants at runtime:
 ```vim
 :SilkCircuit dawn
 ```
+
+That choice is saved, but a `variant` set here wins over it on the next start. See [Persistent Preferences](#persistent-preferences).
 
 ### `transparent`
 
@@ -77,6 +79,8 @@ require("silkcircuit").setup({
 })
 ```
 
+The keys are `comments`, `keywords`, `functions`, `variables`, `operators`, `booleans`, `strings`, `types` and `constants`. `:h silkcircuit-styles` lists the groups each one touches.
+
 Available style options:
 
 - `italic`: Render in italic
@@ -84,28 +88,26 @@ Available style options:
 - `underline`: Add underline
 - `strikethrough`: Add strikethrough
 
+Any other attribute `nvim_set_hl()` takes works too. Set one to `false` to remove it, so `comments = { italic = false }` turns off the default italics.
+
 ## Plugin Integrations
 
-Enable or disable specific plugin integrations:
+All 39 integrations ship enabled and their highlights load whether or not the plugin is installed, so the only reason to touch this table is to turn one off:
 
 ```lua
 require("silkcircuit").setup({
   integrations = {
-    telescope = true,    -- Telescope
-    neotree = true,      -- Neo-tree
-    notify = true,       -- nvim-notify
-    cmp = true,          -- nvim-cmp
-    mini = true,         -- mini.nvim
-    -- See :h silkcircuit-integrations for full list
+    telescope = false,  -- Skip the Telescope groups
+    noice = false,      -- Skip the noice.nvim groups
   },
 })
 ```
 
-All 39 integrations ship enabled and their highlights load whether or not the plugin is installed, so the only reason to touch this table is to turn one off. The newer keys are `blink_cmp`, `fzf_lua`, `oil`, `trouble`, `lazy`, `grug_far`, `treesitter_context`, `fidget`, `neotest`, and `dropbar`; see `:h silkcircuit-integrations` for the full list.
+[Neovim Plugins](/extras/plugins) and `:h silkcircuit-integrations` list every key.
 
 ## Custom Highlights
 
-Override any highlight group:
+Override any group, or add your own:
 
 ```lua
 require("silkcircuit").setup({
@@ -116,9 +118,17 @@ require("silkcircuit").setup({
 
     -- Or custom colors
     highlights.MyCustomGroup = { fg = "#ff00ff", bg = "#000000" }
+
+    -- Tree-sitter, LSP and plugin groups work too
+    highlights["@comment"] = { fg = colors.fg_dark, italic = true }
+    highlights.TelescopeBorder = { fg = colors.cyan, bg = colors.bg_highlight }
   end,
 })
 ```
+
+The callback runs last, after every integration has added its groups, and again on every variant switch with that variant's colors.
+
+In files with a Tree-sitter parser, captures such as `@function` and `@comment` decide the color, so override the capture as well as `Function` or `Comment`.
 
 ### Available Colors
 
@@ -132,18 +142,20 @@ The `colors` table includes:
 | `pink_soft` | Strings                |
 | `coral`     | Numbers, constants     |
 | `yellow`    | Classes, types         |
-| `green`     | Success, git add       |
-| `red`       | Errors, git delete     |
+| `green`     | Success                |
+| `red`       | Errors                 |
 | `gray`      | Line numbers, glyphs   |
 | `comment`   | Comments (purple)      |
 | `bg`        | Background             |
 | `fg`        | Foreground             |
 
+Diagnostics and Git have their own keys, such as `error`, `warning`, `git_add` and `git_delete`. `:h silkcircuit-customization` lists every key.
+
 ## Persistent Preferences
 
-SilkCircuit automatically saves your variant preference. When you switch variants with `:SilkCircuit dawn`, it will remember your choice for future sessions.
+SilkCircuit remembers the variant you pick with `:SilkCircuit dawn` and whether glow mode is on. The saved variant applies only when `setup()` doesn't name one, so leave `variant` out of your config if you want `:SilkCircuit` to stick.
 
-Preferences are stored in `~/.local/share/nvim/silkcircuit_preferences.json`.
+Preferences are stored in `silkcircuit_preferences.json` under `stdpath("data")`, which is `~/.local/share/nvim/` on Linux and macOS. Delete the file to forget them.
 
 ## Example Configurations
 

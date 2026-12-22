@@ -16,6 +16,9 @@ cp extras/fastfetch/silkcircuit-neon.jsonc ~/.config/fastfetch/config.jsonc
 
 The installer does the same thing: `./install.sh --variant neon`.
 
+The icon beside each key is a [Nerd Font](https://www.nerdfonts.com/) glyph, so
+the terminal has to use one.
+
 ## Files
 
 <!-- extras:start target=fastfetch -->

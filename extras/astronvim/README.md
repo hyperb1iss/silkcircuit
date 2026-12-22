@@ -18,17 +18,26 @@ Complete guide for integrating the SilkCircuit theme with AstroNvim for a neon-e
    cp extras/astronvim/plugins/astroui.lua ~/.config/nvim/lua/plugins/
    ```
 
+   The AstroNvim template has its own `plugins/astroui.lua`. If you have edited yours, merge the two instead.
+
 3. **Restart Neovim** and run `:Lazy sync`
 
 ### Option 2: Community Config
 
-1. **Update community.lua** - Add SilkCircuit to your community imports:
+1. **Update community.lua** - Add SilkCircuit to your own `~/.config/nvim/lua/community.lua`:
 
-   ```bash
-   cp extras/astronvim/community.lua ~/.config/nvim/lua/
+   ```lua
+   return {
+     "AstroNvim/astrocommunity",
+     { "hyperb1iss/silkcircuit", name = "silkcircuit" },
+   }
    ```
 
-2. **Restart Neovim** and run `:Lazy sync`
+   The `community.lua` in this directory is a longer sample to borrow from.
+
+2. **Set the colorscheme** - Copy `plugins/astroui.lua` as above, or set `colorscheme = "silkcircuit"` in your AstroUI options
+
+3. **Restart Neovim** and run `:Lazy sync`
 
 ## 🎨 What You Get
 
@@ -36,9 +45,9 @@ Complete guide for integrating the SilkCircuit theme with AstroNvim for a neon-e
 
 - **Neon mode indicators** in the statusline
 - **Synthwave colors** throughout the interface
-- **Custom dashboard** with purple/pink ASCII art
-- **Enhanced Neo-tree** with neon file icons
-- **Glowing pickers** (Snacks and Telescope) with neon borders and selections
+- **Dashboard colors** in purple, pink and cyan
+- **Enhanced Neo-tree** with purple folders and neon Git status
+- **Glowing pickers** (Snacks and Telescope) with matching panels and selections
 - **Rainbow brackets** with theme colors
 - **LSP diagnostics** with neon highlights
 
@@ -47,7 +56,7 @@ Complete guide for integrating the SilkCircuit theme with AstroNvim for a neon-e
 - 🎨 **AstroUI** integration with custom highlights
 - 🌈 **StatusLine** with SilkCircuit color scheme and neon mode indicators
 - 📁 **Neo-tree** with modern, colorful styling
-- 🔍 **Snacks picker and Telescope** with neon borders
+- 🔍 **Snacks picker** with neon borders, and **Telescope** with blended panels
 - ⌨️ **Which-Key** popup styling
 - 📊 **Dashboard/Alpha** custom colors
 - 🌟 **LSP** and diagnostic styling
@@ -56,7 +65,7 @@ Complete guide for integrating the SilkCircuit theme with AstroNvim for a neon-e
 
 ### Option 1: AstroNvim Default (Recommended)
 
-Uses AstroNvim's built-in Lualine integration with SilkCircuit colors:
+Uses AstroNvim's built-in Heirline statusline with SilkCircuit colors:
 
 - Automatic theme integration
 - Works with all AstroNvim features
@@ -80,22 +89,23 @@ This gives you:
 - 🕐 **Clock display** for productivity tracking
 - 🔍 **Search count** with highlighting
 - 📊 **Custom progress** formatting
-- 🌈 **Animated separators**
-- 💜 **Maximum neon glow** effects
+- ⚡ **Powerline separators** and a tab bar along the top
+- 💜 **Active LSP clients** and diagnostics
 
 **Note**: This replaces AstroNvim's default statusline entirely, and with it
-the heirline buffer tabline. Sections a, b, y and z are painted by the lualine
-theme, so components placed there inherit the section colors; keep neon
-foregrounds in section c where the background is dark.
+the heirline buffer tabline. `./install.sh` copies it along with the other
+three, so delete it and restart if you want Heirline back. Sections a, b, y and
+z are painted by the lualine theme, so components placed there inherit the
+section colors; keep neon foregrounds in section c where the background is dark.
 
 ## 🛠️ Customization
 
 ### Custom Highlights
 
-Add to your `astroui.lua` configuration:
+Add to the `opts` function in `astroui.lua`:
 
 ```lua
-highlights = {
+opts.highlights = {
   silkcircuit = {
     -- Your custom highlights here
     ["@variable"] = { fg = "#ff79c6", italic = true },
@@ -105,14 +115,26 @@ highlights = {
 }
 ```
 
+AstroUI applies these after the theme, so they can change any group, plugin groups included.
+
 ### Statusline Customization
 
-The theme automatically configures Lualine with:
+`status_colors` in `astroui.lua` gives Heirline:
 
 - Mode-specific neon colors
-- Git integration with branch icons
-- LSP status indicators
-- Custom separators
+- Git branch and diff colors
+- LSP and diagnostic colors
+- Buffer tab colors that match the editor background
+
+It follows the active variant. To change one, wrap it:
+
+```lua
+colors = function()
+  local colors = sc.status_colors()
+  colors.git_branch_fg = "#80ffea"
+  return colors
+end,
+```
 
 ### Transparency Support
 
@@ -132,7 +154,7 @@ require("silkcircuit").setup({
 
 ```lua
 -- Snacks picker and Telescope styling is applied automatically
--- Includes neon borders, prompt and selection highlights
+-- Snacks gets neon borders, Telescope gets borderless panels
 ```
 
 ### Neo-tree Visual Enhancement
@@ -140,7 +162,7 @@ require("silkcircuit").setup({
 ```lua
 -- File tree with:
 -- - Purple directory icons
--- - Pink file icons
+-- - Your icon plugin's file icons, cyan for the rest
 -- - Neon git status indicators
 -- - Dark background with purple accents
 ```
@@ -149,7 +171,7 @@ require("silkcircuit").setup({
 
 ```lua
 -- Bracket pairs in rotating neon colors:
--- Pink → Purple → Cyan → Yellow → Orange → Green
+-- Pink → Yellow → Purple → Coral → Green → Violet → Cyan
 ```
 
 ## 🔧 Troubleshooting
@@ -164,24 +186,25 @@ require("silkcircuit").setup({
 
 1. Ensure `termguicolors` is enabled (should be automatic in AstroNvim)
 2. Check your terminal supports 24-bit colors
-3. Try the Warp terminal theme for perfect color matching
+3. Use the matching terminal theme, so the colors around Neovim agree
 
 ### Statusline Issues
 
-1. Make sure Lualine is using the "silkcircuit" theme
-2. Check that all dependencies are installed
-3. The theme should auto-configure Lualine
+1. Make sure `astroui.lua` passes `sc.status_colors` as `opts.status.colors`
+2. If you use the MAXIMUM EFFECT config, make sure its lualine theme is "silkcircuit"
+3. Check that both plugins are installed with `:Lazy`
 
 ## 📱 Terminal Integration
 
-For the complete experience, use the matching terminal themes:
+For the complete experience, use the matching terminal themes. Create the
+`themes` folder first if it isn't there:
 
 - **Warp**: `cp extras/warp/silkcircuit-*.yaml ~/.warp/themes/`
 - **Alacritty**: `cp extras/alacritty/silkcircuit-*.toml ~/.config/alacritty/themes/`
 - **Kitty**: `cp extras/kitty/silkcircuit-*.conf ~/.config/kitty/themes/`
 
 The [terminal guide](../../docs/extras/terminals.md) covers the rest, and
-`./install.sh` does all of it at once.
+`./install.sh` sets up every tool it finds at once.
 
 ## 🌟 Pro Tips
 

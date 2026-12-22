@@ -22,7 +22,12 @@ The environment variable works too, if you would rather not edit the config:
 `export K9S_SKIN=silkcircuit-neon`.
 
 The skins directory moves between platforms and k9s releases. `k9s info`
-prints where yours is, and the installer asks it before copying: `./install.sh`.
+prints where yours is; on macOS it is `~/Library/Application Support/k9s` unless
+`XDG_CONFIG_HOME` is set.
+
+The installer asks k9s for that folder, copies the skins, and sets the skin in
+`config.yaml`, keeping a backup beside it: `./install.sh`. When that config lives
+in a dotfiles repo, it leaves the file alone and tells you which skin to set.
 
 ## Files
 

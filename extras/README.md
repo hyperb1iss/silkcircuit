@@ -1,6 +1,6 @@
 # 🌈 SilkCircuit Extras
 
-Everything in this directory is generated from `lua/silkcircuit/variants.lua`
+The themes in this directory are generated from `lua/silkcircuit/variants.lua`
 by `make build`, in all five variants, so a color you change in the palette
 changes here too on the next build. Files are named
 `<target>/silkcircuit-<variant>.<ext>`, where the variant is one of `neon`,
@@ -31,8 +31,9 @@ theme where its tool looks for it, and prints the line that turns it on:
 
 Tools that hold a directory of themes get every selected variant. Tools that
 read a single file (lsd, procs, Starship, Claude Code, fastfetch, dircolors,
-dmesg) get neon unless `--variant` says otherwise. Anything replaced is copied to
-`*.silkcircuit.bak` first.
+dmesg) get neon unless `--variant` says otherwise. A config it overwrites is
+copied to `*.silkcircuit.bak` first. One you have linked elsewhere keeps its
+link, and anything inside another git repo is skipped.
 
 ## 📁 Generated targets
 
@@ -81,7 +82,8 @@ dmesg) get neon unless `--variant` says otherwise. Anything replaced is copied t
 
 The [extras guide](../docs/extras/index.md) carries a page per tool with the
 install path, the enable line, and the version floor where one matters. The
-short version:
+short version, run from this directory (`mkdir -p` any target folder you do not
+have yet):
 
 ```bash
 # Terminals: a directory of themes each
@@ -95,13 +97,13 @@ cp foot/silkcircuit-*.ini ~/.config/foot/                    # include=~/.config
 # Multiplexers
 cp tmux/silkcircuit-*.conf ~/.config/tmux/                   # source-file ~/.config/tmux/silkcircuit-neon.conf
 cp zellij/silkcircuit-*.kdl ~/.config/zellij/themes/         # theme "silkcircuit-neon"
-cp herdr/silkcircuit-*.toml ~/.config/herdr/                  # merge the [theme] tables into config.toml
+cp herdr/silkcircuit-*.toml ~/.config/herdr/                 # merge the [theme] tables into config.toml
 
 # Editors and TUIs
 cp helix/silkcircuit-*.toml ~/.config/helix/themes/          # theme = "silkcircuit-neon"
 cp btop/silkcircuit-*.theme ~/.config/btop/themes/           # Esc, Options, Color theme
 cp k9s/silkcircuit-*.yaml ~/.config/k9s/skins/               # k9s.ui.skin: silkcircuit-neon
-cp atuin/silkcircuit-*.toml ~/.config/atuin/themes/          # [theme] name = "silkcircuit-neon"
+cp atuin/silkcircuit-*.toml ~/.config/atuin/themes/          # under [theme]: name = "silkcircuit-neon"
 cp lazygit/silkcircuit-*.yml ~/.config/lazygit/              # merge the gui.theme block
 cp fzf/silkcircuit-*.sh ~/.config/fzf/                       # source ~/.config/fzf/silkcircuit-neon.sh
 cp bat/silkcircuit-*.tmTheme "$(bat --config-dir)/themes/" && bat cache --build
@@ -110,6 +112,7 @@ cp bat/silkcircuit-*.tmTheme "$(bat --config-dir)/themes/" && bat cache --build
 cp lsd/silkcircuit-neon.yaml ~/.config/lsd/colors.yaml       # plus color: theme: custom
 cp procs/silkcircuit-neon.toml ~/.config/procs/config.toml
 cp starship/silkcircuit-neon.toml ~/.config/starship.toml
+cp claude/silkcircuit-neon.sh ~/.claude/statusline.sh        # plus statusLine in settings.json
 cp fastfetch/silkcircuit-neon.jsonc ~/.config/fastfetch/config.jsonc
 cp dircolors/silkcircuit-neon.dircolors ~/.dircolors
 cp dmesg/silkcircuit-neon.scheme ~/.config/terminal-colors.d/dmesg.scheme
@@ -122,12 +125,18 @@ git config --global --add include.path ~/.config/git/silkcircuit-neon.gitconfig
 
 ### 🖥️ Imported rather than copied
 
-iTerm2, COSMIC Desktop, and Windows Terminal have no drop-in directory, so
-their files get imported or pasted. Slack takes one comma-separated line, which
-is the last line of `slack/silkcircuit-<variant>.txt`. See
+iTerm2 and COSMIC Desktop have no drop-in directory, so their files get imported
+through Settings. Windows Terminal reads `windows-terminal/silkcircuit.json` from
+its Fragments directory, or takes the schemes pasted into `settings.json`. Slack
+takes one comma-separated line, which is the last line of
+`slack/silkcircuit-<variant>.txt`. See
 [iTerm2](../docs/extras/iterm2.md), [COSMIC](../docs/extras/cosmic.md),
 [Windows Terminal](../docs/extras/windows-terminal.md), and
 [Slack](../docs/extras/slack.md).
+
+htop compiles its colors in, so it is not a target here. The
+[extras guide](../docs/extras/index.md#system-and-desktop) has a patched Homebrew
+build with SilkCircuit Neon.
 
 ### 🌐 Chrome
 
@@ -139,8 +148,12 @@ mode on. Full details in [chrome-theme/README.md](chrome-theme/README.md).
 ### 🛸 AstroNvim and the Neovim helpers
 
 ```bash
-cp -r astronvim/community.lua astronvim/plugins ~/.config/nvim/lua/
+cp astronvim/plugins/{silkcircuit,astroui}.lua ~/.config/nvim/lua/plugins/
 ```
+
+`astronvim/community.lua` and the other two plugin files are optional, and the
+template has a `community.lua` of its own, so merge rather than copy over it.
+[astronvim/README.md](astronvim/README.md) says what each one does.
 
 `lualine-config.lua` and `avante-config.lua` are hand-written examples rather
 than generated targets: a standalone lualine setup and a themed avante.nvim

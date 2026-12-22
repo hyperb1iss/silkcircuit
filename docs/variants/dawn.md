@@ -10,7 +10,7 @@ A beautiful light theme for daytime coding with electric accents.
 | ---------- | --------- |
 | Background | `#faf8ff` |
 | Foreground | `#2b2540` |
-| Intensity  | Light     |
+| Accents    | Deep      |
 | Type       | Light     |
 
 ## Color Palette
@@ -32,7 +32,7 @@ A beautiful light theme for daytime coding with electric accents.
 | ------- | --------- | ----------------------------- |
 | Green   | `#1d6e46` | Success, git additions        |
 | Red     | `#c1272d` | Errors, git deletions         |
-| Blue    | `#1454dc` | Links, info                   |
+| Blue    | `#1454dc` | Directories, titles           |
 | Gray    | `#686177` | Line numbers, non-text glyphs |
 | Comment | `#7353a9` | Comments                      |
 
@@ -44,9 +44,11 @@ A beautiful light theme for daytime coding with electric accents.
 | bg_highlight  | `#f7f4ff` | Cursorline             |
 | bg_dark       | `#f4f0ff` | Sidebar, panels        |
 | bg_float      | `#e8dffd` | Popups, menus          |
-| divider       | `#cfc2ee` | Separators, edges      |
 | bg_statusline | `#ded3f8` | Statusline, tab bar    |
+| divider       | `#cfc2ee` | Separators, edges      |
 | bg_visual     | `#b4f1ff` | Selection              |
+
+`bg_float` is as deep as a surface can go and still carry syntax colors. On `bg_statusline` most of them fall under 4.5:1, so Neovim's statusline and tab bar use `fg_dark` (5.43:1) and `fg_light` (12.85:1).
 
 ## Terminal Colors
 
@@ -99,10 +101,10 @@ Or switch at runtime:
 
 Dawn maintains SilkCircuit's semantic color system while adapting for light backgrounds:
 
-- **Deeper accents**: Colors are more saturated to maintain contrast
+- **Deeper accents**: Colors are darker to maintain contrast
 - **Purple-tinted backgrounds**: Keeps the signature aesthetic
 - **Same semantic meanings**: Keywords are still purple, functions still cyan
-- **WCAG AA compliant**: All combinations meet accessibility standards
+- **WCAG AA compliant**: Syntax colors clear 4.5:1 on the page, floats, selections and diffs
 
 ## Comparison
 

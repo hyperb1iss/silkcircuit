@@ -30,19 +30,17 @@ To switch variants, remove the current theme and load a different one.
 
 Each variant includes a `devtools-theme.css` targeting modern Chrome DevTools (CM6 + `--sys-color-*` tokens).
 
-1. Install a DevTools theme extension (e.g., [DevTools Author](https://chromewebstore.google.com/detail/devtools-author/))
-2. Open DevTools → Settings → Experiments
-3. Enable "Allow extensions to load custom stylesheets"
-4. Load the `devtools-theme.css` from your chosen variant
+Chrome 131 removed the DevTools experiment that let extensions load custom stylesheets, so current Chrome has no supported way to load this file.
 
 ### Chrome Internal Pages
 
 Each variant includes a `chrome-pages.css` for theming `chrome://settings`, `chrome://extensions`, and other internal pages.
 
-1. Install [Stylus](https://chromewebstore.google.com/detail/stylus/clngdbkpkpeebahjckkjfobafhncgmne)
+Chrome keeps extensions off its own pages, so [Stylus](https://chromewebstore.google.com/detail/stylus/clngdbkpkpeebahjckkjfobafhncgmne) from the store cannot apply it as is.
+
+1. Follow [the Stylus guide](https://github.com/openstyles/stylus/discussions/1768) to turn on the Chrome flag and build a copy of Stylus that can reach `chrome://` pages. That guide is from an older Stylus, so its last step differs: build with `pnpm build-chrome-mv3`. We have not tested the result.
 2. Click the Stylus icon → "Manage"
-3. Create new style → import `chrome-pages.css` from your variant
-4. Set URL pattern to `chrome://*`
+3. Create new style → import `chrome-pages.css` from your variant, which already names the pages it covers
 
 ## What's Themed
 
@@ -94,7 +92,7 @@ python3 scripts/generate_chrome_themes.py
 ## Compatibility
 
 - Chrome 88+
-- Chromium-based browsers (Edge, Brave, Arc, Vivaldi, etc.)
+- Chromium-based browsers (Edge, Brave, Vivaldi, etc.)
 
 ## License
 

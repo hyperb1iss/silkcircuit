@@ -4,13 +4,13 @@ SilkCircuit offers five distinct variants, each tuned for different environments
 
 ## Overview
 
-| Variant     | Background | Intensity | Best For               |
+| Variant     | Background | Accents   | Best For               |
 | ----------- | ---------- | --------- | ---------------------- |
-| **Neon**    | `#12101a`  | 100%      | Maximum vibrancy       |
-| **Vibrant** | `#0f0c1a`  | 85%       | Balanced energy        |
-| **Soft**    | `#1a1626`  | 70%       | Extended sessions      |
-| **Glow**    | `#0a0816`  | 100%+     | Low-light environments |
-| **Dawn**    | `#faf8ff`  | Light     | Bright rooms & daytime |
+| **Neon**    | `#12101a`  | Electric  | The signature look     |
+| **Vibrant** | `#0f0c1a`  | Saturated | The purest colors      |
+| **Soft**    | `#1a1626`  | Pastel    | Extended sessions      |
+| **Glow**    | `#0a0816`  | Pure neon | Low-light environments |
+| **Dawn**    | `#faf8ff`  | Deep      | Bright rooms & daytime |
 
 ## Switching Variants
 
@@ -22,6 +22,8 @@ require("silkcircuit").setup({
 })
 ```
 
+A variant set here wins over a saved one on every start.
+
 ### At Runtime
 
 ```vim
@@ -32,16 +34,16 @@ require("silkcircuit").setup({
 :SilkCircuit dawn
 ```
 
-Your preference is automatically saved for future sessions.
+Your choice is saved for future sessions, as long as `setup()` doesn't name a variant.
 
 ## Variant Comparison
 
 ### Dark Variants
 
-All dark variants share the same semantic color mappings. Only the intensity and backgrounds differ:
+All dark variants share the same semantic color mappings. Only the exact shades and backgrounds differ:
 
-- **Neon**: Pure, saturated colors at maximum intensity
-- **Vibrant**: Slightly reduced saturation, easier on the eyes
+- **Neon**: The signature palette, electric purple and cyan
+- **Vibrant**: Magenta keywords and mint-cyan functions on a deeper background
 - **Soft**: Gentler colors for marathon coding sessions
 - **Glow**: Ultra-dark backgrounds with pure neon colors for maximum contrast
 
@@ -59,7 +61,7 @@ All dark variants share the same semantic color mappings. Only the intensity and
 
 **Neon**: When you want maximum visual impact and are working in a dark room.
 
-**Vibrant**: For everyday use with a good balance of energy and comfort.
+**Vibrant**: When you want the purest colors, with keywords and functions far apart.
 
 **Soft**: For long coding sessions, especially late at night.
 

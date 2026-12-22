@@ -28,7 +28,7 @@ cd silkcircuit
 .\install.ps1 -Variant neon
 ```
 
-Anything it overwrites is copied to `*.silkcircuit.bak` first. A config you have
+A config it overwrites is copied to `*.silkcircuit.bak` first. One you have
 linked elsewhere keeps its link, and anything inside another git repo is
 skipped, so a dotfiles repo stays yours to update. Tools that read a single file
 rather than a directory of themes (lsd, procs, Starship, Claude Code, fastfetch,
@@ -68,12 +68,12 @@ for all eight in one table, plus the ANSI contract they share.
 | [Starship](/extras/starship)       | Copy to `~/.config/starship.toml`                    |
 | [Claude Code](/extras/claude)      | Copy to `~/.claude/statusline.sh`                    |
 | [fzf](/extras/fzf)                 | `source ~/.config/fzf/silkcircuit-neon.sh`           |
-| [bat](/extras/bat)                 | `--theme=silkcircuit-neon`, then `bat cache --build` |
+| [bat](/extras/bat)                 | `bat cache --build`, then `--theme=silkcircuit-neon` |
 | [lsd](/extras/lsd)                 | `color: theme: custom`                               |
 | [procs](/extras/procs)             | Copy to `~/.config/procs/config.toml`                |
 | [fastfetch](/extras/fastfetch)     | Copy to `~/.config/fastfetch/config.jsonc`           |
 | [GNU dircolors](/extras/dircolors) | Copy to `~/.dircolors`, then evaluate `dircolors -b` |
-| [Atuin](/extras/atuin)             | `[theme] name = "silkcircuit-neon"`                  |
+| [Atuin](/extras/atuin)             | Under `[theme]`: `name = "silkcircuit-neon"`         |
 
 ## Git
 
@@ -90,6 +90,16 @@ for all eight in one table, plus the ANSI contract they share.
 | [k9s](/extras/k9s)               | `k9s.ui.skin: silkcircuit-neon`            |
 | [dmesg](/extras/dmesg)           | `~/.config/terminal-colors.d/dmesg.scheme` |
 | [COSMIC Desktop](/extras/cosmic) | Settings, Desktop, Appearance, Import      |
+
+[htop](https://htop.dev/) compiles its color schemes in, so there is no theme
+file to ship. A patched Homebrew build adds SilkCircuit Neon to the stock list:
+
+```bash
+brew unlink htop   # only if you already have it
+brew install hyperb1iss/tap/htop-silkcircuit
+```
+
+Then press F2, open Colors, pick SilkCircuit Neon, and save with F10.
 
 ## Apps
 

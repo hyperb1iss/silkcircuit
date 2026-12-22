@@ -45,12 +45,14 @@ padding: var(--sc-space-md); /* 16px */
 gap: var(--sc-space-lg); /* 24px */
 ```
 
+The scale is 4, 8, 16, 24, 32, 48 and 64px, named `--sc-space-xs` to `--sc-space-3xl`.
+
 ### Test across all variants
 
 What works in Neon may need adjustment in Dawn.
 
-```lua
--- Test each variant before shipping
+```vim
+" Test each variant before shipping
 :SilkCircuit neon
 :SilkCircuit vibrant
 :SilkCircuit soft
