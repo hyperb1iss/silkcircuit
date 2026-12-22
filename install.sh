@@ -325,6 +325,12 @@ external_git_root() {
     done
 }
 
+# Whether a theme file is there to be switched on. A dry run copies nothing, so
+# there the question is whether the copy would have gone ahead.
+theme_ready() {
+    [[ -f "$1" ]] || [[ "$DRY_RUN" == true && -z "$(external_git_root "$1")" ]]
+}
+
 safe_copy() {
     local src="$1"
     local dst="$2"
@@ -538,6 +544,19 @@ install_vscode() {
     fi
 
     local dest="${ext_dir}/silkcircuit-theme"
+    local repo_root path
+    repo_root="$(external_git_root "${dest}/package.json")"
+    # A link inside the folder can lead into a repo even when the folder does not.
+    while [[ -z "$repo_root" ]] && IFS= read -r path; do
+        [[ ! -d "$path" ]] || path="${path}/any"
+        repo_root="$(external_git_root "$path")"
+    done < <(find "${dest}/" -type l 2>/dev/null)
+    if [[ -n "$repo_root" ]]; then
+        diminfo "vscode: skipped (managed in git repo ${repo_root})"
+        diminfo "Install from the Marketplace instead"
+        SKIPPED+=("vscode")
+        return
+    fi
 
     if [[ "$DRY_RUN" == true ]]; then
         diminfo "dry-run: ${EXTRAS_DIR}/vscode/ -> ${dest}/"
@@ -545,8 +564,7 @@ install_vscode() {
         return
     fi
 
-    mkdir -p "$dest"
-    if cp -r "${EXTRAS_DIR}/vscode/." "$dest/" 2>/dev/null; then
+    if mkdir -p "$dest" 2>/dev/null && cp -r "${EXTRAS_DIR}/vscode/." "$dest/" 2>/dev/null; then
         INSTALLED+=("vscode")
         success "Installed the VS Code extension"
         diminfo "The extension is one package carrying all five themes, so --variant"
@@ -628,7 +646,9 @@ install_claude() {
     # generated script carries has to be put back after the copy.
     local target="$HOME/.claude/statusline.sh"
     if safe_copy "${EXTRAS_DIR}/claude/silkcircuit-${PRIMARY}.sh" "$target" "claude"; then
-        [[ -f "$target" ]] && chmod +x "$target" 2>/dev/null || true
+        if [[ "$DRY_RUN" != true ]]; then
+            chmod +x "$target" 2>/dev/null || true
+        fi
         success "Installed the Claude Code status line"
         diminfo "Point Claude Code at it in ~/.claude/settings.json:"
         diminfo '  "statusLine": { "type": "command", "command": "~/.claude/statusline.sh" }'
@@ -664,16 +684,17 @@ install_lsd() {
     # lsd reads exactly one file, and it has to be called colors.yaml.
     if safe_copy "${EXTRAS_DIR}/lsd/silkcircuit-${PRIMARY}.yaml" "${config_dir}/colors.yaml" "lsd"; then
         local config="${config_dir}/config.yaml"
-        if [[ "$DRY_RUN" == true ]]; then
+        # Only ever create this file. One that exists is the user's to edit, and
+        # so is a link, even a stale one: writing would follow it.
+        if [[ ! -e "$config" && ! -L "$config" && "$DRY_RUN" == true ]]; then
             diminfo "dry-run: would set color.theme to custom in ${config}"
-        elif [[ -f "$config" ]]; then
+        elif [[ -e "$config" || -L "$config" ]] ||
+            ! { printf 'color:\n  theme: custom\n' > "$config"; } 2>/dev/null; then
             if ! grep -q "theme:[[:space:]]*custom" "$config" 2>/dev/null; then
                 diminfo "Add to ${config}:"
                 diminfo "color:"
                 diminfo "  theme: custom"
             fi
-        else
-            printf 'color:\n  theme: custom\n' > "$config"
         fi
         success "Installed the lsd color file"
         single_slot_note "lsd"
@@ -724,23 +745,43 @@ install_git() {
     local includes stale
     includes="$(git config --global --get-all include.path 2>/dev/null || true)"
     stale="$(grep -E "$include_pattern" <<<"$includes" | grep -vF "silkcircuit-${PRIMARY}.gitconfig" || true)"
+
+    # The same file `git config --global` would write to.
+    local global="${GIT_CONFIG_GLOBAL:-$HOME/.gitconfig}"
+    if [[ -z "${GIT_CONFIG_GLOBAL:-}" && ! -r "$global" && -r "${XDG_CONFIG}/git/config" ]]; then
+        global="${XDG_CONFIG}/git/config"
+    fi
+
+    local repo_root reason=""
+    repo_root="$(external_git_root "$global")"
+    if [[ -n "$repo_root" ]]; then
+        reason="${global} is managed in git repo ${repo_root}"
+    elif ! theme_ready "$include"; then
+        reason="${include} is not there"
+    fi
+
     if [[ -z "$stale" ]] && grep -qF "silkcircuit-${PRIMARY}.gitconfig" <<<"$includes"; then
         success "Installed ${COPIED} Git color configs, include already in place"
+    elif [[ -n "$reason" ]]; then
+        success "Installed ${COPIED} Git color configs"
+        diminfo "git include: skipped (${reason})"
+        SKIPPED+=("git:include")
     elif [[ "$DRY_RUN" == true ]]; then
         if [[ -n "$stale" ]]; then
             success "Installed ${COPIED} Git color configs (dry-run: would swap the include to ${PRIMARY})"
         else
             success "Installed ${COPIED} Git color configs (dry-run: would add the include)"
         fi
-    else
+    elif { [[ -z "$stale" ]] || git config --global --unset-all include.path "$include_pattern" 2>/dev/null; } &&
+        git config --global --add include.path "$include" 2>/dev/null; then
         if [[ -n "$stale" ]]; then
-            git config --global --unset-all include.path "$include_pattern"
-            git config --global --add include.path "$include"
             success "Installed ${COPIED} Git color configs and swapped the include to ${PRIMARY}"
         else
-            git config --global --add include.path "$include"
             success "Installed ${COPIED} Git color configs and added the include"
         fi
+    else
+        fail "git: could not change ${global}"
+        FAILED+=("git:include")
     fi
 
     diminfo "Include: git config --global --add include.path ${include}"
@@ -1048,7 +1089,7 @@ install_k9s() {
     repo_root="$(external_git_root "$config")"
     if [[ -n "$repo_root" ]]; then
         reason="managed in git repo ${repo_root}"
-    elif [[ "$DRY_RUN" != true && ! -f "${k9s_dir}/skins/${skin}.yaml" ]]; then
+    elif ! theme_ready "${k9s_dir}/skins/${skin}.yaml"; then
         reason="${skin} is not in ${k9s_dir}/skins"
     fi
 
@@ -1134,7 +1175,7 @@ install_slack() {
     local source_file="${EXTRAS_DIR}/slack/silkcircuit-${PRIMARY}.txt"
     local colors=""
     if [[ -f "$source_file" ]]; then
-        colors="$(grep -oE '^#[0-9a-fA-F]{6}(,#[0-9a-fA-F]{6}){9}$' "$source_file" | tail -1)"
+        colors="$(grep -oE '^#[0-9a-fA-F]{6}(,#[0-9a-fA-F]{6}){9}$' "$source_file" | tail -1)" || true
     fi
     if [[ -n "$colors" ]]; then
         diminfo "$colors"
