@@ -166,6 +166,33 @@ local FILLS = {
   UfoPreviewThumb = true,
 }
 
+local VSCODE_STACKS = {
+  { "editor.lineHighlightBackground" },
+  { "editor.selectionBackground" },
+  { "editor.selectionHighlightBackground" },
+  { "editor.wordHighlightBackground" },
+  { "editor.wordHighlightStrongBackground" },
+  { "editor.findMatchBackground" },
+  { "editor.findMatchHighlightBackground" },
+  { "diffEditor.insertedLineBackground" },
+  { "diffEditor.insertedLineBackground", "diffEditor.insertedTextBackground" },
+  { "diffEditor.removedLineBackground" },
+  { "diffEditor.removedLineBackground", "diffEditor.removedTextBackground" },
+  { "merge.currentHeaderBackground" },
+  { "merge.currentContentBackground" },
+  { "merge.incomingHeaderBackground" },
+  { "merge.incomingContentBackground" },
+}
+
+-- "#rrggbbaa" painted over an opaque base. Six digits means opaque.
+local function composite(value, base)
+  local rgb, alpha = value:match("^(#%x%x%x%x%x%x)(%x?%x?)$")
+  if alpha == "" then
+    return rgb
+  end
+  return require("silkcircuit.utils.colors").blend(rgb, base, tonumber(alpha, 16) / 255)
+end
+
 local function colors_for(variant)
   H.reset_modules()
   return require("silkcircuit.variants").get_colors(variant)
@@ -324,6 +351,38 @@ describe("contrast", function()
         variant .. ": found no background-only groups, so this checks nothing"
       )
       H.empty(unreadable, variant .. ": syntax drops under 4.5:1 on these backgrounds")
+    end)
+
+    -- VS Code draws several of these at once: a changed word sits on a changed
+    -- line, which sits on the page. Each entry is one stack, bottom layer
+    -- first, and the code on top of it has to clear AA.
+    it(variant .. " keeps VS Code syntax readable under every editor highlight", function()
+      H.reset_modules()
+      local colors = require("silkcircuit.extra").colors(variant)
+      local theme = vim.json.decode(require("silkcircuit.extra.vscode").generate(colors))
+      local inks = { fg = theme.colors["editor.foreground"] }
+      for _, token in ipairs(theme.tokenColors) do
+        local value = token.settings.foreground
+        if value then
+          inks[value] = value
+        end
+      end
+
+      local unreadable = {}
+      for _, stack in ipairs(VSCODE_STACKS) do
+        local surface = theme.colors["editor.background"]
+        for _, layer in ipairs(stack) do
+          local value = theme.colors[layer]
+          H.ok(value, variant .. ": VS Code falls back to its own colour for " .. layer)
+          surface = composite(value, surface)
+        end
+        local low, key = worst({ under = surface }, vim.tbl_keys(inks), { "under" }, inks)
+        if low < 4.5 then
+          unreadable[#unreadable + 1] =
+            string.format("%s: %s is %.2f:1", stack[#stack], inks[key], low)
+        end
+      end
+      H.empty(unreadable, variant .. ": VS Code syntax drops under 4.5:1")
     end)
 
     it(variant .. " keeps the divider off every surface it separates", function()
