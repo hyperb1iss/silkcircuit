@@ -619,9 +619,16 @@ install_astronvim() {
         return
     fi
 
+    # This one turns off AstroNvim's own statusline, so it is only kept up to
+    # date for people who have already chosen it.
+    local optional="lualine-max-effect.lua"
     local count=0 f name
     for f in "${EXTRAS_DIR}/astronvim/plugins/"*.lua; do
         name=$(basename "$f")
+        if [[ "$name" == "$optional" && ! -e "${dest}/${name}" ]]; then
+            diminfo "Optional: copy extras/astronvim/plugins/${name} for a lualine statusline"
+            continue
+        fi
         if safe_copy "$f" "${dest}/${name}" "astronvim:${name}"; then
             count=$((count + 1))
         fi

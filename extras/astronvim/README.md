@@ -93,9 +93,9 @@ This gives you:
 - 💜 **Active LSP clients** and diagnostics
 
 **Note**: This replaces AstroNvim's default statusline entirely, and with it
-the heirline buffer tabline. `./install.sh` copies it along with the other
-three, so delete it and restart if you want Heirline back. Sections a, b, y and
-z are painted by the lualine theme, so components placed there inherit the
+the heirline buffer tabline. `./install.sh` leaves it to you, and only updates it
+once it is there. Delete it and restart if you want Heirline back. Sections a, b,
+y and z are painted by the lualine theme, so components placed there inherit the
 section colors; keep neon foregrounds in section c where the background is dark.
 
 ## 🛠️ Customization
@@ -199,7 +199,8 @@ require("silkcircuit").setup({
 For the complete experience, use the matching terminal themes. Create the
 `themes` folder first if it isn't there:
 
-- **Warp**: `cp extras/warp/silkcircuit-*.yaml ~/.warp/themes/`
+- **Warp**: `cp extras/warp/silkcircuit-*.yaml ~/.warp/themes/`, or
+  `~/.local/share/warp-terminal/themes/` on Linux
 - **Alacritty**: `cp extras/alacritty/silkcircuit-*.toml ~/.config/alacritty/themes/`
 - **Kitty**: `cp extras/kitty/silkcircuit-*.conf ~/.config/kitty/themes/`
 
