@@ -71,7 +71,7 @@ local components = {
   -- LSP status with spinning animation
   lsp = {
     function()
-      local clients = vim.lsp.get_active_clients()
+      local clients = vim.lsp.get_clients({ bufnr = 0 })
       if #clients == 0 then
         return ""
       end
@@ -84,7 +84,7 @@ local components = {
       return " " .. table.concat(names, ", ")
     end,
     cond = function()
-      return #vim.lsp.get_active_clients() > 0
+      return #vim.lsp.get_clients({ bufnr = 0 }) > 0
     end,
   },
 
