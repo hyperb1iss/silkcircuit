@@ -242,6 +242,16 @@ describe("extras generator", function()
           string.format("Starship %s is missing symbol %s", variant, symbol)
         )
       end
+
+      -- Starship drops a style whose colour it cannot resolve, without a word.
+      local styles, palette = content:match("^(.*)%[palettes%.silkcircuit%]\n(.*)$")
+      H.ok(palette, "Starship " .. variant .. " has no palette table")
+      for name in styles:gmatch("[fb]g:([%w_]+)") do
+        H.ok(
+          ("\n" .. palette):find("\n" .. name .. " = ", 1, true),
+          string.format("Starship %s uses %s, which its palette does not name", variant, name)
+        )
+      end
     end
 
     local neon = table.concat(H.read_lines(root .. "/extras/starship/silkcircuit-neon.toml"), "\n")
