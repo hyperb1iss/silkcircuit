@@ -1,18 +1,25 @@
 import { defineConfig } from 'vitepress';
+import dawn from '../../extras/vscode/themes/silkcircuit-dawn.json';
+import neon from '../../extras/vscode/themes/silkcircuit-neon.json';
+
+const description =
+  'A vibrant cyberpunk color system for Neovim, VS Code, Chrome, terminals, and 20+ tools';
+const site = 'https://hyperb1iss.github.io/silkcircuit/';
 
 export default defineConfig({
   title: 'SilkCircuit',
-  description: 'A vibrant cyberpunk color system for Neovim, VS Code, terminals, browsers, and 30 CLI tools',
+  description,
 
   base: '/silkcircuit/',
 
   head: [
     ['link', { rel: 'icon', href: '/silkcircuit/favicon.svg' }],
     ['meta', { name: 'theme-color', content: '#e135ff' }],
-    ['meta', { name: 'og:type', content: 'website' }],
-    ['meta', { name: 'og:title', content: 'SilkCircuit - Electric Meets Elegant' }],
-    ['meta', { name: 'og:description', content: 'A vibrant cyberpunk color system for Neovim, VS Code, terminals, browsers, and 30 CLI tools. WCAG AA compliant with 5 variants.' }],
-    ['meta', { name: 'og:image', content: '/silkcircuit/og-image.png' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:title', content: 'SilkCircuit - Electric Meets Elegant' }],
+    ['meta', { property: 'og:description', content: `${description}. Five variants, tested for WCAG AA contrast.` }],
+    ['meta', { property: 'og:url', content: site }],
+    ['meta', { property: 'og:image', content: `${site}og-image.png` }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
 
@@ -118,6 +125,7 @@ export default defineConfig({
             { text: 'fzf', link: '/extras/fzf' },
             { text: 'bat', link: '/extras/bat' },
             { text: 'lsd', link: '/extras/lsd' },
+            { text: 'dircolors', link: '/extras/dircolors' },
             { text: 'procs', link: '/extras/procs' },
             { text: 'fastfetch', link: '/extras/fastfetch' },
             { text: 'Atuin', link: '/extras/atuin' },
@@ -181,10 +189,7 @@ export default defineConfig({
   },
 
   markdown: {
-    theme: {
-      light: 'github-light',
-      dark: 'one-dark-pro'
-    },
+    theme: { light: dawn, dark: neon },
     lineNumbers: true
   }
 });

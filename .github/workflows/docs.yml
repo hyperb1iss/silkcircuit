@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      # the site's code blocks are drawn with these
+      - "extras/vscode/themes/**"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
 
