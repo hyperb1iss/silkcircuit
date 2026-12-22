@@ -31,6 +31,8 @@ end
 -- Save preferences to disk
 function M.save(prefs)
   local file_path = get_preferences_file()
+  -- mkdir raises when it fails. Opening the file fails too, and reports it.
+  pcall(vim.fn.mkdir, vim.fs.dirname(file_path), "p")
   local file = io.open(file_path, "w")
   if not file then
     vim.notify("Failed to save SilkCircuit preferences", vim.log.levels.ERROR)
