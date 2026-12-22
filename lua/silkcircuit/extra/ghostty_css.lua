@@ -11,7 +11,7 @@ local TEMPLATE = [[
 @define-color sc_fg ${fg};
 @define-color sc_fg_muted ${fg_dark};
 @define-color sc_accent ${purple};
-@define-color sc_accent_hover ${pink_bright};
+@define-color sc_accent_hover ${accent_hover};
 @define-color sc_cyan ${cyan};
 @define-color sc_green ${green};
 @define-color sc_red ${red};
