@@ -66,6 +66,32 @@ describe("extras generator", function()
     vim.fn.delete(root, "rf")
   end)
 
+  it("paints VS Code control flow like every other keyword", function()
+    for _, variant in ipairs(H.variants) do
+      local colors = require("silkcircuit.extra").colors(variant)
+      local theme = vim.json.decode(require("silkcircuit.extra.vscode").generate(colors))
+      -- The @ of a Sass @include and the # of a C #include go with their word.
+      for _, name in ipairs({
+        "keyword.control.flow",
+        "punctuation.definition.keyword.scss",
+        "punctuation.definition.directive.c",
+      }) do
+        -- The longest scope that starts the token's own wins, as in TextMate.
+        local longest, painted = "", nil
+        for _, token in ipairs(theme.tokenColors) do
+          local scopes = type(token.scope) == "table" and token.scope or { token.scope }
+          for _, scope in ipairs(scopes) do
+            H.ok(not scope:find(" keyword.control", 1, true), scope .. " has a color of its own")
+            if vim.startswith(name .. ".", scope .. ".") and #scope > #longest then
+              longest, painted = scope, token.settings.foreground
+            end
+          end
+        end
+        H.eq(painted, colors.keyword, variant .. ": " .. name .. " is not the keyword color")
+      end
+    end
+  end)
+
   -- The status line is a bash script, so the only proof it works is running
   -- it. A payload shaped like Claude Code's goes in and a single line with
   -- the model, the context reading, and the branch has to come out, on every
