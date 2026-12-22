@@ -2,6 +2,7 @@
 -- Place this in your ~/.config/nvim/lua/community.lua
 
 return {
+  "AstroNvim/astrocommunity",
   { import = "astrocommunity.pack.lua" },
   { import = "astrocommunity.pack.typescript" },
 
