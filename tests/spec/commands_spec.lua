@@ -67,6 +67,28 @@ describe("commands", function()
     run("SilkCircuit")
   end)
 
+  it("glow mode stays readable in every variant", function()
+    local utils = require("silkcircuit.utils.colors")
+    local faint = {}
+    for _, variant in ipairs(H.variants) do
+      H.load_full(variant)
+      H.quiet(function()
+        require("silkcircuit.glow").enable()
+      end)
+      local bg = H.hex(H.get_hl("Normal").bg)
+      for _, group in ipairs({ "Function", "Keyword", "String", "Type", "@punctuation.bracket" }) do
+        local ratio = utils.get_contrast_ratio(H.hex(H.get_hl(group).fg), bg)
+        if ratio < 4.5 then
+          faint[#faint + 1] = string.format("%s %s is %.2f:1", variant, group, ratio)
+        end
+      end
+      H.quiet(function()
+        require("silkcircuit.glow").disable()
+      end)
+    end
+    H.empty(faint, "glow mode drops text under 4.5:1")
+  end)
+
   it(":SilkCircuitGlow toggles on and back off", function()
     load_theme()
     run("SilkCircuitGlow")
