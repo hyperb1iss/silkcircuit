@@ -27,9 +27,9 @@ Each variant directory contains:
 silkcircuit-{variant}/
 ├── manifest.json           # Chrome theme (24 colors, 9 tab groups, NTP image)
 ├── images/
-│   ├── frame.png           # Window frame
+│   ├── frame.png           # Not used by the manifest
 │   ├── ntp_background.png  # Circuit-trace pattern (1920x1080)
-│   ├── tab_background.png  # Background tabs
+│   ├── tab_background.png  # Not used by the manifest
 │   └── toolbar.png         # Toolbar gradient
 ├── devtools-theme.css      # Modern DevTools theme (CM6 + --sys-color-*)
 └── chrome-pages.css        # Chrome internal pages (--cr-* overrides)
@@ -63,7 +63,7 @@ Chrome 131 removed the DevTools setting that let extensions load custom styleshe
 
 Themes `chrome://settings`, extensions, downloads, history, bookmarks, and flags via `--cr-*` custom property overrides.
 
-Setup: Chrome keeps extensions off its own pages, so [Stylus](https://chromewebstore.google.com/detail/stylus/clngdbkpkpeebahjckkjfobafhncgmne) from the store cannot apply this file. It takes a Chrome flag and a copy of Stylus you build yourself, following [the Stylus guide](https://github.com/openstyles/stylus/discussions/1768). That guide is from an older Stylus, so its last step differs: build with `pnpm build-chrome-mv3`. We have not tested the result. Then create a style and import the CSS, which already names the pages it covers.
+Setup: Chrome keeps extensions off its own pages, so [Stylus](https://chromewebstore.google.com/detail/stylus/clngdbkpkpeebahjckkjfobafhncgmne) from the store cannot apply this file. It takes a Chrome flag and a copy of Stylus you build yourself, following [the Stylus guide](https://github.com/openstyles/stylus/discussions/1768). That guide is from an older Stylus, and its build command is gone: use `pnpm build-chrome-mv3`. We have not tested the result. Then create a style and import the CSS, which already names the pages it covers.
 
 ## Regenerating
 

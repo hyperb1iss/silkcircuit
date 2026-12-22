@@ -38,7 +38,7 @@ Each variant includes a `chrome-pages.css` for theming `chrome://settings`, `chr
 
 Chrome keeps extensions off its own pages, so [Stylus](https://chromewebstore.google.com/detail/stylus/clngdbkpkpeebahjckkjfobafhncgmne) from the store cannot apply it as is.
 
-1. Follow [the Stylus guide](https://github.com/openstyles/stylus/discussions/1768) to turn on the Chrome flag and build a copy of Stylus that can reach `chrome://` pages. That guide is from an older Stylus, so its last step differs: build with `pnpm build-chrome-mv3`. We have not tested the result.
+1. Follow [the Stylus guide](https://github.com/openstyles/stylus/discussions/1768) to turn on the Chrome flag and build a copy of Stylus that can reach `chrome://` pages. That guide is from an older Stylus, and its build command is gone: use `pnpm build-chrome-mv3`. We have not tested the result.
 2. Click the Stylus icon → "Manage"
 3. Create new style → import `chrome-pages.css` from your variant, which already names the pages it covers
 

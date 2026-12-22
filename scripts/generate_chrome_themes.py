@@ -254,8 +254,8 @@ def generate_devtools_css(variant_key, v):
  * Targets Chrome DevTools (2025+) using modern CSS custom properties.
  * Uses --sys-color-* tokens and .token-* classes (CodeMirror 6).
  *
- * Setup: DevTools > Settings > Experiments > "Allow extensions to load
- * custom stylesheets", then load via a DevTools theme extension.
+ * Chrome 131 removed the experiment that let extensions load stylesheets
+ * into DevTools, so current Chrome has no supported way to apply this file.
  */
 
 /* ── Core surfaces ──────────────────────────────────────────────────── */
@@ -662,7 +662,8 @@ def generate_chrome_pages_css(variant_key, v):
     return f"""/* SilkCircuit {variant_key.title()} — Chrome Internal Pages Theme
  *
  * Themes chrome://settings, extensions, downloads, history, bookmarks, flags.
- * Install via Stylus extension with URL pattern: chrome://*
+ * Chrome keeps extensions off these pages. extras/chrome-theme/README.md has
+ * the Chrome flag and the Stylus build this file needs.
  *
  * Targets Chrome's --cr-* custom properties which cascade into Shadow DOM
  * components (cr-button, cr-toggle, cr-input, cr-toolbar, etc).

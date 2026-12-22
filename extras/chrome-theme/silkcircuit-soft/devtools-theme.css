@@ -3,8 +3,8 @@
  * Targets Chrome DevTools (2025+) using modern CSS custom properties.
  * Uses --sys-color-* tokens and .token-* classes (CodeMirror 6).
  *
- * Setup: DevTools > Settings > Experiments > "Allow extensions to load
- * custom stylesheets", then load via a DevTools theme extension.
+ * Chrome 131 removed the experiment that let extensions load stylesheets
+ * into DevTools, so current Chrome has no supported way to apply this file.
  */
 
 /* ── Core surfaces ──────────────────────────────────────────────────── */
