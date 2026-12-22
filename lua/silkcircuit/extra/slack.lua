@@ -26,9 +26,9 @@ function M.generate(colors)
   local extra = require("silkcircuit.extra")
 
   local lines = {
-    "Slack → Preferences → Themes → Create a custom theme, then paste the",
-    "last line of this file into the color box. Setting the ten slots by",
-    "hand works too:",
+    "Slack → Preferences → Appearance → Custom theme → Import theme → Paste",
+    "your legacy theme colors, then paste the last line of this file. The",
+    "ten colors in it, in order:",
     "",
   }
 

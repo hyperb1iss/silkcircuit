@@ -28,7 +28,8 @@ that is the `config.yml` to use above.
 The environment variable `LG_CONFIG_FILE` takes the same comma-separated list,
 so this works as an alias or an export too.
 
-The installer copies the files and prints that command: `./install.sh`.
+The installer asks lazygit for that folder, copies the files there and prints
+the command to load one: `./install.sh`.
 
 ## Colors only
 

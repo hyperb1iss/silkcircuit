@@ -18,9 +18,8 @@ param(
 Set-StrictMode -Version 3.0
 $ErrorActionPreference = "Stop"
 
-# Every external command this script runs is a query, and a nonzero exit is a
-# legitimate answer from all of them: git config on an unset key, git rev-parse
-# outside a repo, k9s info without a config. With
+# A nonzero exit is an answer this script reads for itself: git config on an
+# unset key, git rev-parse outside a repo, k9s info without a config. With
 # $PSNativeCommandUseErrorActionPreference opted in, ErrorActionPreference of
 # Stop would turn each of those answers into a fatal error mid-install.
 $PSNativeCommandUseErrorActionPreference = $false
@@ -959,7 +958,7 @@ function Detect-All {
     Add-Detection "procs" "procs" (
         (Test-Command "procs") -or
         (Test-AnyPath @(
-            (Join-PathParts $script:AppData "procs"),
+            (Join-PathParts $script:AppData "dalance" "procs"),
             (Join-PathParts $script:HomeConfig "procs")
         ))
     )
@@ -975,8 +974,8 @@ function Detect-All {
     Add-Detection "lazygit" "lazygit" (
         (Test-Command "lazygit") -or
         (Test-AnyPath @(
-            (Join-PathParts $script:AppData "lazygit"),
-            (Join-PathParts $script:HomeConfig "lazygit")
+            (Join-PathParts $script:LocalAppData "lazygit"),
+            (Join-PathParts $script:AppData "lazygit")
         ))
     )
 
@@ -1177,7 +1176,7 @@ function Install-Fzf {
     $profileLine = Join-Path $targetDir "silkcircuit-$script:Primary.ps1"
     Write-Success "Installed $count fzf color sets"
     Write-Dim "Add to your profile: . `"$profileLine`""
-    Write-Dim "Needs fzf 0.52 or newer for the selected-* and border color names"
+    Write-Dim "Needs fzf 0.52 or newer. Older ones stop on a color name they do not know"
 }
 
 function Install-Git {
@@ -1203,10 +1202,18 @@ function Install-Git {
     }
 
     # The same file `git config --global` would write to. Git follows HOME when
-    # it is set, and passes over a ~/.gitconfig it cannot read.
+    # it is set, then a home drive that is there and is not System32, then the
+    # profile, and passes over a ~/.gitconfig it cannot read.
     $global = $env:GIT_CONFIG_GLOBAL
     if (-not $global) {
-        $gitHome = if ($env:HOME) { $env:HOME } else { $script:HomeDir }
+        $gitHome = $script:HomeDir
+        $homeDrive = if ($env:HOMEDRIVE -and $env:HOMEPATH) { "$env:HOMEDRIVE$env:HOMEPATH" } else { $null }
+        if ($env:HOME) {
+            $gitHome = $env:HOME
+        } elseif ($homeDrive -and (Test-Path -LiteralPath $homeDrive -PathType Container) -and
+            (Normalize-Path $homeDrive) -ne (Normalize-Path ([Environment]::SystemDirectory))) {
+            $gitHome = $homeDrive
+        }
         $global = Join-Path $gitHome ".gitconfig"
         $xdgHome = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $gitHome ".config" }
         $xdgConfig = Join-PathParts $xdgHome "git" "config"
@@ -1373,25 +1380,41 @@ function Install-Lsd {
 function Install-Procs {
     Write-Host "$script:Purple$script:Bold  >> procs$script:Reset"
 
-    $target = Join-PathParts $script:AppData "procs" "config.toml"
+    # procs looks here on every platform. Its Windows folder is
+    # AppData\Roaming\dalance\procs\config, which wins while a file is there.
+    $target = Join-PathParts $script:HomeConfig "procs" "config.toml"
     $source = Join-PathParts $script:ExtrasDir "procs" "silkcircuit-$script:Primary.toml"
     if (Copy-SilkFile $source $target "procs") {
         Write-Success "Installed the procs config"
         Write-SingleSlotNote "procs"
+        foreach ($other in @(
+            (Join-Path $script:HomeDir ".procs.toml"),
+            (Join-PathParts $script:AppData "dalance" "procs" "config" "config.toml")
+        )) {
+            if (Test-Path -LiteralPath $other) {
+                Write-Dim "procs reads $other instead while that file exists"
+            }
+        }
     }
 }
 
 function Install-Atuin {
     Write-Host "$script:Purple$script:Bold  >> Atuin$script:Reset"
 
-    $themeDir = Join-Path (Resolve-ToolDir @(
-        (Join-PathParts $script:AppData "atuin"),
-        (Join-PathParts $script:HomeConfig "atuin")
-    ) (Join-PathParts $script:HomeConfig "atuin")) "themes"
+    # Atuin 18.24 moved to ~/.atuin, and only reads themes from the old folder
+    # while the new one is missing.
+    $themeDir = Join-PathParts $script:HomeDir ".atuin" "themes"
+    if (-not (Test-Path -LiteralPath $themeDir)) {
+        $themeDir = Join-Path (Resolve-ToolDir @(
+            (Join-PathParts $script:AppData "atuin"),
+            (Join-PathParts $script:HomeConfig "atuin")
+        ) (Join-PathParts $script:HomeConfig "atuin")) "themes"
+    }
     $count = Copy-SilkVariants (Join-Path $script:ExtrasDir "atuin") $themeDir "atuin" "silkcircuit-@.toml"
 
     Write-Success "Installed $count Atuin themes"
     Write-Dim "In the atuin config.toml, under [theme]: name = `"silkcircuit-$script:Primary`""
+    Write-Dim "Needs Atuin 18.18 or newer"
 }
 
 function Install-Herdr {
@@ -1415,16 +1438,23 @@ function Install-Herdr {
 function Install-Lazygit {
     Write-Host "$script:Purple$script:Bold  >> lazygit$script:Reset"
 
-    $configDir = Resolve-ToolDir @(
-        (Join-PathParts $script:AppData "lazygit"),
-        (Join-PathParts $script:HomeConfig "lazygit")
-    ) (Join-PathParts $script:AppData "lazygit")
+    # lazygit picks its folder per platform, so ask it.
+    $configDir = if (Test-Command "lazygit") { & lazygit --print-config-dir } else { $null }
+    if (-not $configDir) {
+        $configDir = Resolve-ToolDir @(
+            (Join-PathParts $script:LocalAppData "lazygit"),
+            (Join-PathParts $script:AppData "lazygit")
+        ) (Join-PathParts $script:LocalAppData "lazygit")
+    }
     $count = Copy-SilkVariants (Join-Path $script:ExtrasDir "lazygit") $configDir "lazygit" "silkcircuit-@.yml"
 
     $theme = Join-Path $configDir "silkcircuit-$script:Primary.yml"
     Write-Success "Installed $count lazygit themes"
-    Write-Dim "Merge the gui.theme block into your lazygit config.yml, or load both:"
-    Write-Dim "lazygit --use-config-file `"$(Join-Path $configDir 'config.yml'),$theme`""
+    # lazygit refuses to start when a file it is given is missing.
+    $config = Join-Path $configDir "config.yml"
+    $files = if (Test-Path -LiteralPath $config) { "$config,$theme" } else { $theme }
+    Write-Dim "Merge the gui.theme block into $config, or load it alongside:"
+    Write-Dim "lazygit --use-config-file `"$files`""
 }
 
 function Install-Fastfetch {
@@ -1510,7 +1540,8 @@ function Install-Slack {
     $count = Copy-SilkVariants $sourceDir $targetDir "slack" "silkcircuit-@.txt"
 
     Write-Success "Staged $count Slack themes"
-    Write-Dim "Preferences -> Themes -> Create a custom theme, then paste this line:"
+    Write-Dim "Preferences -> Appearance -> Custom theme -> Import theme ->"
+    Write-Dim "Paste your legacy theme colors, then paste this line:"
 
     # The line to paste is ten hex colors, so it starts with "#" exactly like
     # the comments above it. Match its shape rather than filtering comments out.

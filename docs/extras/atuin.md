@@ -26,8 +26,8 @@ folder, copy the files there instead.
 Needs Atuin 18.18 or newer. Older releases do not know the `Syntax` colors these
 files set, and skip the whole theme.
 
-The installer copies the files and prints the line to add: `./install.sh`, or
-`./install.sh --variant neon` for just that one.
+The installer picks the right folder, copies the files and prints the line to
+add: `./install.sh`, or `./install.sh --variant neon` for just that one.
 
 ## Files
 
