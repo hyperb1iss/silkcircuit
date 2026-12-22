@@ -249,6 +249,31 @@ function Show-Banner {
     Write-Host ""
 }
 
+# Runs a command line tool. Windows PowerShell reads what one prints in the
+# console's own code page, which garbles a path with an accent in it, and stops
+# the script over a redirected error line. There is no console in the ISE.
+function Invoke-Tool {
+    param([scriptblock]$Command)
+
+    $ErrorActionPreference = "Continue"
+    $encoding = $null
+    try {
+        $encoding = [Console]::OutputEncoding
+        [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
+    } catch {
+        $encoding = $null
+    }
+    # A tool that cannot start sets no exit code, and must not keep the last one.
+    $global:LASTEXITCODE = 1
+    try {
+        & $Command
+    } finally {
+        if ($encoding) {
+            [Console]::OutputEncoding = $encoding
+        }
+    }
+}
+
 function Test-Command {
     param([string]$Name)
     return $null -ne (Get-Command $Name -ErrorAction SilentlyContinue)
@@ -316,14 +341,7 @@ function Get-GitRoot {
         return $null
     }
 
-    $oldErrorActionPreference = $ErrorActionPreference
-    $ErrorActionPreference = "SilentlyContinue"
-    try {
-        $root = & git -C $candidate rev-parse --show-toplevel 2>$null
-    } finally {
-        $ErrorActionPreference = $oldErrorActionPreference
-    }
-
+    $root = Invoke-Tool { & git -C $candidate rev-parse --show-toplevel 2>$null }
     if ($LASTEXITCODE -eq 0 -and $root) {
         return [System.IO.Path]::GetFullPath(($root | Select-Object -First 1))
     }
@@ -546,7 +564,7 @@ function Test-AstroNvim {
 
 function Get-K9sConfigDir {
     if (Test-Command "k9s") {
-        $info = & k9s info 2>$null
+        $info = Invoke-Tool { & k9s info 2>$null }
         foreach ($line in $info) {
             $plain = $line -replace "$script:Esc\[[0-9;]*m", ""
             if ($plain -match "^\s*Config:\s*(.+)$") {
@@ -1190,7 +1208,7 @@ function Install-Git {
     # colors. Switching variants swaps the include instead.
     $target = Join-Path $targetDir "silkcircuit-$script:Primary.gitconfig"
     $includePattern = 'silkcircuit-[a-z]+\.gitconfig$'
-    $includes = @(& git config --global --get-all include.path 2>$null)
+    $includes = @(Invoke-Tool { & git config --global --get-all include.path 2>$null })
     $alreadyIncluded = $false
     $stale = @()
     foreach ($include in $includes) {
@@ -1245,11 +1263,11 @@ function Install-Git {
     } else {
         $changed = $true
         if ($stale.Count -gt 0) {
-            & git config --global --unset-all include.path $includePattern
+            Invoke-Tool { & git config --global --unset-all include.path $includePattern }
             $changed = $LASTEXITCODE -eq 0
         }
         if ($changed) {
-            & git config --global --add include.path $target
+            Invoke-Tool { & git config --global --add include.path $target }
             $changed = $LASTEXITCODE -eq 0
         }
 
@@ -1319,7 +1337,7 @@ function Install-Bat {
     # be on PATH. Ask it only when it is there.
     $configDir = $null
     if (Test-Command "bat") {
-        $configDir = (& bat --config-dir 2>$null | Select-Object -First 1)
+        $configDir = Invoke-Tool { & bat --config-dir 2>$null } | Select-Object -First 1
     }
     if (-not $configDir) {
         $configDir = Join-Path $script:AppData "bat"
@@ -1329,7 +1347,7 @@ function Install-Bat {
     $count = Copy-SilkVariants (Join-Path $script:ExtrasDir "bat") $themeDir "bat" "silkcircuit-@.tmTheme"
 
     if (-not $DryRun -and (Test-Command "bat")) {
-        & bat cache --build *> $null
+        Invoke-Tool { & bat cache --build *> $null }
     }
 
     Write-Success "Installed $count bat themes"
@@ -1439,7 +1457,7 @@ function Install-Lazygit {
     Write-Host "$script:Purple$script:Bold  >> lazygit$script:Reset"
 
     # lazygit picks its folder per platform, so ask it.
-    $configDir = if (Test-Command "lazygit") { & lazygit --print-config-dir } else { $null }
+    $configDir = if (Test-Command "lazygit") { Invoke-Tool { & lazygit --print-config-dir } } else { $null }
     if (-not $configDir) {
         $configDir = Resolve-ToolDir @(
             (Join-PathParts $script:LocalAppData "lazygit"),
@@ -1518,7 +1536,7 @@ function Install-VSCode {
     }
 
     # Without --force, an older copy stays and the exit code still says it worked.
-    & $cli --install-extension $id --force | Out-Null
+    Invoke-Tool { & $cli --install-extension $id --force | Out-Null }
     if ($LASTEXITCODE -eq 0) {
         [void]$script:Installed.Add("vscode")
         Write-Success "Installed the VS Code extension"
