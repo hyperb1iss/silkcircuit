@@ -11,10 +11,10 @@ local silkcircuit = {}
 -- Normal mode - Purple with vibrant accent
 silkcircuit.normal = {
   a = { bg = colors.glow_purple, fg = colors.bg, gui = "bold" },
-  b = { bg = colors.purple_dark, fg = colors.fg_light, gui = "bold" },
+  b = { bg = colors.purple_dark, fg = colors.bg, gui = "bold" },
   c = { bg = colors.bg_highlight, fg = colors.fg_dark },
   x = { bg = colors.bg_highlight, fg = colors.purple },
-  y = { bg = colors.purple_dark, fg = colors.fg_light, gui = "bold" },
+  y = { bg = colors.purple_dark, fg = colors.bg, gui = "bold" },
   z = { bg = colors.glow_purple, fg = colors.bg, gui = "bold" },
 }
 
@@ -50,12 +50,12 @@ silkcircuit.replace = {
 
 -- Command mode - Deep purple accent
 silkcircuit.command = {
-  a = { bg = colors.purple_dark, fg = colors.fg_light, gui = "bold" },
+  a = { bg = colors.purple_dark, fg = colors.bg, gui = "bold" },
   b = { bg = colors.glow_purple, fg = colors.bg, gui = "bold" },
   c = { bg = colors.bg_highlight, fg = colors.fg_dark },
   x = { bg = colors.bg_highlight, fg = colors.purple_dark },
   y = { bg = colors.glow_purple, fg = colors.bg, gui = "bold" },
-  z = { bg = colors.purple_dark, fg = colors.fg_light, gui = "bold" },
+  z = { bg = colors.purple_dark, fg = colors.bg, gui = "bold" },
 }
 
 -- Terminal mode - Green highlight
