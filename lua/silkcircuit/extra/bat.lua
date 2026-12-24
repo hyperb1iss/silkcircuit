@@ -293,10 +293,10 @@ local TEMPLATE = [[
 			<string>invalid</string>
 			<key>settings</key>
 			<dict>
-				<key>background</key>
-				<string>${red}</string>
+				<key>fontStyle</key>
+				<string>underline</string>
 				<key>foreground</key>
-				<string>${bg}</string>
+				<string>${red}</string>
 			</dict>
 		</dict>
 		<dict>
@@ -306,10 +306,10 @@ local TEMPLATE = [[
 			<string>invalid.deprecated</string>
 			<key>settings</key>
 			<dict>
-				<key>background</key>
-				<string>${orange}</string>
+				<key>fontStyle</key>
+				<string>underline</string>
 				<key>foreground</key>
-				<string>${bg}</string>
+				<string>${orange}</string>
 			</dict>
 		</dict>
 		<dict>
@@ -562,10 +562,10 @@ local TEMPLATE = [[
 			<string>invalid.illegal</string>
 			<key>settings</key>
 			<dict>
-				<key>background</key>
-				<string>${red_dark}</string>
+				<key>fontStyle</key>
+				<string>underline</string>
 				<key>foreground</key>
-				<string>${bg}</string>
+				<string>${red_dark}</string>
 			</dict>
 		</dict>
 	</array>
