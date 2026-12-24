@@ -251,6 +251,36 @@ describe("extras generator", function()
     end
   end)
 
+  -- What delta paints behind changed words when a style says `auto`.
+  local DELTA_EMPH = {
+    dark = { minus = "#901011", plus = "#006000" },
+    light = { minus = "#ffc0c0", plus = "#a0efa0" },
+  }
+
+  it("keeps delta's changed lines and words readable", function()
+    H.reset_modules()
+    local extra = require("silkcircuit.extra")
+    local color_utils = require("silkcircuit.utils.colors")
+    for _, variant in ipairs(extra.variants) do
+      local colors = extra.colors(variant)
+      local content = require("silkcircuit.extra.git").generate(colors)
+      local surfaces = { minus = colors.diff_delete, plus = colors.diff_add }
+      for side, surface in pairs(surfaces) do
+        local line = content:match("\n\t" .. side .. '%-style = "([^"]+)"')
+        H.eq(line, "syntax " .. surface, variant .. " " .. side .. "-style")
+
+        local words = content:match("\n\t" .. side .. '%-emph%-style = "([^"]+)"')
+        local text = words:match("^(#%x+) auto")
+        H.ok(text, string.format("%s %s-emph-style leaves the text to syntax", variant, side))
+        local ratio = color_utils.get_contrast_ratio(text, DELTA_EMPH[colors.meta.appearance][side])
+        H.ok(
+          ratio >= 4.5,
+          string.format("%s %s words read at %.2f:1, under WCAG AA", variant, side, ratio)
+        )
+      end
+    end
+  end)
+
   it("preserves the Starship powerline design", function()
     H.reset_modules()
     local root, extra

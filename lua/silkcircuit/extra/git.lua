@@ -12,11 +12,10 @@ local M = {}
 -- plist: that is what bat matches on, so extras/bat/silkcircuit-neon.tmTheme is
 -- "silkcircuit-neon" no matter what the plist calls itself.
 --
--- The delta block leaves the plus and minus line backgrounds on delta's own
--- `auto`. Delta pairs each line background with a stronger one for the words
--- that changed, and the palette has diff_add and diff_delete but no emphasis
--- step for either, so mixing the two would break the pair. The palette's
--- git_add and git_delete carry the signal in the line numbers.
+-- Changed lines in the delta block sit on diff_add and diff_delete, which the
+-- contrast tests hold every syntax color to. The palette has no stronger step
+-- of either for the words that changed, so those keep delta's own `auto`
+-- background. Syntax colors read as low as 2:1 on it, so the words are fg.
 local TEMPLATE = [[
 [color]
 	ui = auto
@@ -96,10 +95,10 @@ local TEMPLATE = [[
 	line-numbers-zero-style = "${fg_gutter}"
 	line-numbers-minus-style = "${git_delete} bold"
 	line-numbers-plus-style = "${git_add} bold"
-	minus-style = "syntax auto"
-	minus-emph-style = "syntax auto bold"
-	plus-style = "syntax auto"
-	plus-emph-style = "syntax auto bold"
+	minus-style = "syntax ${diff_delete}"
+	minus-emph-style = "${fg} auto bold"
+	plus-style = "syntax ${diff_add}"
+	plus-emph-style = "${fg} auto bold"
 	zero-style = "syntax"
 	whitespace-error-style = "${red} reverse"
 	blame-palette = "${bg} ${bg_highlight} ${selection_highlight} ${bg_visual}"
