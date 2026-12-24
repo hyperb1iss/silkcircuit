@@ -484,6 +484,40 @@ trim_trailing() {
 
 # ── Render ──────────────────────────────────────────────────────────────────
 
+# A capture names a text colour once and lets it ride until it changes. freeze
+# drops it at a line break and at any escape that sets bold, then paints its
+# own grey, so say the colour again in both places. It also ignores the escape
+# that goes back to the default, so that one names the variant's foreground.
+keep_foreground() {
+    FG="$FG" perl -0777 -pe '
+        my $fg = "";
+        my $default = join ";", 38, 2, map { hex } $ENV{FG} =~ /[0-9a-f]{2}/gi;
+        s{\e\[([0-9;:]*)m|\n(?=.)}{
+            my ($sgr, $set) = ($1, 0);
+            if (!defined $sgr) {
+                $fg eq "" ? "\n" : "\n\e[${fg}m";
+            } else {
+                my @p = split /;/, $sgr, -1;
+                @p = (0) unless @p;
+                for (my $i = 0; $i < @p; $i++) {
+                    my $code = $p[$i] eq "" ? 0 : $p[$i];
+                    if ($code =~ /^[345]8$/) {
+                        my $last = $i + (($p[$i + 1] // 0) == 2 ? 4 : 2);
+                        ($fg, $set) = (join(";", @p[$i .. $last]), 1) if $code == 38;
+                        $i = $last;
+                    } elsif ($code =~ /^(?:3|9)[0-7]$/) {
+                        ($fg, $set) = ($code, 1);
+                    } elsif ($code eq "0") {
+                        ($fg, $set) = ("", 0);
+                    } elsif ($code eq "39") {
+                        ($fg, $set) = ($default, 0);
+                    }
+                }
+                $fg eq "" || $set ? "\e[${sgr}m" : "\e[${sgr};${fg}m";
+            }
+        }gse'
+}
+
 # ANSI in, SVG out, with the frame styling every shot shares.
 #
 # freeze wedges instead of exiting every so often, and only when this script
@@ -548,8 +582,11 @@ render() {
     local name="$1" ans="$2"
     local svg="$SANDBOX/$name.svg"
 
-    freeze_svg "$ans" "$svg" --background "$BG" --width "$FRAME_WIDTH" ||
+    keep_foreground <"$ans" >"$ans.full"
+    freeze_svg "$ans.full" "$svg" --background "$BG" --width "$FRAME_WIDTH" ||
         die "freeze failed on $name"
+    # Text with no colour of its own is the terminal's foreground.
+    FG="$FG" perl -i -pe 's/(<g [^>]*fill=")[^"]*/$1$ENV{FG}/' "$svg"
     # FiraCode lacks the vertical ellipsis delta draws between line numbers,
     # and resvg answers one missing glyph by setting the whole line in another
     # font. A dashed rule is the closest thing FiraCode has.
@@ -849,6 +886,7 @@ main() {
     check_deps
     [ -f "$PALETTE" ] || die "no palette for variant '$VARIANT'"
     BG="$(palette_hex bg)"
+    FG="$(palette_hex fg)"
 
     printf "\n  %s▸%s %sScreenshots%s %s· %s · %d shot(s)%s\n\n" \
         "$PURPLE" "$RESET" "$PINK" "$RESET" "$GRAY" "$VARIANT" "${#requested[@]}" "$RESET"
