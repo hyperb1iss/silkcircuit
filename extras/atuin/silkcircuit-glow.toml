@@ -21,7 +21,7 @@ Important = "#d633ff"
 # Section headings
 Title = "#00ffff"
 # Help text and hints
-Guidance = "#666666"
+Guidance = "#818181"
 # Metadata shown beside a result
 Annotation = "#ff66ff"
 

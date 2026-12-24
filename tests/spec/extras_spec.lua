@@ -305,6 +305,38 @@ describe("extras generator", function()
     end
   end)
 
+  -- fg_gutter, blue_gray and gray_dark only promise 3:1, which is enough for a
+  -- line or a mark. These are read, so they need an ink role.
+  local QUIET_TEXT = {
+    { "helix", '"ui%.linenr" = { fg = "([%w_]+)"' },
+    { "helix", '"diagnostic%.unnecessary" = { fg = "([%w_]+)"' },
+    { "git", 'line%-numbers%-zero%-style = "(#%x+)"' },
+    { "atuin", 'Muted = "(#%x+)"' },
+    { "atuin", 'Guidance = "(#%x+)"' },
+    { "k9s", 'killColor: "(#%x+)"' },
+    { "k9s", 'completedColor: "(#%x+)"' },
+  }
+
+  it("keeps line numbers, times and hints readable", function()
+    H.reset_modules()
+    local extra = require("silkcircuit.extra")
+    local color_utils = require("silkcircuit.utils.colors")
+    for _, variant in ipairs(extra.variants) do
+      local colors = extra.colors(variant)
+      for _, text in ipairs(QUIET_TEXT) do
+        local target, pattern = text[1], text[2]
+        local content = require("silkcircuit.extra." .. target).generate(colors)
+        local value = content:match(pattern)
+        H.ok(value, string.format("%s %s has no color at %s", target, variant, pattern))
+        local ratio = color_utils.get_contrast_ratio(colors[value] or value, colors.bg)
+        H.ok(
+          ratio >= 4.5,
+          string.format("%s %s: %s reads at %.2f:1", target, variant, pattern, ratio)
+        )
+      end
+    end
+  end)
+
   it("preserves the Starship powerline design", function()
     H.reset_modules()
     local root, extra
