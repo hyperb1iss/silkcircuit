@@ -1,0 +1,56 @@
+{
+  "bpm": 120,
+  "fps": 60,
+  "seconds": 60,
+  "bars": 30,
+  "sections": [
+    {
+      "id": "silk",
+      "start": 0,
+      "end": 6,
+      "what": "a sheet of fine threads ripples like silk behind the wordmark; at 4.0 it snaps into 45 degree circuit traces"
+    },
+    {
+      "id": "palette",
+      "start": 6,
+      "end": 10,
+      "what": "the traces route into a grey code screen and each token lights up in its color, one role per half beat pair"
+    },
+    {
+      "id": "neovim",
+      "start": 10,
+      "end": 20,
+      "what": "a live Neovim session: typing, completion, file tree, fuzzy finder, selection. one action per bar"
+    },
+    {
+      "id": "variants",
+      "start": 20,
+      "end": 30,
+      "what": "the whole screen flips to a new color variant on each bar: 20 vibrant, 22 soft (pastel, gentler), 24 glow (hardest, near black), 26 dawn (the light theme, a bright flash), 28 all five side by side"
+    },
+    {
+      "id": "everywhere",
+      "start": 30,
+      "end": 42,
+      "what": "every letter on screen flies apart and lands as a different app, at 30 32 34 36 38 40"
+    },
+    {
+      "id": "contrast",
+      "start": 42,
+      "end": 48,
+      "what": "breakdown: 1620 color pairs tick into place as a matrix of tiny numbers"
+    },
+    {
+      "id": "wall",
+      "start": 48,
+      "end": 54,
+      "what": "biggest moment: pull back over a giant wall of sixty screens"
+    },
+    {
+      "id": "lockup",
+      "start": 54,
+      "end": 60,
+      "what": "everything collapses into the logo at 54.0 and holds; tail rings out"
+    }
+  ]
+}
