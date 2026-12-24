@@ -38,7 +38,7 @@ fg_5=$'\033[38;2;255;102;255m'
 # Text on each step.
 tx_1=$'\033[38;2;255;153;255m'
 tx_2=$'\033[38;2;255;153;255m'
-tx_3=$'\033[38;2;255;153;255m'
+tx_3=$'\033[38;2;255;220;255m'
 tx_4=$'\033[38;2;255;255;255m'
 
 # Dark pills for hot readings, the alert hue sunk into the page with the
