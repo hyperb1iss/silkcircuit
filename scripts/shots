@@ -729,7 +729,7 @@ shot_fzf() {
     sleep 0.5
     pane_send "clear" Enter
     sleep 0.5
-    pane_send "git ls-files | fzf --height 100% --border --info=inline --prompt='files > ' --header='SilkCircuit $VARIANT' --preview='bat --color=always --style=numbers {}' --preview-window=right:58%" Enter
+    pane_send "git ls-files | fzf --height 100% --border --info=inline --prompt='files > ' --header='SilkCircuit $VARIANT' --preview='bat --color=always --decorations=always --style=numbers {}' --preview-window=right:58%" Enter
     sleep 2
     pane_send "lua"
     sleep 2
