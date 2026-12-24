@@ -92,6 +92,27 @@ describe("extras generator", function()
     end
   end)
 
+  -- Every character a line of 24-bit escapes prints, as { text, fg, bg }.
+  local function painted(line)
+    local cells, fg, bg = {}, nil, nil
+    line = line:gsub("\27%]8;;.-\27\\", "")
+    for sgr, text in ("\27[m" .. line):gmatch("\27%[([%d;]*)m([^\27]*)") do
+      if sgr == "" or sgr == "0" then
+        fg, bg = nil, nil
+      end
+      local layer, r, g, b = sgr:match("^([34]8);2;(%d+);(%d+);(%d+)$")
+      if layer == "38" then
+        fg = string.format("#%02x%02x%02x", r, g, b)
+      elseif layer == "48" then
+        bg = string.format("#%02x%02x%02x", r, g, b)
+      end
+      for _, char in ipairs(vim.fn.split(text, "\\zs")) do
+        cells[#cells + 1] = { char, fg, bg }
+      end
+    end
+    return cells
+  end
+
   -- The status line is a bash script, so the only proof it works is running
   -- it. A payload shaped like Claude Code's goes in and a single line with
   -- the model, the context reading, and the branch has to come out, on every
@@ -115,6 +136,7 @@ describe("extras generator", function()
       cost = { total_cost_usd = 1.5, total_lines_added = 12, total_lines_removed = 3 },
       rate_limits = { five_hour = { used_percentage = 83.5 } },
       effort = { level = "high" },
+      pr = { number = 7, url = "https://example.com/7", review_state = "changes_requested" },
     })
 
     -- Spliced in as text because vim.json.encode does not promise a key order.
@@ -167,6 +189,30 @@ describe("extras generator", function()
             if not out:find(needle, 1, true) then
               failures[#failures + 1] = variant .. ", " .. order .. ": missing " .. needle
             end
+          end
+          local cells = painted(out)
+          if #cells ~= 160 then
+            failures[#failures + 1] = variant .. ", " .. order .. ": is " .. #cells .. " cells wide"
+          end
+          local git = require("silkcircuit.extra").colors(variant)
+          local seen = {}
+          for _, cell in ipairs(cells) do
+            local text, fg, bg = unpack(cell)
+            if text:match("%S") and (fg == git.git_add or fg == git.git_delete) then
+              seen[#seen + 1] = text
+              local ratio = H.contrast(fg, bg)
+              if ratio < 4.5 then
+                failures[#failures + 1] =
+                  string.format("%s, %s: %s reads at %.2f:1", variant, order, text, ratio)
+              end
+            end
+          end
+          if not table.concat(seen):match("^%+12%-3.*#7$") then
+            failures[#failures + 1] = variant
+              .. ", "
+              .. order
+              .. ": git colors on "
+              .. table.concat(seen)
           end
         end
       end

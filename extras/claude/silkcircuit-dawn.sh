@@ -48,7 +48,8 @@ tx_warning=$'\033[38;2;110;89;9m'
 bg_danger=$'\033[48;2;236;196;203m'
 tx_danger=$'\033[38;2;166;39;48m'
 
-# Lines added and removed, in the palette's git colours.
+# Lines added and removed, in the palette's git colours. They are tuned for the
+# page and unreadable on the branch step, so they always ride in a page pill.
 tx_add=$'\033[38;2;29;110;70m'
 tx_del=$'\033[38;2;193;39;45m'
 
@@ -379,11 +380,11 @@ if [ -n "$in_dir" ] && git_status=$(git --no-optional-locks -c core.quotepath=of
     [ "$ahead" -gt 0 ] 2>/dev/null && git_extra+=" $ICON_AHEAD$ahead" && git_extra_vis+=" $ICON_AHEAD$ahead"
     [ "$behind" -gt 0 ] 2>/dev/null && git_extra+=" $ICON_BEHIND$behind" && git_extra_vis+=" $ICON_BEHIND$behind"
     if [ "$lines_added" -gt 0 ] || [ "$lines_removed" -gt 0 ]; then
-        git_extra+=" ${tx_add}+${lines_added}${tx_3} ${tx_del}-${lines_removed}${tx_3}"
-        git_extra_vis+=" +${lines_added} -${lines_removed}"
+        git_extra+=" ${bg_page} ${tx_add}+${lines_added} ${tx_del}-${lines_removed} ${bg_3}${tx_3}"
+        git_extra_vis+="  +${lines_added} -${lines_removed} "
     fi
     if [ -n "$pr_number" ]; then
-        pr_color="$tx_3"
+        pr_color=""
         case "$pr_state" in
             approved) pr_color="$tx_add" ;;
             changes_requested) pr_color="$tx_del" ;;
@@ -392,8 +393,13 @@ if [ -n "$in_dir" ] && git_status=$(git --no-optional-locks -c core.quotepath=of
         if [ -n "$pr_url" ]; then
             pr_text=$'\033]8;;'"$pr_url"$'\033\\'"$pr_text"$'\033]8;;\033\\'
         fi
-        git_extra+=" ${pr_color}${pr_text}${tx_3}"
-        git_extra_vis+=" $ICON_PR #$pr_number"
+        if [ -n "$pr_color" ]; then
+            git_extra+=" ${bg_page}${pr_color} ${pr_text} ${bg_3}${tx_3}"
+            git_extra_vis+="  $ICON_PR #$pr_number "
+        else
+            git_extra+=" ${pr_text}"
+            git_extra_vis+=" $ICON_PR #$pr_number"
+        fi
     fi
 fi
 
