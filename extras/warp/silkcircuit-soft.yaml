@@ -21,7 +21,7 @@ terminal_colors:
     cyan: "#99ffee"
     white: "#f8f8f2"
   bright:
-    black: "#6272a4"
+    black: "#7e9494"
     red: "#ff7788"
     green: "#80ffb3"
     yellow: "#ffffa5"

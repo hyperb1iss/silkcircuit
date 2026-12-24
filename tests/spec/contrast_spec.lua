@@ -110,13 +110,23 @@ local CHROME_ROLES = {
 local DIVIDER_BAND = { low = 1.25, high = 3.0 }
 local DIVIDER_NEIGHBOURS = { "bg", "bg_float", "bg_highlight" }
 
-local TERMINAL_NORMALS = {
+-- What programs print text in. Black and white are left out because one of
+-- them is the page, and bright black stays because programs dim text with
+-- it, such as the backup files in ls.
+local TERMINAL_INKS = {
   "terminal_red",
   "terminal_green",
   "terminal_yellow",
   "terminal_blue",
   "terminal_magenta",
   "terminal_cyan",
+  "terminal_bright_black",
+  "terminal_bright_red",
+  "terminal_bright_green",
+  "terminal_bright_yellow",
+  "terminal_bright_blue",
+  "terminal_bright_magenta",
+  "terminal_bright_cyan",
 }
 
 local TERMINAL_KEYS = {
@@ -451,10 +461,10 @@ describe("contrast", function()
       )
     end)
 
-    it(variant .. " keeps the terminal normals at 3:1", function()
+    it(variant .. " keeps the terminal colours at AA on the page", function()
       local colors = colors_for(variant)
 
-      check(colors, TERMINAL_NORMALS, { "bg" }, 3.0, variant, "ansi normal")
+      check(colors, TERMINAL_INKS, { "bg" }, 4.5, variant, "ansi")
     end)
   end
 end)

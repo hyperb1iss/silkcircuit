@@ -23,9 +23,9 @@ terminal_colors:
   bright:
     black: "#5a4d6e"
     red: "#dc2626"
-    green: "#288855"
+    green: "#268151"
     yellow: "#7f5f00"
-    blue: "#2572ef"
-    magenta: "#d92a99"
-    cyan: "#048397"
+    blue: "#236de4"
+    magenta: "#cf2892"
+    cyan: "#047d90"
     white: "#ffffff"

@@ -316,7 +316,7 @@ local function create_variant(variant_name)
     colors.terminal_magenta = "#ff99ff" -- terminal.ansiMagenta
     colors.terminal_cyan = "#99ffee" -- terminal.ansiCyan
     colors.terminal_white = "#f8f8f2" -- terminal.ansiWhite
-    colors.terminal_bright_black = "#6272a4" -- terminal.ansiBrightBlack
+    colors.terminal_bright_black = colors.gray -- terminal.ansiBrightBlack
     colors.terminal_bright_red = colors.red_bright -- terminal.ansiBrightRed
     colors.terminal_bright_green = "#80ffb3" -- terminal.ansiBrightGreen
     colors.terminal_bright_yellow = "#ffffa5" -- terminal.ansiBrightYellow
@@ -461,11 +461,11 @@ local function create_dawn_variant()
     terminal_white = "#faf8ff",
     terminal_bright_black = "#5a4d6e",
     terminal_bright_red = "#dc2626",
-    terminal_bright_green = "#288855",
+    terminal_bright_green = "#268151",
     terminal_bright_yellow = "#7f5f00",
-    terminal_bright_blue = "#2572ef",
-    terminal_bright_magenta = "#d92a99",
-    terminal_bright_cyan = "#048397",
+    terminal_bright_blue = "#236de4",
+    terminal_bright_magenta = "#cf2892",
+    terminal_bright_cyan = "#047d90",
     terminal_bright_white = "#ffffff",
 
     -- Diagnostic colors (visible on light backgrounds)

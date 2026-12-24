@@ -6,13 +6,13 @@ SilkCircuit is designed with accessibility as a core principle.
 
 Contrast is measured rather than asserted. The test suite computes every ratio from the WCAG formula and fails if any pair falls under its bar, and `:checkhealth silkcircuit` repeats the text check for whichever variant you are running.
 
-| Criterion          | Requirement   | SilkCircuit                                                                                                                     |
-| ------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Normal text        | 4.5:1 minimum | Gated for syntax and interface text on the page, floats, the cursorline, selections and diffs, and for labels on a filled color |
-| Large text (18pt+) | 3:1 minimum   | Covered by the stricter 4.5:1 text bar                                                                                          |
-| UI elements        | 3:1 minimum   | Gated for borders, gutters, focus rings and the ANSI normals                                                                    |
-| Dividers           | None in WCAG  | Kept between 1.25:1 and 3:1 on the page, floats and the cursorline                                                              |
-| Graphics           | 3:1 minimum   | A design target, not machine-checked                                                                                            |
+| Criterion          | Requirement   | SilkCircuit                                                                                                                                                      |
+| ------------------ | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Normal text        | 4.5:1 minimum | Gated for syntax and interface text on the page, floats, the cursorline, selections and diffs, for labels on a filled color, and for terminal colors on the page |
+| Large text (18pt+) | 3:1 minimum   | Covered by the stricter 4.5:1 text bar                                                                                                                           |
+| UI elements        | 3:1 minimum   | Gated for borders, gutters and focus rings                                                                                                                       |
+| Dividers           | None in WCAG  | Kept between 1.25:1 and 3:1 on the page, floats and the cursorline                                                                                               |
+| Graphics           | 3:1 minimum   | A design target, not machine-checked                                                                                                                             |
 
 `:checkhealth silkcircuit` runs the narrower version of the text check, measuring each distinct text color against the active variant's own background. On neon it reports 19 colors checked and no issues.
 
