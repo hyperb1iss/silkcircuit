@@ -131,17 +131,30 @@ local function with_alerts(ramp)
   return ramp
 end
 
+-- The third step of the ramp is bright enough to wash out the pink on it, and
+-- neon's second is close. The red that marks root falls short on the first.
+-- Segment four is brighter than any light text can clear, so it keeps the
+-- ramp's own.
+local function with_text(ramp)
+  for i = 1, 3 do
+    local text = "foreground_" .. i
+    ramp[text] = readable(ramp[text], ramp["segment_" .. i], ramp.foreground_4)
+  end
+  ramp.foreground_root = readable(ramp.foreground_root, ramp.segment_1, ramp.foreground_4)
+  return ramp
+end
+
 --- The ramp for one variant's palette, as `#rrggbb` strings.
 function M.colors(colors)
   if colors.meta.variant == "neon" then
     return M.NEON
   end
   if color_utils.is_bright(colors.bg) then
-    return with_alerts(light(colors))
+    return with_text(with_alerts(light(colors)))
   end
-  return with_alerts(dark(colors))
+  return with_text(with_alerts(dark(colors)))
 end
 
-with_alerts(M.NEON)
+with_text(with_alerts(M.NEON))
 
 return M

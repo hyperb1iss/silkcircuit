@@ -251,6 +251,30 @@ describe("extras generator", function()
     end
   end)
 
+  -- Segment four is left out: it sits at a brightness no light text can clear,
+  -- so passing there means dark text, which is a change to the design.
+  it("keeps the prompt readable on its first three segments", function()
+    H.reset_modules()
+    local extra = require("silkcircuit.extra")
+    local prompt = require("silkcircuit.extra.prompt")
+    local color_utils = require("silkcircuit.utils.colors")
+    for _, variant in ipairs(extra.variants) do
+      local ramp = prompt.colors(extra.colors(variant))
+      for text, segment in pairs({
+        foreground_root = "segment_1",
+        foreground_1 = "segment_1",
+        foreground_2 = "segment_2",
+        foreground_3 = "segment_3",
+      }) do
+        local ratio = color_utils.get_contrast_ratio(ramp[text], ramp[segment])
+        H.ok(
+          ratio >= 4.5,
+          string.format("%s prompt %s reads at %.2f:1, under WCAG AA", variant, text, ratio)
+        )
+      end
+    end
+  end)
+
   -- What delta paints behind changed words when a style says `auto`.
   local DELTA_EMPH = {
     dark = { minus = "#901011", plus = "#006000" },
