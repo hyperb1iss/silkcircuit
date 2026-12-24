@@ -398,7 +398,11 @@ require("lazy").setup({
         lualine_z = { "location" },
       },
     } },
-  { "nvim-telescope/telescope.nvim", lazy = false, opts = {} },
+  -- rg lists files in whatever order its threads finish, so without a sort
+  -- each run previews a different file.
+  { "nvim-telescope/telescope.nvim", lazy = false, opts = {
+    pickers = { find_files = { find_command = { "rg", "--files", "--sort", "path" } } },
+  } },
   -- hide_root_node is not cosmetic: neo-tree labels the root with the full
   -- cwd, which here is the sandbox path under /private/var/folders.
   { "nvim-neo-tree/neo-tree.nvim", branch = "v3.x", lazy = false,
@@ -720,6 +724,10 @@ LUA
     pane_settle 6
     pane_dump >"$SANDBOX/lazygit.ans"
     render lazygit "$SANDBOX/lazygit.ans"
+
+    # Every later prompt reads this clone, so hand it back as it was.
+    git -C "$WORK" stash push --quiet --include-untracked
+    git -C "$WORK" stash drop --quiet
 }
 
 shot_fzf() {
@@ -766,7 +774,7 @@ shot_nvim_theme_highlights() {
 }
 
 shot_nvim_telescope() {
-    nvim_shot nvim-telescope lua/silkcircuit/theme.lua ":Telescope find_files"$'\n'
+    nvim_shot nvim-telescope lua/silkcircuit/theme.lua ":Telescope find_files"$'\n'"integrations"
 }
 
 shot_nvim_neotree() {
