@@ -47,7 +47,7 @@ k9s:
       addColor: "${hint}"
       errorColor: "${red}"
       highlightcolor: "${pink}"
-      killColor: "${blue_gray}"
+      killColor: "${purple_muted}"
       completedColor: "${gray}"
 
     # Border title styles

@@ -111,7 +111,7 @@
 "diagnostic.warning" = { underline = { color = "warning", style = "curl" } }
 "diagnostic.info" = { underline = { color = "info", style = "curl" } }
 "diagnostic.hint" = { underline = { color = "hint", style = "curl" } }
-"diagnostic.unnecessary" = { modifiers = ["dim"] }
+"diagnostic.unnecessary" = { fg = "purple_muted", modifiers = ["italic"] }
 "diagnostic.deprecated" = { modifiers = ["crossed_out"] }
 "error" = { fg = "error" }
 "warning" = { fg = "warning" }
@@ -150,7 +150,7 @@
 "ui.highlight.frameline" = { bg = "bg_visual" }
 "tabstop" = { bg = "bg_visual" }
 
-"ui.linenr" = { fg = "fg_gutter" }
+"ui.linenr" = { fg = "gray" }
 "ui.linenr.selected" = { fg = "fg_light", modifiers = ["bold"] }
 "ui.gutter" = { bg = "bg" }
 "ui.gutter.selected" = { bg = "bg_highlight" }
@@ -214,6 +214,7 @@ fg_light = "#ffffff"
 git_add = "#addb67"
 git_change = "#82aaff"
 git_delete = "#ff5874"
+gray = "#7e9494"
 green = "#66ff99"
 green_bright = "#66ff99"
 hint = "#7fdbca"

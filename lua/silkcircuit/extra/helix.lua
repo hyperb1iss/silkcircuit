@@ -119,7 +119,7 @@ local TEMPLATE = [==[
 "diagnostic.warning" = { underline = { color = "warning", style = "curl" } }
 "diagnostic.info" = { underline = { color = "info", style = "curl" } }
 "diagnostic.hint" = { underline = { color = "hint", style = "curl" } }
-"diagnostic.unnecessary" = { modifiers = ["dim"] }
+"diagnostic.unnecessary" = { fg = "purple_muted", modifiers = ["italic"] }
 "diagnostic.deprecated" = { modifiers = ["crossed_out"] }
 "error" = { fg = "error" }
 "warning" = { fg = "warning" }
@@ -158,7 +158,7 @@ local TEMPLATE = [==[
 "ui.highlight.frameline" = { bg = "bg_visual" }
 "tabstop" = { bg = "bg_visual" }
 
-"ui.linenr" = { fg = "fg_gutter" }
+"ui.linenr" = { fg = "gray" }
 "ui.linenr.selected" = { fg = "fg_light", modifiers = ["bold"] }
 "ui.gutter" = { bg = "bg" }
 "ui.gutter.selected" = { bg = "bg_highlight" }
@@ -222,6 +222,7 @@ fg_light = "${fg_light}"
 git_add = "${git_add}"
 git_change = "${git_change}"
 git_delete = "${git_delete}"
+gray = "${gray}"
 green = "${green}"
 green_bright = "${green_bright}"
 hint = "${hint}"

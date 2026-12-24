@@ -23,7 +23,7 @@ Important = "${purple}"
 # Section headings
 Title = "${cyan}"
 # Help text and hints
-Guidance = "${blue_gray}"
+Guidance = "${gray}"
 # Metadata shown beside a result
 Annotation = "${coral}"
 

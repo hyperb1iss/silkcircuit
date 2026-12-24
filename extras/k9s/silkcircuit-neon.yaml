@@ -46,7 +46,7 @@ k9s:
       addColor: "#7fdbca"
       errorColor: "#ff6363"
       highlightcolor: "#ff00ff"
-      killColor: "#6272a4"
+      killColor: "#9580ff"
       completedColor: "#768d8d"
 
     # Border title styles

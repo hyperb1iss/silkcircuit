@@ -79,7 +79,7 @@
 	commit-decoration-style = "#ff00ff box ul"
 	line-numbers-left-style = "#b366ff"
 	line-numbers-right-style = "#b366ff"
-	line-numbers-zero-style = "#6272a4"
+	line-numbers-zero-style = "#728989"
 	line-numbers-minus-style = "#ff5874 bold"
 	line-numbers-plus-style = "#addb67 bold"
 	minus-style = "syntax #42010d"
