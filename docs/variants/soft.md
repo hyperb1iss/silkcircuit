@@ -50,7 +50,7 @@ cyan: "#99ffee"
 white: "#f8f8f2"
 
 # Bright variants
-bright_black: "#6272a4"
+bright_black: "#7e9494"
 bright_red: "#ff7788"
 bright_green: "#80ffb3"
 bright_yellow: "#ffffa5"

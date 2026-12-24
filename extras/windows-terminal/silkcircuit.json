@@ -60,7 +60,7 @@
       "purple": "#ff99ff",
       "cyan": "#99ffee",
       "white": "#f8f8f2",
-      "brightBlack": "#6272a4",
+      "brightBlack": "#7e9494",
       "brightRed": "#ff7788",
       "brightGreen": "#80ffb3",
       "brightYellow": "#ffffa5",
@@ -108,11 +108,11 @@
       "white": "#faf8ff",
       "brightBlack": "#5a4d6e",
       "brightRed": "#dc2626",
-      "brightGreen": "#288855",
+      "brightGreen": "#268151",
       "brightYellow": "#7f5f00",
-      "brightBlue": "#2572ef",
-      "brightPurple": "#d92a99",
-      "brightCyan": "#048397",
+      "brightBlue": "#236de4",
+      "brightPurple": "#cf2892",
+      "brightCyan": "#047d90",
       "brightWhite": "#ffffff"
     }
   ]

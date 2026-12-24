@@ -66,11 +66,11 @@ white: "#faf8ff"
 # Bright variants
 bright_black: "#5a4d6e"
 bright_red: "#dc2626"
-bright_green: "#288855"
+bright_green: "#268151"
 bright_yellow: "#7f5f00"
-bright_blue: "#2572ef"
-bright_magenta: "#d92a99"
-bright_cyan: "#048397"
+bright_blue: "#236de4"
+bright_magenta: "#cf2892"
+bright_cyan: "#047d90"
 bright_white: "#ffffff"
 ```
 
