@@ -383,6 +383,24 @@ describe("extras generator", function()
     end
   end)
 
+  -- delta takes the text color of a bat theme and drops its background, so a
+  -- style that inverts itself there is page color on the page.
+  it("keeps every bat text color readable without its background", function()
+    H.reset_modules()
+    local extra = require("silkcircuit.extra")
+    for _, variant in ipairs(extra.variants) do
+      local colors = extra.colors(variant)
+      local content = require("silkcircuit.extra.bat").generate(colors)
+      local measured = 0
+      for text in content:gmatch("<key>foreground</key>%s*<string>(#%x+)</string>") do
+        measured = measured + 1
+        local ratio = H.contrast(text, colors.bg)
+        H.ok(ratio >= 4.5, string.format("bat %s: %s reads at %.2f:1", variant, text, ratio))
+      end
+      H.ok(measured > 20, "bat " .. variant .. ": found " .. measured .. " text colors")
+    end
+  end)
+
   it("preserves the Starship powerline design", function()
     H.reset_modules()
     local root, extra

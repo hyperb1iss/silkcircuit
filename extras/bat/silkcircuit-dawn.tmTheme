@@ -282,10 +282,10 @@
 			<string>invalid</string>
 			<key>settings</key>
 			<dict>
-				<key>background</key>
-				<string>#c1272d</string>
+				<key>fontStyle</key>
+				<string>underline</string>
 				<key>foreground</key>
-				<string>#faf8ff</string>
+				<string>#c1272d</string>
 			</dict>
 		</dict>
 		<dict>
@@ -295,10 +295,10 @@
 			<string>invalid.deprecated</string>
 			<key>settings</key>
 			<dict>
-				<key>background</key>
-				<string>#a64718</string>
+				<key>fontStyle</key>
+				<string>underline</string>
 				<key>foreground</key>
-				<string>#faf8ff</string>
+				<string>#a64718</string>
 			</dict>
 		</dict>
 		<dict>
@@ -551,10 +551,10 @@
 			<string>invalid.illegal</string>
 			<key>settings</key>
 			<dict>
-				<key>background</key>
-				<string>#9b1c21</string>
+				<key>fontStyle</key>
+				<string>underline</string>
 				<key>foreground</key>
-				<string>#faf8ff</string>
+				<string>#9b1c21</string>
 			</dict>
 		</dict>
 	</array>
