@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.3.1](https://github.com/hyperb1iss/silkcircuit/compare/v2.3.0...v2.3.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **extras:** keep invalid code visible in bat and delta ([92815e6](https://github.com/hyperb1iss/silkcircuit/commit/92815e61586fac097a24c2c160940142a7cdb141))
+* **extras:** lift the folder and branch text in the prompt ([27cc81d](https://github.com/hyperb1iss/silkcircuit/commit/27cc81db14aa68b22665c3df5ca9bbe1681c8bf6))
+* **extras:** make changed words readable in delta ([ffa491f](https://github.com/hyperb1iss/silkcircuit/commit/ffa491f63c5fe826e8a412593b471f0f1d91a50e))
+* **extras:** put the status line's git colors on pills ([8d55a8e](https://github.com/hyperb1iss/silkcircuit/commit/8d55a8e24c145a14afc89603f73e44547f5d18b4))
+* **extras:** use a readable gray for line numbers and hints ([f36dd23](https://github.com/hyperb1iss/silkcircuit/commit/f36dd2351403831bad210a96c38dcb6c4c40fa93))
+* **lualine:** give neighbouring sections different colors ([f914488](https://github.com/hyperb1iss/silkcircuit/commit/f91448817159ffa25c5eb8209c988b26d681dbaf))
+* **palette:** bring every terminal text color up to 4.5:1 ([b97cf9e](https://github.com/hyperb1iss/silkcircuit/commit/b97cf9ef172280bf412bf9a621727349fde165e5))
+* **shots:** ask bat for line numbers in the fzf preview ([1dd2397](https://github.com/hyperb1iss/silkcircuit/commit/1dd2397fd8639fd091bbe60fd4df29e29d761bc7))
+* **shots:** draw text in the color a terminal would ([24623d5](https://github.com/hyperb1iss/silkcircuit/commit/24623d5591d241b124112214b810045df7910e0e))
+* **shots:** give every full run the same clean repository ([ce2fecb](https://github.com/hyperb1iss/silkcircuit/commit/ce2fecb85a4f9bcefa930147128c532ceeb28c90))
+
+
+### Documentation
+
+* **assets:** retake the shots that drew the wrong colors ([a644f0b](https://github.com/hyperb1iss/silkcircuit/commit/a644f0bccaf6bd3070bb1ac2efbc3ffb26b51c7e))
+
 ## [2.3.0](https://github.com/hyperb1iss/silkcircuit/compare/v2.2.0...v2.3.0) (2026-12-22)
 
 
