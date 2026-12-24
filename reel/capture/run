@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Films every screen in the reel from the real apps.
+#
+#   reel/capture/run                 every shot, all five variants, then checks
+#   reel/capture/run nvim btop       only these
+#   reel/capture/run btop-glow       one app in one variant
+#   VARIANT=dawn reel/capture/run    only this variant
+#   reel/capture/run --list          the shot names
+#   KEEP=1 reel/capture/run lsd      leave the sandbox behind
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"
+[ -d ../node_modules/@xterm/headless ] || (cd .. && bun install)
+exec bun capture.ts "$@"

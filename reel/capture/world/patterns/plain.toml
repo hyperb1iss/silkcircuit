@@ -1,0 +1,13 @@
+# plain
+name = "plain"
+float = 1
+shift = 1
+reads_as = "basket"
+
+[warp]
+hues = ["keyword", "function", "text"]
+density = 240
+
+[weft]
+hues = ["number", "type"]
+density = 240

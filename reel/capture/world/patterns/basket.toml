@@ -1,0 +1,13 @@
+# basket
+name = "basket"
+float = 2
+shift = 2
+reads_as = "grid"
+
+[warp]
+hues = ["keyword", "function", "text"]
+density = 240
+
+[weft]
+hues = ["number", "type"]
+density = 120

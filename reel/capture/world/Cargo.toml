@@ -1,0 +1,17 @@
+[package]
+name = "silk-loom"
+version = "0.4.0"
+edition = "2024"
+license = "MIT"
+description = "Weaves threads of light into circuit traces"
+
+[lib]
+name = "silk_loom"
+
+[[bench]]
+name = "weave"
+harness = false
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

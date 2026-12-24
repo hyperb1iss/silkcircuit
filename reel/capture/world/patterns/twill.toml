@@ -1,0 +1,13 @@
+# twill
+name = "twill"
+float = 2
+shift = 1
+reads_as = "diagonal"
+
+[warp]
+hues = ["keyword", "function", "text"]
+density = 240
+
+[weft]
+hues = ["number", "type"]
+density = 120

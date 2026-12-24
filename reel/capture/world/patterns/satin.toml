@@ -1,0 +1,13 @@
+# satin
+name = "satin"
+float = 5
+shift = 2
+reads_as = "smooth"
+
+[warp]
+hues = ["keyword", "function", "text"]
+density = 240
+
+[weft]
+hues = ["number", "type"]
+density = 48

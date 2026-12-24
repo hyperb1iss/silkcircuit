@@ -1,0 +1,13 @@
+# damask
+name = "damask"
+float = 8
+shift = 3
+reads_as = "figure"
+
+[warp]
+hues = ["keyword", "function", "text"]
+density = 240
+
+[weft]
+hues = ["number", "type"]
+density = 30
