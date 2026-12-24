@@ -132,6 +132,38 @@ describe("highlights", function()
       end
     end)
 
+    -- Lualine drops the arrow between two sections that share a background,
+    -- and the whole line shifts a cell.
+    it(variant .. " gives neighbouring lualine sections different colors", function()
+      H.load(variant)
+      local contrast = require("silkcircuit.utils.colors").get_contrast_ratio
+      local theme = require("lualine.themes.silkcircuit")
+      for _, mode in ipairs({ "normal", "insert", "visual", "replace", "command", "terminal" }) do
+        local sections = theme[mode]
+        for _, pair in ipairs({ { "a", "b" }, { "b", "c" }, { "x", "y" }, { "y", "z" } }) do
+          local left, right = sections[pair[1]].bg, sections[pair[2]].bg
+          H.ok(
+            left:lower() ~= right:lower(),
+            string.format(
+              "%s %s: sections %s and %s are both %s",
+              variant,
+              mode,
+              pair[1],
+              pair[2],
+              left
+            )
+          )
+        end
+        for name, section in pairs(sections) do
+          local ratio = contrast(section.fg, section.bg)
+          H.ok(
+            ratio >= 4.5,
+            string.format("%s %s: section %s reads at %.2f:1", variant, mode, name, ratio)
+          )
+        end
+      end
+    end)
+
     it(variant .. " keeps NoiceCursor's blend", function()
       H.load_full(variant)
       local hl = H.get_hl("NoiceCursor") or {}
